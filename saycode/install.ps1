@@ -56,18 +56,28 @@ $exe = Join-Path $Bin 'saycode.exe'
 $InstallLock = Join-Path $Root 'installing.lock'
 if ((Test-Path $InstallLock) -and ((Get-Item $InstallLock).LastWriteTimeUtc -gt (Get-Date).ToUniversalTime().AddMinutes(-15))) { throw 'SayCode is already being updated. It will be ready in a few minutes.' }
 Set-Content -Path $InstallLock -Value $PID
-$zip = Join-Path $Root 'saycode.zip'
-Get-Verified $manifest.files.windows $zip
-$unpacked = Join-Path $Root 'unpacked'
-if (Test-Path $unpacked) { Remove-Item -Recurse -Force $unpacked }
-Expand-Archive -Path $zip -DestinationPath $unpacked -Force
-Get-ChildItem -Path $Bin -Filter 'saycode.exe.old-*' -ErrorAction SilentlyContinue | ForEach-Object { Remove-Item -Force $_.FullName -ErrorAction SilentlyContinue }
-if (Test-Path $exe) {
-  try { Remove-Item -Force $exe -ErrorAction Stop }
-  catch { Move-Item -Force $exe "$exe.old-$((Get-Date).ToUniversalTime().ToString('yyyyMMddHHmmss'))" }
+# A release that changes only the companion points at the same engine zip (publish-saycode3 --same-engine): the 138 MB
+# download is skipped when the engine installed last time is that same file and is still in place (12-19).
+$EngineSha = ([string]$manifest.files.windows.sha256).ToLowerInvariant()
+$prior = $null
+try { $prior = Get-Content -Raw (Join-Path $Root 'version.json') | ConvertFrom-Json } catch { $prior = $null }
+$sameEngine = ($null -ne $prior) -and ([string]$prior.engine).ToLowerInvariant() -eq $EngineSha -and (Test-Path $exe)
+if ($sameEngine) {
+  Say 'The agent itself is unchanged; updating the rest.'
+} else {
+  $zip = Join-Path $Root 'saycode.zip'
+  Get-Verified $manifest.files.windows $zip
+  $unpacked = Join-Path $Root 'unpacked'
+  if (Test-Path $unpacked) { Remove-Item -Recurse -Force $unpacked }
+  Expand-Archive -Path $zip -DestinationPath $unpacked -Force
+  Get-ChildItem -Path $Bin -Filter 'saycode.exe.old-*' -ErrorAction SilentlyContinue | ForEach-Object { Remove-Item -Force $_.FullName -ErrorAction SilentlyContinue }
+  if (Test-Path $exe) {
+    try { Remove-Item -Force $exe -ErrorAction Stop }
+    catch { Move-Item -Force $exe "$exe.old-$((Get-Date).ToUniversalTime().ToString('yyyyMMddHHmmss'))" }
+  }
+  Move-Item -Force (Join-Path $unpacked 'saycode.exe') $exe
+  Remove-Item -Recurse -Force $unpacked, $zip
 }
-Move-Item -Force (Join-Path $unpacked 'saycode.exe') $exe
-Remove-Item -Recurse -Force $unpacked, $zip
 
 # 4. The companion (sign-in + tools).
 $tgz = Join-Path $Root 'companion.tgz'
@@ -109,7 +119,7 @@ if (-not (($userPath -split ';') -contains $Bin)) {
 }
 
 # 7. What is installed, for updates (the VS Code extension and a later run of this script read it).
-$installed = [ordered]@{ version = $manifest.version; installed = (Get-Date).ToUniversalTime().ToString('o'); node = $NodeExe; companion = $Cli; tools = $Tools }
+$installed = [ordered]@{ version = $manifest.version; installed = (Get-Date).ToUniversalTime().ToString('o'); engine = $EngineSha; node = $NodeExe; companion = $Cli; tools = $Tools }
 [System.IO.File]::WriteAllText((Join-Path $Root 'version.json'), ($installed | ConvertTo-Json), (New-Object System.Text.UTF8Encoding($false)))
 Remove-Item -Force $InstallLock -ErrorAction SilentlyContinue
 
