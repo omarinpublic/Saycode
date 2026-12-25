@@ -660,9 +660,11 @@ strip = "symbols"
 lto = "thin"
 debug = "line-tables-only"
 split-debuginfo = "off"
-# Keep release binaries symbolicateable until packaging has archived the
-# sidecar symbols and stripped the binaries.
-strip = false
+# SayCode ships inside the Saywork Store package (hybrid plan W6): symbols are
+# stripped at build time so the bundled saycode.exe is as small as it can be.
+# Upstream kept strip = false and stripped in its own packaging step, which our
+# CI never had.
+strip = "symbols"
 
 # Balance parallel release code generation against binary size.
 codegen-units = 4

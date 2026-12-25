@@ -46,6 +46,9 @@ impl ChatWidget {
         }
         self.thread_usage.replaying_turn_completion = replay_kind.is_some();
         let from_replay = replay_kind.is_some();
+        if !from_replay {
+            self.saycode_heard();
+        }
         let is_resume_initial_replay =
             matches!(replay_kind, Some(ReplayKind::ResumeInitialMessages));
         let is_retry_error = matches!(
@@ -146,6 +149,11 @@ impl ChatWidget {
             }
             ServerNotification::ItemCompleted(notification) => {
                 self.handle_item_completed_notification(notification, replay_kind);
+            }
+            ServerNotification::FileChangePatchUpdated(notification) => {
+                if !from_replay {
+                    self.on_patch_growing(&notification.changes);
+                }
             }
             ServerNotification::AgentMessageDelta(notification) => {
                 self.restore_realtime_transcripts_before_turn(&notification.turn_id);
@@ -426,7 +434,6 @@ impl ChatWidget {
             | ServerNotification::ProcessOutputDelta(_)
             | ServerNotification::ProcessExited(_)
             | ServerNotification::McpServerEventStream(_)
-            | ServerNotification::FileChangePatchUpdated(_)
             | ServerNotification::McpToolCallProgress(_)
             | ServerNotification::AppListUpdated(_)
             | ServerNotification::EnvironmentConnected(_)
@@ -682,6 +689,7 @@ impl ChatWidget {
                 self.on_command_execution_started(item, ThreadItemRenderSource::Live)
             }
             ThreadItemPayload::FileChange { id: _, changes, .. } => {
+                self.on_patch_written();
                 self.on_patch_apply_begin(file_update_changes_to_display(changes));
             }
             item @ ThreadItemPayload::McpToolCall { .. } => self.on_mcp_tool_call_started(item),

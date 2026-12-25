@@ -116,6 +116,16 @@ impl ResolvedWindowsSandboxPermissions {
         Ok(())
     }
 
+    /// SayCode patch (PATCHES.md #11): whether commands may write in the temp folder of their environment.
+    pub(crate) fn writes_workload_temp(&self) -> bool {
+        use codex_protocol::permissions::FileSystemSpecialPath::Tmpdir;
+
+        self.file_system.entries.iter().any(|entry| {
+            matches!(&entry.path, FileSystemPath::Special { value: Tmpdir })
+                && entry.access.can_write()
+        })
+    }
+
     pub(crate) fn has_full_disk_read_access(&self) -> bool {
         self.file_system.has_full_disk_read_access()
     }

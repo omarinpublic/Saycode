@@ -141,6 +141,7 @@ async fn exec_command_with_tty(
             cwd: cwd.clone().into(),
             initial_exec_command_active: Arc::new(std::sync::atomic::AtomicBool::new(true)),
             hook_command: cmd.to_string(),
+            shell: "bash",
             tty,
             environment_id: codex_exec_server::LOCAL_ENVIRONMENT_ID.to_string(),
             permissions: TerminalPermissions::for_launch(
@@ -613,6 +614,7 @@ async fn terminating_initial_exec_command_rechecks_initial_response_state() -> a
             cwd: cwd.into(),
             initial_exec_command_active: Arc::new(std::sync::atomic::AtomicBool::new(true)),
             hook_command: "sleep 60".to_string(),
+            shell: "bash",
             tty: true,
             environment_id: codex_exec_server::LOCAL_ENVIRONMENT_ID.to_string(),
             permissions: TerminalPermissions::for_launch(
@@ -703,6 +705,7 @@ async fn terminating_during_stdin_poll_returns_exited_response(
             cwd: cwd.into(),
             initial_exec_command_active: Arc::new(std::sync::atomic::AtomicBool::new(false)),
             hook_command: "sleep 60".to_string(),
+            shell: "bash",
             tty: true,
             environment_id: codex_exec_server::LOCAL_ENVIRONMENT_ID.to_string(),
             permissions: TerminalPermissions::for_launch(
@@ -1112,6 +1115,9 @@ async fn stdin_approval_observes_strict_review_enabled_while_queued() -> anyhow:
     .await?;
     let process_id = opened.process_id.expect("running terminal");
     let terminal = manager.resolve_terminal(process_id).await?;
+    // What the hook is told about text typed here (SayCode, PATCHES.md #12).
+    assert_eq!(terminal.hook_command, "cat");
+    assert_eq!(terminal.shell, "bash");
     let context = UnifiedExecContext::new(
         Arc::clone(&session),
         StepContext::for_test(turn),

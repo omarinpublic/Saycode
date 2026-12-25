@@ -153,7 +153,8 @@ impl ProposedPlanCell {
                 HyperlinkLine::new(Line::from(" ")),
             ];
 
-            let mut plan_lines = vec![HyperlinkLine::new(Line::from(" "))];
+            let edge = crate::saycode::look::plan_edge();
+            let mut plan_lines = vec![HyperlinkLine::new(Line::from(edge.clone()))];
             let plan_style = proposed_plan_style();
             let wrap_width = width.saturating_sub(4).max(1) as usize;
             let mut body = crate::markdown::render_markdown_agent_with_list_spacing(
@@ -166,8 +167,8 @@ impl ProposedPlanCell {
             if body.is_empty() {
                 body.push(HyperlinkLine::new(Line::from("(empty)".dim().italic())));
             }
-            plan_lines.extend(prefix_hyperlink_lines(body, "  ".into(), "  ".into()));
-            plan_lines.push(HyperlinkLine::new(Line::from(" ")));
+            plan_lines.extend(prefix_hyperlink_lines(body, edge.clone(), edge.clone()));
+            plan_lines.push(HyperlinkLine::new(Line::from(edge)));
 
             lines.extend(
                 plan_lines

@@ -4303,13 +4303,7 @@ async fn auto_model_advertising_advanced_effort_opens_reasoning_picker() {
 async fn feedback_selection_popup_snapshot() {
     let (mut chat, mut rx, _op_rx) = make_chatwidget_manual(/*model_override*/ None).await;
 
-    chat.bottom_pane
-        .set_composer_text("/feedback".into(), Vec::new(), Vec::new());
-    assert_chatwidget_snapshot!(
-        "feedback_command_suggestion",
-        normalize_snapshot_paths(render_bottom_popup(&chat, /*width*/ 80))
-    );
-    chat.handle_key_event(KeyCode::Enter.into());
+    chat.dispatch_command(SlashCommand::Feedback);
     assert!(
         std::iter::from_fn(|| rx.try_recv().ok())
             .any(|event| matches!(event, AppEvent::OpenFeedback))

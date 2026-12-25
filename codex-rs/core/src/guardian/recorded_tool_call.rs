@@ -136,6 +136,8 @@ pub(crate) async fn review_tool_call(
             .runtime
             .environments_for_input(&invocation)
             .map_err(tool_error)?;
+        // SayCode patch (PATCHES.md #12): this only looks at a call, so a yes noted here must not stay behind.
+        let _yes = crate::tools::saycode_yes::OneCall::new(session.thread_id, &invocation.call_id);
         apply_pre_tool_use(tool.runtime.as_ref(), &mut invocation)
             .await
             .map_err(|err| match err {

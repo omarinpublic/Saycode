@@ -1,7 +1,9 @@
+use std::path::PathBuf;
 use std::sync::Arc;
 
 use crate::function_tool::FunctionCallError;
 use crate::maybe_emit_implicit_skill_invocation;
+use crate::shell::get_shell_by_model_provided_path;
 use crate::tools::context::ExecCommandToolOutput;
 use crate::tools::context::ToolEnvironments;
 use crate::tools::context::ToolInvocation;
@@ -335,9 +337,29 @@ impl CoreToolRuntime for ExecCommandHandler {
 
         parse_arguments::<ExecCommandArgs>(arguments)
             .ok()
-            .map(|args| PreToolUsePayload {
-                tool_name: HookToolName::bash(),
-                tool_input: serde_json::json!({ "command": args.cmd }),
+            .map(|args| {
+                // SayCode patch (PATCHES.md #12): the shell decides what the text means, and a command with a live
+                // keyboard takes more text later.
+                let session_shell = invocation.session.user_shell();
+                let shell = match args.shell.as_deref() {
+                    Some(named) => get_shell_by_model_provided_path(&PathBuf::from(named)).name(),
+                    None => selected_executor(
+                        &invocation.environments,
+                        &invocation.step_context.environments,
+                    )
+                    .ok()
+                    .and_then(|environment| environment.shell.as_ref())
+                    .unwrap_or(session_shell.as_ref())
+                    .name(),
+                };
+                PreToolUsePayload {
+                    tool_name: HookToolName::bash(),
+                    tool_input: serde_json::json!({
+                        "command": args.cmd,
+                        "shell": shell,
+                        "tty": args.tty,
+                    }),
+                }
             })
     }
 

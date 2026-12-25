@@ -37,7 +37,10 @@ use crate::width::display_width;
 use crate::wrapping::RtOptions;
 use crate::wrapping::word_wrap_lines;
 
+#[path = "saycode/work.rs"]
+mod saycode_work;
 mod timer;
+pub(crate) use saycode_work::WRITING;
 pub(crate) use timer::StatusTimer;
 
 #[path = "summary_shimmer.rs"]
@@ -65,6 +68,8 @@ pub(crate) struct StatusIndicatorWidget {
     inline_message: Option<String>,
     /// Hook activity may move below the status row when it cannot fit in full.
     hook_status_message: Option<String>,
+    /// SayCode: since when nothing has arrived and no command or tool has run.
+    pub(crate) quiet_since: Option<Instant>,
     show_interrupt_hint: bool,
     interrupt_binding: Option<ShortcutHint>,
 
@@ -105,6 +110,7 @@ impl StatusIndicatorWidget {
             details_max_lines: STATUS_DETAILS_DEFAULT_MAX_LINES,
             inline_message: None,
             hook_status_message: None,
+            quiet_since: None,
             show_interrupt_hint: true,
             interrupt_binding: Some(key_hint::plain(KeyCode::Esc).into()),
             app_event_tx,
@@ -235,8 +241,13 @@ impl StatusIndicator<'_> {
         let shimmer =
             MotionMode::from_animations_enabled(row.animations_enabled && row.effects.shimmer);
 
+        let work = saycode_work::Work::now(row, elapsed_duration, now, progress);
+
         let mut spans = Vec::with_capacity(5);
-        if let Some(indicator) = activity_indicator(
+        if let Some(light) = work.light.clone() {
+            spans.push(light);
+            spans.push(" ".into());
+        } else if let Some(indicator) = activity_indicator(
             Some(self.timer.last_resume_at),
             progress,
             ReducedMotionIndicator::Hidden,
@@ -245,7 +256,7 @@ impl StatusIndicator<'_> {
             spans.push(" ".into());
         }
         spans.extend(summary_shimmer(
-            &row.header,
+            work.header.as_deref().unwrap_or(&row.header),
             now.saturating_duration_since(row.header_started_at),
             shimmer,
         ));
@@ -289,6 +300,7 @@ impl StatusIndicator<'_> {
         ));
         lines.extend(hook_overflow);
         lines.extend(row.wrapped_details_lines(width));
+        lines.extend(work.stages(usize::from(width)));
         lines
     }
 }
@@ -302,7 +314,10 @@ impl Renderable for StatusIndicator<'_> {
         if area.is_empty() {
             return;
         }
-        if self.row.animations_enabled || self.timer.display_started_at.is_some() {
+        if self.row.animations_enabled
+            || self.timer.display_started_at.is_some()
+            || self.row.quiet_since.is_some()
+        {
             let interval_ms = if self.row.animations_enabled
                 && (self.row.effects.progress
                     || (self.row.effects.shimmer

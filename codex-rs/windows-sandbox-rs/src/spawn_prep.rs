@@ -1,7 +1,5 @@
 use crate::acl::add_allow_ace;
-use crate::acl::add_deny_write_ace;
 use crate::acl::allow_null_device;
-use crate::acl::ensure_allow_write_aces;
 use crate::allow::AllowDenyPaths;
 use crate::allow::compute_allow_paths_for_permissions;
 use crate::cap::load_or_create_cap_sids;
@@ -138,6 +136,7 @@ pub(crate) fn prepare_legacy_spawn_context(
         command,
         options,
     )?;
+    crate::saycode_fence::prepare_env(&common.permissions, codex_home, env_map);
     if common.permissions.should_apply_network_block() {
         apply_no_network_to_env(env_map)?;
     }
@@ -295,12 +294,12 @@ pub(crate) fn apply_legacy_session_acl_rules(
                 let Some(root_sid) = matching_root_capability(p, acl_sids.write_root_sids) else {
                     continue;
                 };
-                let _ = ensure_allow_write_aces(p, &[root_sid.sid.as_ptr()]);
+                let _ = crate::saycode_acl::open_root(codex_home, p, &root_sid.sid);
             }
         }
         for p in &deny {
             for root_sid in deny_root_capabilities_for_path(p, acl_sids.write_root_sids) {
-                let _ = add_deny_write_ace(p, root_sid.sid.as_ptr());
+                let _ = crate::saycode_acl::close_folder(codex_home, p, &root_sid.sid);
             }
         }
         if !additional_deny_read_paths.is_empty() {

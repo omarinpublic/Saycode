@@ -4,6 +4,9 @@ use crate::tools::context::ToolInvocation;
 use crate::tools::context::ToolPayload;
 use crate::tools::context::boxed_tool_output;
 use crate::tools::handlers::parse_arguments;
+use crate::tools::handlers::rewrite_function_string_argument;
+use crate::tools::handlers::updated_hook_command;
+use crate::tools::hook_names::HookToolName;
 use crate::tools::registry::CoreToolRuntime;
 use crate::tools::registry::LiveEnvironmentResolver;
 use crate::tools::registry::PostToolUsePayload;
@@ -129,6 +132,13 @@ impl WriteStdinHandler {
     }
 }
 
+/// Enter, Ctrl+C and Ctrl+D. Any other key can bring back or complete an earlier line: Up, Tab, Ctrl+R, Ctrl+P.
+fn only_harmless_keys(typed: &str) -> bool {
+    typed
+        .chars()
+        .all(|key| matches!(key, '\r' | '\n' | '\u{3}' | '\u{4}'))
+}
+
 impl CoreToolRuntime for WriteStdinHandler {
     fn live_environment_resolver(&self) -> Option<LiveEnvironmentResolver> {
         Some(super::terminal_session_for_input)
@@ -138,11 +148,48 @@ impl CoreToolRuntime for WriteStdinHandler {
         matches!(payload, ToolPayload::Function { .. })
     }
 
-    fn pre_tool_use_payload(&self, _invocation: &ToolInvocation) -> Option<PreToolUsePayload> {
+    fn pre_tool_use_payload(&self, invocation: &ToolInvocation) -> Option<PreToolUsePayload> {
         // `write_stdin` is transport for an existing exec session. Empty writes
-        // are background polls, and non-empty writes continue a command that
-        // already ran PreToolUse as Bash, so do not emit a second pre hook here.
-        None
+        // are background polls and emit no hook.
+        // SayCode patch (PATCHES.md #12): text typed into a running program is work like any other command, so the
+        // hook sees it, with the shell and the command it goes into.
+        let ToolEnvironments::Terminal(terminal) = &invocation.environments else {
+            return None;
+        };
+        let args = WriteStdinArgs::parse(&invocation.payload).ok()?;
+        if only_harmless_keys(&args.chars) {
+            return None;
+        }
+        Some(PreToolUsePayload {
+            tool_name: HookToolName::bash(),
+            tool_input: serde_json::json!({
+                "command": args.chars,
+                "shell": terminal.shell,
+                "tty": true,
+                "typed_into": terminal.hook_command,
+            }),
+        })
+    }
+
+    fn with_updated_hook_input(
+        &self,
+        mut invocation: ToolInvocation,
+        updated_input: serde_json::Value,
+    ) -> Result<ToolInvocation, FunctionCallError> {
+        let ToolPayload::Function { arguments } = invocation.payload else {
+            return Err(FunctionCallError::RespondToModel(
+                "hook input rewrite received unsupported write_stdin payload".to_string(),
+            ));
+        };
+        invocation.payload = ToolPayload::Function {
+            arguments: rewrite_function_string_argument(
+                &arguments,
+                "write_stdin",
+                "chars",
+                updated_hook_command(&updated_input)?,
+            )?,
+        };
+        Ok(invocation)
     }
 
     fn post_tool_use_payload(
@@ -153,5 +200,20 @@ impl CoreToolRuntime for WriteStdinHandler {
         // A `write_stdin` poll can observe final completion for the original
         // `exec_command`; emit that command's matching Bash PostToolUse.
         post_unified_exec_tool_use_payload(invocation, result)
+    }
+}
+
+#[cfg(test)]
+mod saycode_tests {
+    use super::only_harmless_keys;
+
+    #[test]
+    fn keys_that_can_repeat_a_line_reach_the_hook() {
+        for typed in ["", "\n", "\r\n", "\u{3}", "\u{4}"] {
+            assert!(only_harmless_keys(typed), "{typed:?}");
+        }
+        for typed in ["ls\n", "\u{1b}[A", "\t", "\u{12}", "\u{10}\n"] {
+            assert!(!only_harmless_keys(typed), "{typed:?}");
+        }
     }
 }

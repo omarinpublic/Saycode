@@ -100,7 +100,7 @@ const UNIFIED_EXEC_ENV: [(&str, &str); 10] = [
     ("CODEX_CI", "1"),
 ];
 const NETWORK_ACCESS_DENIED_MESSAGE: &str =
-    "Network access was denied by the Codex sandbox network proxy.";
+    "Network access was denied by the SayCode sandbox network proxy.";
 const LATE_NETWORK_DENIAL_GRACE_PERIOD: Duration = Duration::from_millis(100);
 const MAX_STDIN_APPROVAL_BYTES: usize = 8_000;
 const INTERRUPT: &str = "\u{3}";
@@ -1279,6 +1279,10 @@ impl UnifiedExecProcessManager {
             cwd: cwd.clone(),
             initial_exec_command_active,
             hook_command,
+            shell: command
+                .first()
+                .and_then(codex_shell_command::shell_detect::detect_shell_type)
+                .map_or("", codex_shell_command::shell_detect::ShellType::name),
             tty,
             environment_id,
             permissions,
@@ -1822,6 +1826,8 @@ impl UnifiedExecProcessManager {
             process: Arc::clone(&entry.process),
             call_id: entry.call_id.clone(),
             environment_id: entry.environment_id.clone(),
+            shell: entry.shell,
+            hook_command: entry.hook_command.clone(),
         })
     }
 

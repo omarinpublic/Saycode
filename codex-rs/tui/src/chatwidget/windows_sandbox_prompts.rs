@@ -35,12 +35,12 @@ impl ChatWidget {
         header.push(*Box::new(
             crate::terminal_hyperlinks::HyperlinkText::new(if allow_unelevated {
                 vec![
-                    line!["Set up the SayCode agent sandbox to protect your files and control network access. Learn more <https://developers.openai.com/codex/windows>"],
+                    line!["Set up the SayCode agent sandbox to protect your files and control network access. Learn more <https://getsaywork.com/saycode>"],
                 ]
             } else {
                 vec![
                     line!["Your organization requires the default SayCode agent sandbox to continue. Set it up to protect your files and control network access."],
-                    line!["Learn more <https://developers.openai.com/codex/windows>"],
+                    line!["Learn more <https://getsaywork.com/saycode>"],
                 ]
             }),
         ));
@@ -165,7 +165,7 @@ impl ChatWidget {
             ]);
         }
         lines.push(line![
-            "Learn more <https://developers.openai.com/codex/windows>"
+            "Learn more <https://getsaywork.com/saycode>"
         ]);
 
         let mut header = ColumnRenderable::new();

@@ -917,7 +917,22 @@ impl McpServerElicitationOverlay {
             .collect()
     }
 
+    /// SayCode's own question, with every word of what will happen (PATCHES.md #14).
+    fn saycode_question(&self, width: u16) -> Option<Vec<Line<'static>>> {
+        let look = crate::saycode::look::Look::now();
+        let mut lines =
+            crate::saycode::question::lines(&self.request.message, usize::from(width), &look)?;
+        if let Some(field) = self.current_field() {
+            lines.push(Line::default());
+            lines.push(Line::from(field.label.clone()).bold());
+        }
+        Some(lines)
+    }
+
     fn wrapped_prompt_lines(&self, width: u16) -> Vec<crate::terminal_hyperlinks::HyperlinkLine> {
+        if let Some(lines) = self.saycode_question(width) {
+            return crate::terminal_hyperlinks::plain_hyperlink_lines(lines);
+        }
         self.current_prompt_text()
             .split('\n')
             .flat_map(|text| {
@@ -1295,16 +1310,22 @@ impl McpServerElicitationOverlay {
         if area.width == 0 || area.height == 0 {
             return;
         }
-        let style = if self.is_current_field_answered() {
+        let mut lines = self.wrapped_prompt_lines(area.width);
+        let room = usize::from(area.height);
+        let question = self.saycode_question(area.width).is_some();
+        if question && lines.len() > room {
+            let hidden = lines.len() + 1 - room;
+            lines.truncate(room - 1);
+            lines.push(crate::terminal_hyperlinks::HyperlinkLine::new(
+                crate::saycode::question::hidden_rows(hidden),
+            ));
+        }
+        let style = if question || self.is_current_field_answered() {
             ratatui::style::Style::default()
         } else {
             ratatui::style::Style::default().fg(crate::style::accent_color())
         };
-        crate::terminal_hyperlinks::HyperlinkParagraph::new(
-            &self.wrapped_prompt_lines(area.width),
-            style,
-        )
-        .render(area, buf);
+        crate::terminal_hyperlinks::HyperlinkParagraph::new(&lines, style).render(area, buf);
     }
 
     fn render_input(&self, area: Rect, buf: &mut Buffer) {

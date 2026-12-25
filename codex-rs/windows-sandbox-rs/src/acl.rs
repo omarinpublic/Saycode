@@ -658,6 +658,11 @@ unsafe fn ensure_allow_mask_aces_with_inheritance_impl(
         if code2 != ERROR_SUCCESS {
             return Err(anyhow!("SetEntriesInAclW failed: {code2}"));
         }
+        // SayCode patch (PATCHES.md #11): copied down by several threads.
+        if inheritance != 0 && path.is_dir() {
+            crate::saycode_acl::set_and_spread(path, p_new_dacl)?;
+            return Ok(true);
+        }
         // For files and inheriting directory grants, request ACL-write access only
         // when an update is needed. Use the same long-path support as the read handle.
         let handle = match directory {
@@ -965,6 +970,9 @@ unsafe fn add_deny_ace(path: &Path, psid: *mut c_void, kind: DenyAceKind) -> Res
         let code2 = SetEntriesInAclW(1, &explicit, p_dacl, &mut p_new_dacl);
         let result = if let Err(err) = acl_api_result(path, "SetEntriesInAclW", code2) {
             Err(err)
+        } else if matches!(kind, DenyAceKind::Write) && path.is_dir() {
+            // SayCode patch (PATCHES.md #11): copied down by several threads.
+            crate::saycode_acl::set_and_spread(path, p_new_dacl).map(|()| true)
         } else {
             let code3 = SetSecurityInfo(
                 handle.as_raw_handle() as _,

@@ -476,6 +476,7 @@ async fn exec_command_pre_tool_use_payload_uses_raw_command() {
     let (session, turn) = make_session_and_context().await;
     let turn = Arc::new(turn);
     let handler = ExecCommandHandler::default();
+    let shell = session.user_shell().name();
 
     assert_eq!(
         handler.pre_tool_use_payload(&ToolInvocation {
@@ -493,7 +494,11 @@ async fn exec_command_pre_tool_use_payload_uses_raw_command() {
         }),
         Some(crate::tools::registry::PreToolUsePayload {
             tool_name: HookToolName::bash(),
-            tool_input: serde_json::json!({ "command": "printf exec command" }),
+            tool_input: serde_json::json!({
+                "command": "printf exec command",
+                "shell": shell,
+                "tty": false,
+            }),
         })
     );
 }
@@ -596,6 +601,28 @@ async fn exec_command_pre_tool_use_payload_skips_write_stdin() {
             environments: Default::default(),
         }),
         None
+    );
+}
+
+#[tokio::test]
+async fn saycode_typed_text_can_be_rewritten_by_a_hook_and_keeps_its_session() {
+    let invocation = invocation_for_payload(
+        "write_stdin",
+        "call-45",
+        ToolPayload::Function {
+            arguments: serde_json::json!({ "session_id": 7, "chars": "rm a\n" }).to_string(),
+        },
+    )
+    .await;
+    let updated = WriteStdinHandler
+        .with_updated_hook_input(invocation, serde_json::json!({ "command": "ls\n" }))
+        .unwrap_or_else(|_| panic!("typed text should be rewritten"));
+    let ToolPayload::Function { arguments } = updated.payload else {
+        panic!("function payload");
+    };
+    assert_eq!(
+        serde_json::from_str::<serde_json::Value>(&arguments).expect("json"),
+        serde_json::json!({ "session_id": 7, "chars": "ls\n" })
     );
 }
 

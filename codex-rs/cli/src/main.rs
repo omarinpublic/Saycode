@@ -78,6 +78,7 @@ mod remote_control_cmd;
 #[cfg(target_os = "windows")]
 mod sandbox_setup;
 mod sandbox_uninstall;
+mod saycode_companion;
 mod state_db_recovery;
 #[cfg(not(windows))]
 mod wsl_paths;
@@ -127,7 +128,8 @@ use codex_terminal_detection::TerminalName;
     // `codex-x86_64-unknown-linux-musl`, but the help output should always use
     // the generic `codex` command name that users run.
     bin_name = "saycode",
-    override_usage = "saycode [OPTIONS] [PROMPT]\n       saycode [OPTIONS] <COMMAND> [ARGS]"
+    override_usage = "saycode [OPTIONS] [PROMPT]\n       saycode [OPTIONS] <COMMAND> [ARGS]",
+    after_help = saycode_companion::HELP
 )]
 struct MultitoolCli {
     #[clap(flatten)]
@@ -155,7 +157,7 @@ enum Subcommand {
     #[clap(hide = true)]
     TcpTunnel(codex_tcp_tunnel::Args),
 
-    /// Run Codex non-interactively.
+    /// Run SayCode non-interactively.
     #[clap(visible_alias = "e")]
     Exec(ExecCli),
 
@@ -165,17 +167,17 @@ enum Subcommand {
     /// Manage login.
     Login(LoginCommand),
 
-    /// Supply the existing Codex login to Git's credential-helper protocol.
+    /// Supply the existing SayCode login to Git's credential-helper protocol.
     #[clap(hide = true)]
     GitCredential(codex_cli::GitCredentialArgs),
 
     /// Remove stored authentication credentials.
     Logout(LogoutCommand),
 
-    /// Manage external MCP servers for Codex.
+    /// Manage external MCP servers for SayCode.
     Mcp(McpCli),
 
-    /// Manage Codex plugins.
+    /// Manage SayCode plugins.
     Plugin(PluginCli),
 
     /// [experimental] Run the app server or related tooling.
@@ -191,13 +193,13 @@ enum Subcommand {
     /// Generate shell completion scripts.
     Completion(CompletionCommand),
 
-    /// Update Codex to the latest version.
+    /// Update SayCode to the latest version.
     Update,
 
-    /// Diagnose local Codex installation, config, auth, and runtime health.
+    /// Diagnose local SayCode installation, config, auth, and runtime health.
     Doctor(DoctorCommand),
 
-    /// Run commands within a Codex-provided sandbox.
+    /// Run commands within a SayCode-provided sandbox.
     Sandbox(SandboxCommand),
 
     /// Debugging tools.
@@ -207,7 +209,7 @@ enum Subcommand {
     #[clap(hide = true)]
     Execpolicy(ExecpolicyCommand),
 
-    /// Apply the latest diff produced by Codex agent as a `git apply` to your local working tree.
+    /// Apply the latest diff produced by SayCode agent as a `git apply` to your local working tree.
     #[clap(visible_alias = "a")]
     Apply(ApplyCommand),
 
@@ -235,7 +237,7 @@ enum Subcommand {
     /// Fork a previous interactive session (picker by default; use --last to fork the most recent).
     Fork(ForkCommand),
 
-    /// [EXPERIMENTAL] Browse tasks from Codex Cloud and apply changes locally.
+    /// [EXPERIMENTAL] Browse tasks from SayCode Cloud and apply changes locally.
     #[clap(name = "cloud", alias = "cloud-tasks")]
     Cloud(CloudTasksCli),
 
@@ -321,7 +323,7 @@ struct DebugModelsCommand {
 
 #[derive(Debug, Parser)]
 struct ReviewCommand {
-    /// Error out when config.toml contains fields that are not recognized by this version of Codex.
+    /// Error out when config.toml contains fields that are not recognized by this version of SayCode.
     #[arg(long = "strict-config", default_value_t = false)]
     strict_config: bool,
 
@@ -406,7 +408,7 @@ struct SessionArchiveConfigOverrides {
     #[clap(flatten)]
     shared: SharedCliOptions,
 
-    /// Error out when config.toml contains fields that are not recognized by this version of Codex.
+    /// Error out when config.toml contains fields that are not recognized by this version of SayCode.
     #[arg(long = "strict-config", default_value_t = false)]
     strict_config: bool,
 
@@ -531,13 +533,13 @@ struct LoginCommand {
 
     #[arg(
         long = "with-api-key",
-        help = "Read the API key from stdin (e.g. `printenv OPENAI_API_KEY | codex login --with-api-key`)"
+        help = "Read the API key from stdin (e.g. `printenv OPENAI_API_KEY | saycode login --with-api-key`)"
     )]
     with_api_key: bool,
 
     #[arg(
         long = "with-access-token",
-        help = "Read the access token from stdin (e.g. `printenv CODEX_ACCESS_TOKEN | codex login --with-access-token`)"
+        help = "Read the access token from stdin (e.g. `printenv CODEX_ACCESS_TOKEN | saycode login --with-access-token`)"
     )]
     with_access_token: bool,
 
@@ -594,7 +596,7 @@ struct AppServerCommand {
     #[command(flatten)]
     code_mode_host: codex_app_server::AppServerCodeModeHostArgs,
 
-    /// Error out when config.toml contains fields that are not recognized by this version of Codex.
+    /// Error out when config.toml contains fields that are not recognized by this version of SayCode.
     #[arg(long = "strict-config", default_value_t = false)]
     strict_config: bool,
 
@@ -659,7 +661,7 @@ enum AppServerSubcommand {
     /// [experimental] Generate JSON Schema for the app server protocol.
     GenerateJsonSchema(GenerateJsonSchemaCommand),
 
-    /// [internal] Generate internal JSON Schema artifacts for Codex tooling.
+    /// [internal] Generate internal JSON Schema artifacts for SayCode tooling.
     #[clap(hide = true)]
     GenerateInternalJsonSchema(GenerateInternalJsonSchemaCommand),
 }
@@ -808,7 +810,7 @@ fn run_update_action(
 ) -> anyhow::Result<()> {
     if let UpdateAction::Daemon(source) = action {
         let executable = cli_executable
-            .ok_or_else(|| anyhow::anyhow!("Cannot locate the launching Codex CLI"))?;
+            .ok_or_else(|| anyhow::anyhow!("Cannot locate the launching SayCode CLI"))?;
         println!("Updating the local background server...");
         let status = std::process::Command::new(executable)
             .args(source.command_args())
@@ -818,12 +820,12 @@ fn run_update_action(
             status.success(),
             "Daemon update failed with status {status}"
         );
-        println!("Relaunch Codex to reconnect.");
+        println!("Relaunch SayCode to reconnect.");
         return Ok(());
     }
     println!();
     let cmd_str = action.command_str();
-    println!("Updating Codex via `{cmd_str}`...");
+    println!("Updating SayCode via `{cmd_str}`...");
     let status = {
         #[cfg(windows)]
         {
@@ -867,7 +869,7 @@ fn run_update_action(
     if !status.success() {
         anyhow::bail!("`{cmd_str}` failed with status {status}");
     }
-    println!("\n🎉 Update ran successfully! Please restart Codex.");
+    println!("\n🎉 Update ran successfully! Please restart SayCode.");
     Ok(())
 }
 
@@ -880,7 +882,7 @@ fn resolve_windows_update_command_from_path(
         std::env::join_paths(std::env::split_paths(path_env).filter(|path| path.is_absolute()))?;
     if path_env.is_empty() {
         anyhow::bail!(
-            "Could not find an absolute update command `{command}` on PATH. Please update manually: https://developers.openai.com/codex/cli/"
+            "Could not find an absolute update command `{command}` on PATH. Please update manually: https://getsaywork.com/saycode"
         );
     }
     which::which_in_global(command, Some(&path_env))?
@@ -892,7 +894,7 @@ fn run_update_command() -> anyhow::Result<()> {
     #[cfg(debug_assertions)]
     {
         anyhow::bail!(
-            "`codex update` is not available in debug builds. Install a release build of Codex to use this command."
+            "`saycode update` is not available in debug builds. Install a release build of SayCode to use this command."
         );
     }
 
@@ -900,7 +902,7 @@ fn run_update_command() -> anyhow::Result<()> {
     {
         let Some(action) = codex_tui::get_update_action() else {
             anyhow::bail!(
-                "Could not detect the Codex installation method. Please update manually: https://developers.openai.com/codex/cli/"
+                "Could not detect the SayCode installation method. Please update manually: https://getsaywork.com/saycode"
             );
         };
         run_update_action(action, /*cli_executable*/ None)
@@ -1072,6 +1074,8 @@ async fn dispatch_cli(
     arg0_paths: Arg0DispatchPaths,
     remote_control_disabled: bool,
 ) -> anyhow::Result<Option<impl Future<Output = anyhow::Result<()>>>> {
+    // SayCode patch (PATCHES.md #10): approvals, deploy, cloud, status, usage and `--worktree <name>`.
+    saycode_companion::run_if_ours(std::env::args_os()).await;
     let MultitoolCli {
         config_overrides: mut root_config_overrides,
         feature_toggles,
@@ -1107,7 +1111,7 @@ async fn dispatch_cli(
         && let Some(command_endpoint) = &options.remote
         && root_endpoint != command_endpoint
     {
-        anyhow::bail!("`codex {command}` received conflicting remote server endpoints");
+        anyhow::bail!("`saycode {command}` received conflicting remote server endpoints");
     }
     let root_remote = agents_options
         .and_then(|options| options.remote.remote.clone())
@@ -1143,7 +1147,7 @@ async fn dispatch_cli(
             );
             if open_agents_overview {
                 if interactive.prompt.is_some() || !interactive.images.is_empty() {
-                    anyhow::bail!("`codex agents` does not accept an initial prompt or images");
+                    anyhow::bail!("`saycode agents` does not accept an initial prompt or images");
                 }
                 if root_remote.is_some()
                     && (interactive.oss
@@ -1161,7 +1165,7 @@ async fn dispatch_cli(
                             }))
                 {
                     anyhow::bail!(
-                        "`codex agents` cannot apply local provider or additional-directory overrides to a remote server"
+                        "`saycode agents` cannot apply local provider or additional-directory overrides to a remote server"
                     );
                 }
                 interactive.agents_overview = true;
@@ -1211,7 +1215,7 @@ async fn dispatch_cli(
                 && let Some(exec_endpoint) = &exec_cli.remote
                 && root_endpoint != exec_endpoint
             {
-                anyhow::bail!("`codex exec` received conflicting remote server endpoints");
+                anyhow::bail!("`saycode exec` received conflicting remote server endpoints");
             }
             exec_cli.remote = exec_cli.remote.or(root_remote);
             exec_cli.remote_auth_token_env = exec_cli
@@ -1722,11 +1726,11 @@ async fn dispatch_cli(
             }
         }
         // SayCode patch (PATCHES.md #5): sign-in is Saywork's, held by the Node companion.
-        Some(Subcommand::Login(login_cli)) if saycode_companion().is_some() => {
+        Some(Subcommand::Login(login_cli)) if saycode_companion::find().is_some() => {
             let status = matches!(login_cli.action, Some(LoginSubcommand::Status));
-            run_saycode_companion(if status { "status" } else { "login" });
+            saycode_companion::run([if status { "status" } else { "login" }]).await;
         }
-        Some(Subcommand::Logout(_)) if saycode_companion().is_some() => {
+        Some(Subcommand::Logout(_)) if saycode_companion::find().is_some() => {
             println!("SayCode stays signed in to the Saywork account first used on this computer.");
         }
         Some(Subcommand::Login(mut login_cli)) => {
@@ -1758,7 +1762,7 @@ async fn dispatch_cli(
                         .await;
                     } else if login_cli.api_key.is_some() {
                         eprintln!(
-                            "The --api-key flag is no longer supported. Pipe the key instead, e.g. `printenv OPENAI_API_KEY | codex login --with-api-key`."
+                            "The --api-key flag is no longer supported. Pipe the key instead, e.g. `printenv OPENAI_API_KEY | saycode login --with-api-key`."
                         );
                         std::process::exit(1);
                     } else if login_cli.with_api_key {
@@ -1888,7 +1892,7 @@ async fn dispatch_cli(
             #[cfg(not(any(target_os = "macos", target_os = "linux", target_os = "windows")))]
             {
                 let _ = loader_overrides;
-                anyhow::bail!("`codex sandbox` is not supported on this operating system");
+                anyhow::bail!("`saycode sandbox` is not supported on this operating system");
             }
         }
         Some(Subcommand::Debug(DebugCommand { subcommand })) => match subcommand {
@@ -2060,7 +2064,7 @@ fn profile_v2_for_subcommand<'a>(
             subcommand: DebugSubcommand::PromptInput(_),
         }) => Ok(Some(profile_v2)),
         _ => anyhow::bail!(
-            "--profile only applies to runtime commands, `codex mcp`, and `codex migrate-nfs-db`: `codex`, `codex exec`, `codex review`, `codex resume`, `codex queue`, `codex archive`, `codex delete`, `codex unarchive`, `codex fork`, `codex mcp`, `codex migrate-nfs-db`, `codex sandbox`, and `codex debug prompt-input`."
+            "--profile only applies to runtime commands, `saycode mcp`, and `saycode migrate-nfs-db`: `saycode`, `saycode exec`, `saycode review`, `saycode resume`, `saycode queue`, `saycode archive`, `saycode delete`, `saycode unarchive`, `saycode fork`, `saycode mcp`, `saycode migrate-nfs-db`, `saycode sandbox`, and `saycode debug prompt-input`."
         ),
     }
 }
@@ -2347,12 +2351,12 @@ fn reject_remote_mode_for_subcommand(
 ) -> anyhow::Result<()> {
     if let Some(remote) = remote {
         anyhow::bail!(
-            "`--remote {remote}` is only supported for interactive TUI commands, not `codex {subcommand}`"
+            "`--remote {remote}` is only supported for interactive TUI commands, not `saycode {subcommand}`"
         );
     }
     if remote_auth_token_env.is_some() {
         anyhow::bail!(
-            "`--remote-auth-token-env` is only supported for interactive TUI commands, not `codex {subcommand}`"
+            "`--remote-auth-token-env` is only supported for interactive TUI commands, not `saycode {subcommand}`"
         );
     }
     Ok(())
@@ -2382,12 +2386,12 @@ fn reject_unsupported_worktree_for_subcommand(
         None => Ok(()),
         Some(Subcommand::Fork(command)) if command.session_id.is_some() && !command.last => Ok(()),
         Some(Subcommand::Fork(_)) => {
-            anyhow::bail!("`codex fork --worktree` requires an explicit session ID")
+            anyhow::bail!("`saycode fork --worktree` requires an explicit session ID")
         }
         Some(Subcommand::Exec(command)) => match &command.command {
             None | Some(ExecCommand::Fork(_)) => Ok(()),
             Some(ExecCommand::Resume(_)) => anyhow::bail!(
-                "`--worktree` cannot resume an existing session; use `codex exec fork --worktree`"
+                "`--worktree` cannot resume an existing session; use `saycode exec fork --worktree`"
             ),
             Some(ExecCommand::Review(_)) => {
                 anyhow::bail!("`--worktree` is not supported for code review")
@@ -2395,7 +2399,7 @@ fn reject_unsupported_worktree_for_subcommand(
         },
         _ => {
             anyhow::bail!(
-                "`--worktree` supports new interactive sessions, `codex fork`, `codex exec`, and `codex exec fork`"
+                "`--worktree` supports new interactive sessions, `saycode fork`, `saycode exec`, and `saycode exec fork`"
             )
         }
     }
@@ -2490,7 +2494,7 @@ fn reject_strict_config_for_unsupported_subcommand(
     subcommand: &str,
 ) -> anyhow::Result<()> {
     if strict_config {
-        anyhow::bail!("`--strict-config` is not supported for `codex {subcommand}`");
+        anyhow::bail!("`--strict-config` is not supported for `saycode {subcommand}`");
     }
     Ok(())
 }
@@ -2578,7 +2582,7 @@ async fn run_interactive_tui(
         }
 
         eprintln!(
-            "WARNING: TERM is set to \"dumb\". Codex's interactive TUI may not work in this terminal."
+            "WARNING: TERM is set to \"dumb\". SayCode's interactive TUI may not work in this terminal."
         );
         if !confirm("Continue anyway? [y/N]: ")? {
             return Ok(AppExitInfo::fatal(
@@ -2659,7 +2663,7 @@ where
             Err(backup_err) => {
                 local_state_db::print_diagnostic_guidance(startup_error);
                 return Ok(AppExitInfo::fatal(format!(
-                    "failed to move damaged Codex local database files into a backup folder automatically: {backup_err}"
+                    "failed to move damaged SayCode local database files into a backup folder automatically: {backup_err}"
                 )));
             }
         }
@@ -2818,7 +2822,7 @@ fn merge_interactive_cli_flags(interactive: &mut TuiCli, subcommand_cli: TuiCli)
 
 fn print_completion(cmd: CompletionCommand) {
     let mut app = MultitoolCli::command();
-    let name = "codex";
+    let name = "saycode";
     generate(cmd.shell, &mut app, name, &mut std::io::stdout());
 }
 
@@ -2884,7 +2888,7 @@ mod tests {
         assert_eq!(
             err.to_string(),
             format!(
-                "Could not find an absolute update command `{command}` on PATH. Please update manually: https://developers.openai.com/codex/cli/"
+                "Could not find an absolute update command `{command}` on PATH. Please update manually: https://getsaywork.com/saycode"
             )
         );
     }
@@ -3542,15 +3546,15 @@ enabled = true
     fn plugin_marketplace_help_uses_plugin_namespace() {
         let help = help_from_args(&["codex", "plugin", "marketplace", "--help"]);
         assert!(
-            help.contains("Usage: codex plugin marketplace [OPTIONS] <COMMAND>"),
+            help.contains("Usage: saycode plugin marketplace [OPTIONS] <COMMAND>"),
             "{help}"
         );
 
         for (subcommand, usage) in [
-            ("add", "Usage: codex plugin marketplace add"),
-            ("list", "Usage: codex plugin marketplace list"),
-            ("upgrade", "Usage: codex plugin marketplace upgrade"),
-            ("remove", "Usage: codex plugin marketplace remove"),
+            ("add", "Usage: saycode plugin marketplace add"),
+            ("list", "Usage: saycode plugin marketplace list"),
+            ("upgrade", "Usage: saycode plugin marketplace upgrade"),
+            ("remove", "Usage: saycode plugin marketplace remove"),
         ] {
             let help = help_from_args(&["codex", "plugin", "marketplace", subcommand, "--help"]);
             assert!(help.contains(usage), "{help}");
@@ -3888,8 +3892,8 @@ enabled = true
             vec![
                 "Disconnected from this task. Any running work continues.",
                 "To reconnect, run:",
-                "  codex --remote wss://example.com:443/ --remote-auth-token-env CODEX_REMOTE_TOKEN resume 123e4567-e89b-12d3-a456-426614174000",
-                "Stop the current turn: run codex --remote wss://example.com:443/ --remote-auth-token-env CODEX_REMOTE_TOKEN agents, select this task, and press ctrl + x.",
+                "  saycode --remote wss://example.com:443/ --remote-auth-token-env CODEX_REMOTE_TOKEN resume 123e4567-e89b-12d3-a456-426614174000",
+                "Stop the current turn: run saycode --remote wss://example.com:443/ --remote-auth-token-env CODEX_REMOTE_TOKEN agents, select this task, and press ctrl + x.",
                 "Token usage so far: total=2 input=0 output=2",
             ]
         );
@@ -3938,7 +3942,7 @@ enabled = true
             vec![
                 "Token usage: total=2 input=0 output=2".to_string(),
                 "To continue this session, run:".to_string(),
-                "  codex resume 123e4567-e89b-12d3-a456-426614174000".to_string(),
+                "  saycode resume 123e4567-e89b-12d3-a456-426614174000".to_string(),
             ]
         );
     }
@@ -3953,7 +3957,7 @@ enabled = true
                 insta::assert_snapshot!(lines.join("\n"), @"
                 Token usage: total=2 input=0 output=2
                 To continue this session, run:
-                  codex resume 123e4567-e89b-12d3-a456-426614174000
+                  saycode resume 123e4567-e89b-12d3-a456-426614174000
                 ");
             }
         }
@@ -3971,7 +3975,7 @@ enabled = true
             vec![
                 "Token usage: total=2 input=0 output=2",
                 "To continue this session, run:",
-                "  \u{1b}[36mcodex resume 123e4567-e89b-12d3-a456-426614174000\u{1b}[39m",
+                "  \u{1b}[36msaycode resume 123e4567-e89b-12d3-a456-426614174000\u{1b}[39m",
             ]
         );
     }
@@ -3986,8 +3990,8 @@ enabled = true
         insta::assert_snapshot!(lines.join("\n"), @"
         Token usage: total=2 input=0 output=2
         To continue this session, run:
-          codex resume 123e4567-e89b-12d3-a456-426614174000
-        Or run codex resume and select my-thread.
+          saycode resume 123e4567-e89b-12d3-a456-426614174000
+        Or run saycode resume and select my-thread.
         ");
     }
 
@@ -4003,8 +4007,8 @@ enabled = true
             vec![
                 "Token usage: total=2 input=0 output=2",
                 "To continue this session, run:",
-                "  \u{1b}[36mcodex resume 123e4567-e89b-12d3-a456-426614174000\u{1b}[39m",
-                "Or run \u{1b}[36mcodex resume\u{1b}[39m and select \u{1b}[36mmy-thread\u{1b}[39m.",
+                "  \u{1b}[36msaycode resume 123e4567-e89b-12d3-a456-426614174000\u{1b}[39m",
+                "Or run \u{1b}[36msaycode resume\u{1b}[39m and select \u{1b}[36mmy-thread\u{1b}[39m.",
             ]
         );
     }
@@ -4411,7 +4415,7 @@ enabled = true
 
         assert_eq!(
             err.to_string(),
-            "`--strict-config` is not supported for `codex mcp`"
+            "`--strict-config` is not supported for `saycode mcp`"
         );
 
         let cli = MultitoolCli::try_parse_from(["codex", "--strict-config", "remote-control"])
@@ -4424,7 +4428,7 @@ enabled = true
 
         assert_eq!(
             err.to_string(),
-            "`--strict-config` is not supported for `codex remote-control`"
+            "`--strict-config` is not supported for `saycode remote-control`"
         );
     }
 
@@ -4440,7 +4444,7 @@ enabled = true
 
         assert_eq!(
             err.to_string(),
-            "`--strict-config` is not supported for `codex app-server proxy`"
+            "`--strict-config` is not supported for `saycode app-server proxy`"
         );
     }
 
@@ -5033,45 +5037,3 @@ enabled = true
 #[cfg(all(test, unix))]
 #[path = "daemon_update_tests.rs"]
 mod daemon_update_tests;
-
-/// SayCode patch (PATCHES.md #5): the Node companion (`@saywork/saycode`) that
-/// signs in to Saywork and keeps the sign-in in the OS credential store.
-/// `SAYCODE_COMPANION` names its `bin/saycode.mjs`; otherwise the installer's
-/// place under `%LOCALAPPDATA%\SayCode` (or `~/.local/share/SayCode`).
-fn saycode_companion() -> Option<std::path::PathBuf> {
-    if let Some(path) = std::env::var_os("SAYCODE_COMPANION").filter(|value| !value.is_empty()) {
-        let path = std::path::PathBuf::from(path);
-        return path.is_file().then_some(path);
-    }
-    let base = std::env::var_os("LOCALAPPDATA")
-        .map(std::path::PathBuf::from)
-        .or_else(|| {
-            std::env::var_os("HOME")
-                .map(|home| std::path::PathBuf::from(home).join(".local").join("share"))
-        })?;
-    let path = base
-        .join("SayCode")
-        .join("companion")
-        .join("node_modules")
-        .join("@saywork")
-        .join("saycode")
-        .join("bin")
-        .join("saycode.mjs");
-    path.is_file().then_some(path)
-}
-
-/// Runs a companion command with this terminal and exits with its status.
-fn run_saycode_companion(command: &str) -> ! {
-    let Some(script) = saycode_companion() else {
-        eprintln!("The SayCode companion is not installed. Reinstall SayCode from getsaywork.com.");
-        std::process::exit(1);
-    };
-    let node = std::env::var_os("SAYCODE_NODE").unwrap_or_else(|| std::ffi::OsString::from("node"));
-    match std::process::Command::new(node).arg(script).arg(command).status() {
-        Ok(status) => std::process::exit(status.code().unwrap_or(1)),
-        Err(err) => {
-            eprintln!("Could not start Node.js for the Saywork sign-in: {err}");
-            std::process::exit(1);
-        }
-    }
-}

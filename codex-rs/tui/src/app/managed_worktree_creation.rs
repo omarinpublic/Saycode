@@ -25,7 +25,7 @@ pub(super) fn background_terminals_blocker(
                             || source.message.contains("unknown method"))) =>
         {
             Some(
-                "The local SayCode service cannot check background terminals. Run `codex app-server daemon update`, then restart SayCode.",
+                "The local SayCode service cannot check background terminals. Run `saycode app-server daemon update`, then restart SayCode.",
             )
         }
         _ => Some("Active background terminals block /cd."),

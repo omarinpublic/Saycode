@@ -254,7 +254,11 @@ fn parse_completed(
                                 text: reason,
                             });
                         } else {
-                            updated_input = parsed.updated_input;
+                            // SayCode patch (PATCHES.md #12)
+                            updated_input = crate::saycode_yes::keep_only_from_guard(
+                                handler,
+                                parsed.updated_input,
+                            );
                         }
                     }
                 } else if output_parser::looks_like_json(&run_result.stdout) {

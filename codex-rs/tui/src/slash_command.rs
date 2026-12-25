@@ -88,6 +88,8 @@ pub enum SlashCommand {
     MemoryDrop,
     #[strum(serialize = "debug-m-update")]
     MemoryUpdate,
+    /// SayCode (PATCHES.md #14).
+    Rewind,
 }
 
 impl SlashCommand {
@@ -160,6 +162,7 @@ impl SlashCommand {
             SlashCommand::Apps => "manage apps",
             SlashCommand::Plugins => "browse plugins",
             SlashCommand::Logout => "log out of SayCode",
+            SlashCommand::Rewind => "take back the files SayCode changed in a turn",
             SlashCommand::Rollout => "print the rollout file path",
             SlashCommand::TestApproval => "test approval request",
         }
@@ -276,7 +279,8 @@ impl SlashCommand {
             | SlashCommand::Clear
             | SlashCommand::Logout
             | SlashCommand::MemoryDrop
-            | SlashCommand::MemoryUpdate => false,
+            | SlashCommand::MemoryUpdate
+            | SlashCommand::Rewind => false,
             SlashCommand::Diff
             | SlashCommand::Archive
             | SlashCommand::Resume
@@ -324,7 +328,9 @@ impl SlashCommand {
     fn is_visible(self) -> bool {
         match self {
             SlashCommand::Copy => !cfg!(target_os = "android"),
-            SlashCommand::App => cfg!(any(target_os = "macos", target_os = "windows")),
+            // SayCode (PATCHES.md #15): these open upstream's app, write to upstream, or sign out of an account that
+            // stays linked.
+            SlashCommand::App | SlashCommand::Feedback | SlashCommand::Logout => false,
             SlashCommand::Voice => true,
             SlashCommand::Rollout | SlashCommand::TestApproval => cfg!(debug_assertions),
             _ => true,

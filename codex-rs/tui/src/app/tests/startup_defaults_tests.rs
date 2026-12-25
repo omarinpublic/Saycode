@@ -744,7 +744,7 @@ async fn fresh_startup_reads_destination_and_cleared_model_uses_catalog() -> Res
             let rendered = render_bottom_popup(&app.chat_widget, /*width*/ 80)
                 .replace(&destination.path().display().to_string(), "<PROJECT>");
             insta::assert_snapshot!(rendered, @"
-            › Ask Codex to do anything
+            › Say what to build or fix, like “a landing page for my bakery”
 
               GPT-6.2-Sol high · <PROJECT>
               ? for shortcuts

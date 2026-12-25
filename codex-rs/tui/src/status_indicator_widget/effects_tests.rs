@@ -44,9 +44,8 @@ fn shimmer_and_progress_are_independent_and_obey_master_switch() {
                 }
                 .lines(/*width*/ 80);
                 let header = &lines[0];
-                // Omit the bullet's process-clock-driven styling from the snapshot.
-                let label_start = if animations && progress { 2 } else { 0 };
-                let label = &header.spans[label_start..];
+                // The first two spans are SayCode's light and its space.
+                let label = &header.spans[2..];
                 snapshots.push(format!(
                     "animations={animations}, shimmer={shimmer}, progress={progress}\n{header}\n{label:?}"
                 ));

@@ -6,6 +6,8 @@ use tempfile::TempDir;
 fn codex_command(codex_home: &Path) -> Result<assert_cmd::Command> {
     let mut cmd = assert_cmd::Command::new(codex_utils_cargo_bin::cargo_bin("codex")?);
     cmd.env("CODEX_HOME", codex_home);
+    // SayCode (PATCHES.md #10): the companion updates. Name one that is not there.
+    cmd.env("SAYCODE_COMPANION", codex_home.join("no-companion.mjs"));
     Ok(cmd)
 }
 
@@ -18,7 +20,7 @@ async fn update_does_not_start_interactive_prompt() -> Result<()> {
         .arg("update")
         .assert()
         .failure()
-        .stderr(contains("`codex update` is not available in debug builds"));
+        .stderr(contains("The SayCode companion is not installed"));
 
     Ok(())
 }

@@ -285,7 +285,7 @@ impl HistoryCell for UserHistoryCell {
                 let marker = if self.is_spoken() {
                     "› ".red().bold()
                 } else {
-                    "› ".bold().dim()
+                    "› ".bold().fg(crate::style::accent_color())
                 };
                 let markdown = if self.uses_markdown() {
                     crate::markdown::render_markdown_for_viewport(message, wrap_width)

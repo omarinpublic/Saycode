@@ -1,0 +1,70 @@
+use pretty_assertions::assert_eq;
+
+use super::*;
+use crate::app_event::AppEvent;
+use crate::app_event_sender::AppEventSender;
+use crate::saycode::live::parse;
+use crate::terminal_palette::StdoutColorLevel;
+use crate::tui::FrameRequester;
+
+fn row(header: &str, quiet: Option<u64>, now: Instant) -> StatusIndicatorWidget {
+    let (tx, _rx) = tokio::sync::mpsc::unbounded_channel::<AppEvent>();
+    let mut row = StatusIndicatorWidget::new(
+        AppEventSender::new(tx),
+        FrameRequester::test_dummy(),
+        /*animations_enabled*/ true,
+        Default::default(),
+    );
+    row.header = header.to_string();
+    row.quiet_since = quiet.and_then(|seconds| now.checked_sub(Duration::from_secs(seconds)));
+    row
+}
+
+fn plain() -> Look {
+    Look {
+        light: None,
+        level: StdoutColorLevel::Unknown,
+        plain: true,
+    }
+}
+
+fn header(header: &str, quiet: Option<u64>, job: Option<&str>) -> Option<String> {
+    // Far enough from the start of the machine's clock to go back from.
+    let now = Instant::now() + Duration::from_secs(3600);
+    let job = job.map(|job| parse(job).expect("a job"));
+    Work::of(&row(header, quiet, now), job, now, /*running*/ None, plain()).header
+}
+
+#[test]
+fn a_silent_wait_says_so_after_five_seconds() {
+    assert_eq!(header("Working", Some(4), None), None);
+    assert_eq!(
+        header("Working", Some(12), None).as_deref(),
+        Some("Still thinking, 12 s")
+    );
+    assert_eq!(header("Working", None, None), None);
+    // What the engine says itself is not replaced.
+    assert_eq!(header("Reading the header", Some(12), None), None);
+}
+
+#[test]
+fn a_running_job_says_what_it_does_and_shows_its_stages_and_limit() {
+    let job = r#"{"started":1,"doing":"checking the page","cost":{"limit":30},"stages":[{"name":"look","start":1}]}"#;
+    assert_eq!(
+        header("Working", Some(12), Some(job)).as_deref(),
+        Some("Checking the page")
+    );
+    let now = Instant::now();
+    let work = Work::of(
+        &row("Working", None, now),
+        parse(job),
+        now,
+        /*running*/ None,
+        plain(),
+    );
+    assert!(work.light.is_none());
+    let lines = work.stages(/*width*/ 80);
+    assert_eq!(lines.len(), 4);
+    assert_eq!(lines[3].to_string(), "Stops at 30 credits");
+    assert!(work.stages(/*width*/ 30).is_empty());
+}

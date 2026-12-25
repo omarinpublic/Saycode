@@ -807,8 +807,9 @@ fn legacy_workspace_write_delete_is_limited_to_writable_roots() {
         let test_root = TempDir::new_in(sandbox_cwd()).expect("create legacy delete test root");
         let codex_home = sandbox_home("legacy-delete-writable-roots");
         let workspace = test_root.path().join("workspace");
-        let temp_root = test_root.path().join("temp");
-        let tmp_root = test_root.path().join("tmp");
+        // SayCode: the folders commands get inside TEMP and TMP (saycode_fence.rs).
+        let temp_root = test_root.path().join("temp").join("saycode-fence");
+        let tmp_root = test_root.path().join("tmp").join("saycode-fence");
         let outside_root = test_root.path().join("outside");
         for directory in [&workspace, &temp_root, &tmp_root, &outside_root] {
             fs::create_dir_all(directory).expect("create legacy delete test directory");

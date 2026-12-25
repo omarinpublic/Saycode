@@ -526,21 +526,20 @@ mod tests {
 
     #[cfg(any(target_os = "macos", target_os = "windows"))]
     #[test]
-    fn app_command_popup_snapshot() {
-        let mut popup = CommandPopup::new(CommandPopupFlags::default(), Vec::new());
-        popup.on_composer_text_change("/app".to_string());
-
-        let width = 72;
-        let area = Rect::new(
-            /*x*/ 0,
-            /*y*/ 0,
-            width,
-            popup.calculate_required_height(width),
-        );
-        let mut buf = Buffer::empty(area);
-        popup.render_ref(area, &mut buf);
-
-        insta::assert_snapshot!("command_popup_app", format!("{buf:?}"));
+    fn saycode_popup_hides_commands_of_the_upstream_product() {
+        let popup = CommandPopup::new(CommandPopupFlags::default(), Vec::new());
+        let names: Vec<String> = popup
+            .commands
+            .iter()
+            .filter_map(|command| match command {
+                CommandItem::Builtin(command) => Some(command.command().to_string()),
+                CommandItem::ServiceTier(_) => None,
+            })
+            .collect();
+        for hidden in ["app", "feedback", "logout", "rc"] {
+            assert!(!names.iter().any(|name| name == hidden), "{hidden}");
+        }
+        assert!(names.iter().any(|name| name == "rewind"));
     }
 
     #[cfg(any(target_os = "macos", target_os = "windows"))]

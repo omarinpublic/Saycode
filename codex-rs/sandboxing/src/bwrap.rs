@@ -21,11 +21,11 @@ use std::time::Instant;
 
 const SYSTEM_BWRAP_PROGRAM: &str = "bwrap";
 const MISSING_BWRAP_WARNING: &str = concat!(
-    "Codex could not find bubblewrap on PATH. ",
+    "SayCode could not find bubblewrap on PATH. ",
     "Install bubblewrap with your OS package manager. ",
-    "See the sandbox prerequisites: ",
-    "https://developers.openai.com/codex/concepts/sandboxing#prerequisites. ",
-    "Codex will use the bundled bubblewrap in the meantime.",
+    "How to install it: ",
+    "https://github.com/containers/bubblewrap. ",
+    "SayCode will use the bundled bubblewrap in the meantime.",
 );
 const USER_NAMESPACE_WARNING: &str =
     "Codex's Linux sandbox uses bubblewrap and needs access to create user namespaces.";

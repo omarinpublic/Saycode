@@ -902,7 +902,8 @@ impl PlanStreamController {
         }
 
         let plan_style = proposed_plan_style();
-        let plan_lines = prefix_hyperlink_lines(plan_lines, "  ".into(), "  ".into())
+        let edge = crate::saycode::look::plan_edge();
+        let plan_lines = prefix_hyperlink_lines(plan_lines, edge.clone(), edge)
             .into_iter()
             .map(|line| history_cell::style_proposed_plan_line(line, plan_style))
             .collect::<Vec<_>>();

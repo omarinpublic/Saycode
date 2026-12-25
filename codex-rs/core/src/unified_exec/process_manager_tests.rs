@@ -474,7 +474,7 @@ async fn network_denial_fallback_message_names_sandbox_network_proxy() {
 
     assert_eq!(
         message,
-        "Network access was denied by the Codex sandbox network proxy."
+        "Network access was denied by the SayCode sandbox network proxy."
     );
 }
 
@@ -781,6 +781,7 @@ async fn pruning_does_not_evict_live_process_while_exited_process_is_finalizing(
                 cwd: cwd.clone(),
                 initial_exec_command_active: Arc::new(AtomicBool::new(false)),
                 hook_command: format!("command-{process_id}"),
+                shell: "bash",
                 tty: false,
                 environment_id: codex_exec_server::LOCAL_ENVIRONMENT_ID.to_string(),
                 permissions: super::super::TerminalPermissions::for_launch(

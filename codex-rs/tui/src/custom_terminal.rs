@@ -1344,7 +1344,7 @@ mod tests {
 
 
 
-        › Ask Codex to do anything
+        › Ask SayCode to do anything
         ");
     }
 

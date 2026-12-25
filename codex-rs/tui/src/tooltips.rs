@@ -19,10 +19,9 @@ const ANNOUNCEMENT_TIP_URL: &str =
 const IS_MACOS: bool = cfg!(target_os = "macos");
 const IS_WINDOWS: bool = cfg!(target_os = "windows");
 
-const WINDOWS_APP_TOOLTIP: &str = "Use the **desktop app**. Install it from https://chatgpt.com/codex?app-landing-page=true and run `codex app`.";
-const MACOS_APP_TOOLTIP: &str =
-    "Use the **desktop app**. Run `codex app` to open it. It installs automatically if needed.";
-const LINUX_APP_TOOLTIP: &str = "Use the **desktop app**. Install it from https://learn.chatgpt.com/docs/linux/linux-app and run `chatgpt`.";
+const WINDOWS_APP_TOOLTIP: &str = "Saywork, the **desktop app**, works on your whole computer. Get it from https://getsaywork.com.";
+const MACOS_APP_TOOLTIP: &str = WINDOWS_APP_TOOLTIP;
+const LINUX_APP_TOOLTIP: &str = WINDOWS_APP_TOOLTIP;
 
 const RAW_TOOLTIPS: &str = include_str!("../assets/tooltips.txt");
 
@@ -62,7 +61,7 @@ pub(crate) fn preferred_tooltip<R: Rng + ?Sized>(
     }
 
     // Leave small chance for a random tooltip to be shown.
-    if rng.random_ratio(/*numerator*/ 8, /*denominator*/ 10) {
+    if rng.random_ratio(/*numerator*/ 2, /*denominator*/ 10) {
         return app_tooltip().map(str::to_string);
     }
 
@@ -174,12 +173,15 @@ pub(crate) mod announcement {
     use std::sync::OnceLock;
     use std::time::Duration;
 
+    /// SayCode (PATCHES.md #15): upstream's announcements are about upstream's product, so they are not fetched.
+    const FETCH_UPSTREAM_ANNOUNCEMENTS: bool = false;
+
     static ANNOUNCEMENT_TIP: OnceLock<Option<AnnouncementTips>> = OnceLock::new();
     const CURRENT_OS: TargetOs = TargetOs::current();
 
     /// Prewarm the cache of the announcement tip.
     pub(crate) fn prewarm(http_client_factory: HttpClientFactory) {
-        if ANNOUNCEMENT_TIP.get().is_some() {
+        if !FETCH_UPSTREAM_ANNOUNCEMENTS || ANNOUNCEMENT_TIP.get().is_some() {
             return;
         }
         tokio::spawn(async move {

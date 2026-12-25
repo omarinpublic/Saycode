@@ -723,6 +723,16 @@ impl BottomPane {
         enabled
     }
 
+    /// SayCode (PATCHES.md #14): the wait is counted from `at` when something arrived or a command is at work, and
+    /// otherwise from the first time the working line is shown.
+    pub(crate) fn saycode_wait(&mut self, heard: bool, at: Instant) {
+        if let Some(status) = self.status.as_mut()
+            && (heard || status.quiet_since.is_none())
+        {
+            status.quiet_since = Some(at);
+        }
+    }
+
     pub fn status_widget(&self) -> Option<&StatusIndicatorWidget> {
         self.status.as_ref()
     }

@@ -898,6 +898,9 @@ impl ToolRegistry {
             Ok(environments) => environments,
             Err(err) => return Err(fail_before_execution(dispatch_trace, &invocation, err).await),
         };
+        // SayCode patch (PATCHES.md #12): a yes given in the hook is gone when this call ends, started or not.
+        let _yes =
+            super::saycode_yes::OneCall::new(invocation.session.thread_id, &invocation.call_id);
         match apply_pre_tool_use(tool.as_ref(), &mut invocation).await {
             Ok(()) => {}
             Err(PreToolUseError::Blocked(message)) => {
@@ -1202,6 +1205,15 @@ pub(crate) async fn apply_pre_tool_use(
         PreToolUseHookResult::Continue {
             updated_input: Some(input),
         } => {
+            // SayCode patch (PATCHES.md #12): the person said yes to exactly this command.
+            if super::saycode_yes::note(
+                invocation.session.thread_id,
+                &invocation.call_id,
+                &payload.tool_input,
+                &input,
+            ) {
+                return Ok(());
+            }
             let mut updated = tool
                 .with_updated_hook_input(invocation.clone(), input)
                 .map_err(PreToolUseError::Failed)?;

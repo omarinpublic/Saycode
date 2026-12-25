@@ -119,6 +119,9 @@ pub(crate) struct TerminalSession {
     process: Arc<UnifiedExecProcess>,
     call_id: String,
     pub(crate) environment_id: String,
+    /// The shell and the command that typed text goes into (SayCode, PATCHES.md #12).
+    pub(crate) shell: &'static str,
+    pub(crate) hook_command: String,
 }
 
 #[derive(Debug)]
@@ -186,6 +189,7 @@ struct ProcessEntry {
     cwd: PathUri,
     initial_exec_command_active: Arc<std::sync::atomic::AtomicBool>,
     hook_command: String,
+    shell: &'static str,
     tty: bool,
     environment_id: String,
     permissions: TerminalPermissions,

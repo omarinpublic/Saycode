@@ -1,0 +1,159 @@
+name: SayCode terminal check
+
+# Only for the branch the terminal work happens on. It compiles, tests and prints the screens; it ships nothing.
+on:
+  push:
+    branches: [terminal-next]
+    paths:
+      - "codex-rs/**"
+      - ".github/workflows/saycode-terminal-check.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: saycode-terminal-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.99.1"
+          components: rustfmt
+      - name: Format check
+        working-directory: codex-rs
+        run: |
+          # On a difference the formatted text is kept as a patch, so nobody needs Rust to fix it.
+          cargo fmt -- --config imports_granularity=Item 2>/dev/null
+          rustfmt --edition 2021 windows-sandbox-rs/saycode/fence_pipes.rs 2>/dev/null
+          git diff --relative > ../format.patch
+          cat ../format.patch
+          test ! -s ../format.patch
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: format-patch
+          path: format.patch
+
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux, os: ubuntu-latest, target: x86_64-unknown-linux-gnu }
+          - { name: windows, os: windows-latest, target: x86_64-pc-windows-msvc }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 300
+    env:
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
+      RUST_MIN_STACK: "8388608"
+      INSTA_UPDATE: new
+      CRATES: -p codex-hooks -p codex-windows-sandbox -p codex-core -p codex-tui -p codex-cli
+      # Only words changed in these.
+      WORDS: -p codex-config -p codex-exec -p codex-features -p codex-mcp -p codex-core-plugins -p codex-sandboxing -p codex-app-server
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Free disk space
+        if: runner.os == 'Linux'
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+          sudo apt-get update && sudo apt-get install -y pkg-config libssl-dev libcap-dev bubblewrap
+
+      - name: unzip for the tool installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if (-not (Get-Command unzip -ErrorAction SilentlyContinue)) { choco install unzip -y --no-progress }
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - uses: ./.github/actions/setup-ci
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.99.1"
+          targets: ${{ matrix.target }}
+
+      - uses: ./.github/actions/setup-rusty-v8
+        with:
+          target: ${{ matrix.target }}
+
+      - uses: ./.github/actions/setup-msvc-env
+        if: runner.os == 'Windows'
+        with:
+          target: ${{ matrix.target }}
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: codex-rs
+          key: check-${{ matrix.target }}
+          cache-on-failure: true
+
+      - uses: taiki-e/install-action@4cef1412cce204788f482e778a0b9187f9626a29 # v2.87.21
+        with:
+          tool: nextest
+
+      - name: Compile
+        shell: bash
+        working-directory: codex-rs
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then echo "LIBSQLITE3_FLAGS=SQLITE_DISABLE_INTRINSIC" >> "$GITHUB_ENV"; export LIBSQLITE3_FLAGS=SQLITE_DISABLE_INTRINSIC; fi
+          cargo check --target ${{ matrix.target }} --tests --keep-going $CRATES $WORDS 2>&1 | tee ../compile.txt
+          exit "${PIPESTATUS[0]}"
+
+      # Our own tests first and by name: a red one here is ours. Upstream's whole suites follow.
+      - name: SayCode tests
+        id: ours
+        shell: bash
+        working-directory: codex-rs
+        env:
+          SAYCODE_FRAMES: ${{ github.workspace }}/frames
+        run: |
+          mkdir -p "$SAYCODE_FRAMES"
+          cargo nextest run --target ${{ matrix.target }} --no-fail-fast $CRATES --lib --bins -E 'test(saycode) | test(a_folder_has_one_sid)'
+
+      - name: Tests of the fence, the hooks, the terminal and the commands
+        if: ${{ !cancelled() && steps.ours.outcome != 'skipped' }}
+        shell: bash
+        working-directory: codex-rs
+        run: cargo nextest run --target ${{ matrix.target }} --no-fail-fast -p codex-hooks -p codex-windows-sandbox -p codex-tui -p codex-cli --lib --bins
+
+      # The rest of codex-core talks to test servers for an hour and has nothing of ours in it.
+      - name: Tests of the tool runner
+        if: ${{ !cancelled() && steps.ours.outcome != 'skipped' }}
+        shell: bash
+        working-directory: codex-rs
+        run: cargo nextest run --target ${{ matrix.target }} --no-fail-fast -p codex-core --lib -E 'test(/^tools::/)'
+
+      - name: Collect new snapshots
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          mkdir -p snapshots
+          find codex-rs -name '*.snap.new' -not -path '*/target/*' -exec cp --parents {} snapshots/ \;
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: terminal-${{ matrix.name }}
+          path: |
+            frames/
+            snapshots/
+            compile.txt
+          if-no-files-found: ignore

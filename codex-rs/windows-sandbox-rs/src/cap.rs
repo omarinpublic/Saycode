@@ -118,7 +118,18 @@ pub fn workspace_write_cap_sid_for_root(
     cwd: &Path,
     root: &Path,
 ) -> Result<String> {
-    if canonical_path_key(root) == canonical_path_key(cwd) {
+    // SayCode patch (PATCHES.md #11): a folder keeps the identity it has. With a second one, a command started in a
+    // subfolder made the engine go over every file of the project again.
+    let caps = load_or_create_cap_sids(codex_home)?;
+    let key = canonical_path_key(root);
+    if let Some(sid) = caps
+        .workspace_by_cwd
+        .get(&key)
+        .or_else(|| caps.writable_root_by_path.get(&key))
+    {
+        return Ok(sid.clone());
+    }
+    if key == canonical_path_key(cwd) {
         workspace_cap_sid_for_cwd(codex_home, cwd)
     } else {
         writable_root_cap_sid_for_path(codex_home, root)
@@ -172,6 +183,22 @@ mod tests {
 
         let caps = load_or_create_cap_sids(&codex_home).expect("load caps");
         assert_eq!(caps.workspace_by_cwd.len(), 1);
+    }
+
+    #[test]
+    fn a_folder_has_one_sid_as_workspace_and_as_extra_root() {
+        let temp = tempfile::tempdir().expect("tempdir");
+        let codex_home = temp.path().join("codex-home");
+        let project = temp.path().join("project");
+        let inner = project.join("src");
+        std::fs::create_dir_all(&inner).expect("create project");
+
+        let started_in_project =
+            workspace_write_cap_sid_for_root(&codex_home, &project, &project).expect("sid");
+        let started_in_subfolder =
+            workspace_write_cap_sid_for_root(&codex_home, &inner, &project).expect("sid");
+
+        assert_eq!(started_in_project, started_in_subfolder);
     }
 
     #[test]

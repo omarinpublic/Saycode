@@ -784,7 +784,7 @@ impl AuthModeWidget {
             HyperlinkLine::new(Line::from("  Learn about permissions and approvals in the ").dim());
         docs_line.push_span(
             "SayCode docs".underlined(),
-            Some("https://developers.openai.com/codex/security"),
+            Some("https://getsaywork.com/saycode"),
         );
         let mut preferences_line =
             HyperlinkLine::new(Line::from("  Your plan's rate limits and ").dim());
@@ -1591,7 +1591,7 @@ mod tests {
             rows.pop();
         }
         insta::assert_snapshot!(rows.join("\n"), @r###"
-          Choose how you want to use Codex.
+          Choose how you want to use SayCode.
 
         > 1. Sign in with ChatGPT
              Usage included with Plus, Pro, Business, and Enterprise plans
@@ -1753,7 +1753,7 @@ mod tests {
         widget.render_chatgpt_success_message(area, &mut buf);
 
         assert_eq!(
-            collect_osc8_chars(&buf, area, "https://developers.openai.com/codex/security"),
+            collect_osc8_chars(&buf, area, "https://getsaywork.com/saycode"),
             "SayCode docs"
         );
         assert_eq!(
@@ -1793,9 +1793,9 @@ mod tests {
         ✓ Signed in with your ChatGPT account
 
           You're in control
-          Learn about permissions and approvals in the Codex docs
+          Learn about permissions and approvals in the SayCode docs
 
-          Codex can make mistakes
+          SayCode can make mistakes
           Review the code it writes and commands it runs
 
           Included with your ChatGPT plan

@@ -39,7 +39,7 @@ impl HistoryCell for UpdateAvailableHistoryCell {
         } else {
             line![
                 "See ",
-                "https://github.com/openai/codex"
+                "https://getsaywork.com/saycode"
                     .fg(accent_color())
                     .underlined(),
                 " for installation options."
@@ -56,7 +56,7 @@ impl HistoryCell for UpdateAvailableHistoryCell {
             update_instruction,
             "",
             "See full release notes:",
-            "https://github.com/openai/codex/releases/latest"
+            "https://getsaywork.com/saycode"
                 .fg(accent_color())
                 .underlined(),
         ];
@@ -73,7 +73,7 @@ impl HistoryCell for UpdateAvailableHistoryCell {
         let update_instruction = if let Some(update_action) = self.update_action {
             format!("Run {} to update.", update_action.command_str())
         } else {
-            "See https://github.com/openai/codex for installation options.".to_string()
+            "See https://getsaywork.com/saycode for installation options.".to_string()
         };
         vec![
             Line::from("Update available!"),
@@ -81,7 +81,7 @@ impl HistoryCell for UpdateAvailableHistoryCell {
             Line::from(update_instruction),
             Line::from(""),
             Line::from("See full release notes:"),
-            Line::from("https://github.com/openai/codex/releases/latest"),
+            Line::from("https://getsaywork.com/saycode"),
         ]
     }
 
@@ -350,7 +350,7 @@ pub(crate) struct InterruptionNotice(pub(crate) Option<String>);
 impl HistoryCell for InterruptionNotice {
     fn display_lines(&self, _width: u16) -> Vec<Line<'static>> {
         vec![
-            Line::from("■ Conversation interrupted - use /feedback if something went wrong")
+            Line::from("■ Conversation interrupted - you can say what SayCode should do now")
                 .style(crate::style::secondary_text_style()),
         ]
     }

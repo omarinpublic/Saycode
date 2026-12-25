@@ -106,6 +106,8 @@ pub(crate) fn commands_for_input(
     }
     commands
         .into_iter()
+        // SayCode (PATCHES.md #15): remote control needs upstream's account.
+        .filter(|cmd| *cmd != SlashCommandItem::Builtin(SlashCommand::Rc))
         .filter(|cmd| !flags.side_conversation_active || cmd.available_in_side_conversation())
         .collect()
 }

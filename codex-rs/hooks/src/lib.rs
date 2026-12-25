@@ -11,6 +11,7 @@ pub use environment::EnvironmentHookSource;
 pub use environment::HookEnvironmentExecutor;
 mod output_spill;
 mod registry;
+mod saycode_yes;
 mod schema;
 mod types;
 
@@ -93,6 +94,7 @@ pub use registry::HookListOutcome;
 pub use registry::Hooks;
 pub use registry::HooksConfig;
 pub use registry::list_hooks;
+pub use saycode_yes::SAID_YES;
 pub use schema::write_schema_fixtures;
 pub use types::Hook;
 pub use types::HookEvent;

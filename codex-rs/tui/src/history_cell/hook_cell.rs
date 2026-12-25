@@ -269,7 +269,7 @@ impl HookCell {
     }
 
     /// Builds only durable completion output; active hooks use the activity summary.
-    fn output_lines(&self) -> Vec<Line<'static>> {
+    fn output_lines(&self, card_width: Option<usize>) -> Vec<Line<'static>> {
         let mut lines = Vec::new();
         for run in &self.runs {
             let HookRunState::Completed { status, entries } = &run.state else {
@@ -281,6 +281,19 @@ impl HookCell {
             let system_message = entries
                 .iter()
                 .find(|entry| entry.kind == HookOutputEntryKind::Warning);
+            if *status == HookRunStatus::Completed
+                && let Some(width) = card_width
+                && let Some(card) = system_message.and_then(|entry| {
+                    crate::saycode::proof::card(
+                        &entry.text,
+                        width,
+                        &crate::saycode::look::Look::now(),
+                    )
+                })
+            {
+                lines.extend(card);
+                continue;
+            }
             let mut system_message_lines = system_message.map(|entry| {
                 let mut lines = ansi_escape(&entry.text).lines;
                 if entry.text.ends_with('\n') {
@@ -343,12 +356,12 @@ impl HookCell {
 }
 
 impl HistoryCell for HookCell {
-    fn display_lines(&self, _width: u16) -> Vec<Line<'static>> {
-        self.output_lines()
+    fn display_lines(&self, width: u16) -> Vec<Line<'static>> {
+        self.output_lines(Some(usize::from(width)))
     }
 
     fn raw_lines(&self) -> Vec<Line<'static>> {
-        plain_lines(self.output_lines())
+        plain_lines(self.output_lines(/*card_width*/ None))
     }
 }
 

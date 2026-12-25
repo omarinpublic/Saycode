@@ -110,6 +110,10 @@ mod provisioning_protocol;
 #[cfg(target_os = "windows")]
 mod runtime_ownership;
 #[cfg(target_os = "windows")]
+mod saycode_acl;
+#[cfg(target_os = "windows")]
+mod saycode_fence;
+#[cfg(target_os = "windows")]
 mod service_diagnostics;
 #[cfg(target_os = "windows")]
 mod service_identity;
@@ -956,6 +960,10 @@ mod windows_impl {
         }
 
         ensure_codex_home_exists(codex_home)?;
+        // The same temp folder commands will get.
+        let mut env_map = env_map.clone();
+        crate::saycode_fence::use_own_temp(&permissions, &mut env_map);
+        let env_map = &env_map;
         let current_dir = cwd.to_path_buf();
         let capability_roots =
             legacy_session_capability_roots(&permissions, &current_dir, env_map, codex_home);

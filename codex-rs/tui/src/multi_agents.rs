@@ -600,12 +600,40 @@ fn wait_complete_lines(
             .into_iter()
             .map(|(thread_id, metadata, status)| {
                 let mut line = agent_label_line(agent_label(thread_id, &metadata));
+                if let Some(light) = agent_light(&status.status) {
+                    line = crate::terminal_hyperlinks::prefix_hyperlink_lines(
+                        vec![line],
+                        light,
+                        "".into(),
+                    )
+                    .remove(0);
+                }
                 line.line.push_span(": ".dim());
                 line.line.spans.extend(status_summary_spans(status));
                 line
             })
             .collect()
     }
+}
+
+/// SayCode (PATCHES.md #14): the pixel light in front of a helper's row, when the terminal can draw it.
+fn agent_light(status: &CollabAgentStatus) -> Option<Span<'static>> {
+    use crate::saycode::light::Light;
+
+    let look = crate::saycode::look::Look::now();
+    if look.plain {
+        return None;
+    }
+    let kind = match status {
+        CollabAgentStatus::PendingInit => Light::Waiting,
+        CollabAgentStatus::Running => Light::Writing,
+        CollabAgentStatus::Completed => Light::Done,
+        CollabAgentStatus::Errored | CollabAgentStatus::NotFound => Light::Failed,
+        CollabAgentStatus::Interrupted | CollabAgentStatus::Shutdown => Light::Stopped,
+    };
+    let mut light = crate::saycode::light::light(kind, /*running*/ None, &look);
+    light.content.to_mut().push(' ');
+    Some(light)
 }
 
 fn first_agent_state<'a>(

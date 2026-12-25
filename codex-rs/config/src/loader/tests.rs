@@ -967,7 +967,7 @@ model = "gpt-work"
         "unexpected error message: {message}"
     );
     assert!(
-        message.contains("https://developers.openai.com/codex/config-advanced#profiles"),
+        message.contains("https://getsaywork.com/saycode"),
         "unexpected error message: {message}"
     );
 }
