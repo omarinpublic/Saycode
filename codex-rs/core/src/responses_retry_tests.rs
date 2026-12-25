@@ -5,8 +5,10 @@ use super::log_retry;
 use crate::realtime_history::RealtimeHistoryState;
 use crate::session::step_context::StepContext;
 use crate::session::tests::make_session_and_context;
+use codex_http_client::HttpResponse;
 use codex_http_client::RetryAfter;
 use codex_protocol::error::CodexErr;
+use codex_protocol::error::ConnectionFailedError;
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::sync::Mutex;
@@ -97,4 +99,44 @@ async fn stream_retry_preserves_deadline_across_delayed_notification() {
         (advice.deadline()..=advice.deadline() + Duration::from_millis(1)).contains(&resumed_at),
         "retry resumed at {resumed_at:?}, expected {advice:?}"
     );
+}
+
+#[tokio::test]
+async fn saycode_stops_waiting_for_the_network_after_four_minutes() {
+    let (session, turn_context) = make_session_and_context().await;
+    let step_context = StepContext::for_test(Arc::new(turn_context));
+    let mut client_session = session.services.model_client.new_session();
+    let mut retry_state = ResponsesStreamRetryState::default();
+    tokio::time::pause();
+    let started = Instant::now();
+    let mut waits = 0;
+
+    loop {
+        let refused = http::Response::builder()
+            .status(503)
+            .body("")
+            .expect("test response");
+        let source = HttpResponse::from(refused)
+            .error_for_status_ref()
+            .expect_err("503 is an error");
+        let retry = handle_response_stream_error(
+            &mut retry_state,
+            /*max_retries*/ 2,
+            CodexErr::ConnectionFailed(ConnectionFailedError { source }),
+            &mut client_session,
+            &session,
+            &step_context,
+            ResponsesStreamRequest::Sampling,
+        )
+        .await;
+        if retry.is_err() {
+            break;
+        }
+        waits += 1;
+        assert!(waits < 100, "the wait never ended");
+    }
+
+    let waited = started.elapsed();
+    assert!(waited > Duration::from_secs(200), "{waited:?}");
+    assert!(waited <= Duration::from_secs(241), "{waited:?}");
 }

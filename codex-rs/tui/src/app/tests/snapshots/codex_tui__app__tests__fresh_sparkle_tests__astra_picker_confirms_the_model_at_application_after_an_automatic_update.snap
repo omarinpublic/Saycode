@@ -3,10 +3,10 @@ source: tui/src/app/tests/fresh_sparkle_tests.rs
 expression: "snapshots.join(\"\\n\\n\")"
 ---
 default no-op:
-› Ask Codex to do anything
+› Say what to build or fix, like “a landing page for my bakery”
 
 
 default changes model:
                             ⠈     ⢀     ⠁                 ⠂
-›⠁Ask Codex to do anything         ⠈      ⠁
+›⠁Say what to build or fix, like “a landing page for my bakery”
        ⢀            ⠠     ⠄         ⠠          ⢀    ⠠     ⡀

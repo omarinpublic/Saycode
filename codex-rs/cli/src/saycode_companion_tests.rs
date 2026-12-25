@@ -61,3 +61,22 @@ fn a_companion_ended_by_a_signal_reports_it_like_a_shell_does() {
     assert_eq!(exit_code(ExitStatus::from_raw(3 << 8)), 3);
     assert_eq!(exit_code(ExitStatus::from_raw(2)), 130);
 }
+
+#[test]
+fn saycode_damaged_settings_are_told_from_mistyped_ones() {
+    let home = tempfile::tempdir().expect("home");
+    let put = |name: &str, text: &str| std::fs::write(home.path().join(name), text).expect(name);
+    assert!(!is_damaged(home.path()), "nothing there yet");
+    put("config.toml", "model = \"saycode\"\n");
+    put("models.json", "{\"models\": []}");
+    assert!(!is_damaged(home.path()));
+    put("config.toml", "[broken\nx = \n");
+    assert!(!is_damaged(home.path()), "the person's own mistake stays");
+    for wiped in ["", "\n", "\0\0\0\0"] {
+        put("config.toml", wiped);
+        assert!(is_damaged(home.path()), "{wiped:?}");
+    }
+    put("config.toml", "model = \"saycode\"\n");
+    put("models.json", "{\"mod");
+    assert!(is_damaged(home.path()));
+}

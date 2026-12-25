@@ -5,6 +5,8 @@ mod local;
 mod macos;
 mod managed_requirements;
 mod project_discovery;
+mod saycode_project;
+pub mod saycode_trust;
 #[cfg(test)]
 mod tests;
 
@@ -297,7 +299,7 @@ pub async fn load_config_layers_state(
     // contain overrides.
     let active_user_file = overrides.user_config_path(codex_home)?;
     let base_user_file = AbsolutePathBuf::resolve_path_against_base(CONFIG_TOML_FILE, codex_home);
-    let base_user_layer = load_user_config_layer(
+    let mut base_user_layer = load_user_config_layer(
         fs,
         &base_user_file,
         /*profile*/ None,
@@ -327,19 +329,32 @@ pub async fn load_config_layers_state(
             ));
         }
     }
+    // SayCode patch (PATCHES.md #24).
+    let saycode_answer = match cwd.as_ref() {
+        Some(cwd) if !ignore_project_config && !ignore_user_config => {
+            Some(saycode_trust::answer(codex_home, cwd.as_path()))
+        }
+        _ => None,
+    };
+    if let Some(answer) = saycode_answer.as_ref() {
+        answer.leave_out_unasked(&mut base_user_layer.config);
+        answer.add_yes(&mut base_user_layer.config);
+    }
     layers.push(base_user_layer);
 
     if active_user_file != base_user_file {
-        layers.push(
-            load_user_config_layer(
-                fs,
-                &active_user_file,
-                active_user_profile.as_ref(),
-                ignore_user_config,
-                strict_config,
-            )
-            .await?,
-        );
+        let mut active_user_layer = load_user_config_layer(
+            fs,
+            &active_user_file,
+            active_user_profile.as_ref(),
+            ignore_user_config,
+            strict_config,
+        )
+        .await?;
+        if let Some(answer) = saycode_answer.as_ref() {
+            answer.leave_out_unasked(&mut active_user_layer.config);
+        }
+        layers.push(active_user_layer);
     }
 
     let requirements = ConfigRequirements::try_from(config_requirements_toml.clone())?;
@@ -1365,6 +1380,8 @@ fn sanitize_project_config(
             ignored_keys.push((*key).to_string());
         }
     }
+    // SayCode patch (PATCHES.md #16)
+    ignored_keys.extend(saycode_project::remove_safety_keys(table));
     if let Some(features) = table.get_mut("features").and_then(TomlValue::as_table_mut) {
         if credential_broker == CredentialBrokerProjectState::Enabled
             && features.remove("shell_snapshot").is_some()

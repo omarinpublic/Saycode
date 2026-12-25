@@ -73,11 +73,11 @@ const saycode = {
   supports_search_tool: false,
   // The crew: sub-agents through the v1 multi-agent tools.
   multi_agent_version: 'v1',
-  // The route's real window is far larger than 200k; compacting at 120k summarised a long task six
-  // times and lost detail each time. Compact late, and keep the task ledger across it (09 item 5).
-  context_window: 400000,
-  max_context_window: 400000,
-  auto_compact_token_limit: 300000,
+  // What the smallest model behind the route takes, with room for its answer. The task ledger is kept
+  // across a summary (09 item 5). The same numbers as config.toml and saycode-cli/lib/engine-defaults.json.
+  context_window: 190000,
+  max_context_window: 190000,
+  auto_compact_token_limit: 140000,
   // Tool results are cut at about 6k tokens in the history instead of 10k.
   truncation_policy: { mode: 'tokens', limit: 6000 },
   input_modalities: ['text', 'image'],

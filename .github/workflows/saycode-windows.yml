@@ -59,7 +59,9 @@ jobs:
           # Upstream strips at packaging; we ship this binary directly, so strip here (416 MB otherwise).
           export CARGO_PROFILE_RELEASE_DEBUG=false
           export CARGO_PROFILE_RELEASE_STRIP=symbols
-          cargo build --target "$TARGET" --release --bin codex
+          # The strong Windows fence ("Set up default sandbox") starts two programs of its own. They are built in the same
+          # command, so all three are one build with one version; a mix of builds is refused by the installer.
+          cargo build --target "$TARGET" --release --bin codex --bin codex-windows-sandbox-setup --bin codex-command-runner
 
       - name: Collect binary
         shell: bash
@@ -67,11 +69,18 @@ jobs:
           dir="${CARGO_TARGET_DIR:-codex-rs/target}/$TARGET/release"
           mkdir -p dist
           cp "$dir/codex.exe" dist/saycode.exe
+          cp "$dir/codex-windows-sandbox-setup.exe" "$dir/codex-command-runner.exe" dist/
           ls -la dist
-          sha256sum dist/saycode.exe | tee dist/saycode.exe.sha256
+          # Without this mark Windows guesses from the word "setup" and asks for an administrator at every start.
+          grep -aq asInvoker dist/codex-windows-sandbox-setup.exe
+          cd dist
+          ./saycode.exe --version
+          sha256sum saycode.exe codex-windows-sandbox-setup.exe codex-command-runner.exe | tee programs.sha256
+          sha256sum saycode.exe | tee saycode.exe.sha256
 
       - uses: actions/upload-artifact@v4
         with:
           name: saycode-windows-x64
           path: dist/
-          retention-days: 14
+          # 90 is the longest GitHub keeps one. After 14 the only Mac and Linux builds of a release were deleted unreleased.
+          retention-days: 90

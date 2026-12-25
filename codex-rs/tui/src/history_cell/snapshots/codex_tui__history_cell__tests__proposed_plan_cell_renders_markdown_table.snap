@@ -8,15 +8,18 @@ expression: lines
         Span::from("Proposed Plan").bold(),
     ]),
     Line::from(" "),
-    Line::from(" ").bg(Color::Rgb(244, 244, 244)),
     Line::from_iter([
-        Span::from("  "),
+        Span::from("▌ ").fg(Color::Rgb(196, 29, 92)),
+        Span::from(" "),
+    ]).bg(Color::Rgb(244, 244, 244)),
+    Line::from_iter([
+        Span::from("▌ ").fg(Color::Rgb(196, 29, 92)),
         Span::from("## ").fg(Color::Rgb(191, 74, 7)).bold(),
         Span::from("Plan").fg(Color::Rgb(191, 74, 7)).bold(),
     ]).bg(Color::Rgb(244, 244, 244)),
-    Line::from("  ").bg(Color::Rgb(244, 244, 244)),
+    Line::from(Span::from("▌ ").fg(Color::Rgb(196, 29, 92))).bg(Color::Rgb(244, 244, 244)),
     Line::from_iter([
-        Span::from("  "),
+        Span::from("▌ ").fg(Color::Rgb(196, 29, 92)),
         Span::from(" "),
         Span::from("Step"),
         Span::from("  "),
@@ -26,11 +29,11 @@ expression: lines
         Span::from("Owner"),
     ]).fg(Color::Rgb(156, 99, 20)).bg(Color::Rgb(244, 244, 244)).bold(),
     Line::from_iter([
-        Span::from("  "),
+        Span::from("▌ ").fg(Color::Rgb(196, 29, 92)),
         Span::from("━━━━━━━━  ━━━━━━━").dim(),
     ]).bg(Color::Rgb(244, 244, 244)),
     Line::from_iter([
-        Span::from("  "),
+        Span::from("▌ ").fg(Color::Rgb(196, 29, 92)),
         Span::from(" "),
         Span::from("Verify"),
         Span::from(" "),
@@ -38,5 +41,8 @@ expression: lines
         Span::from(" "),
         Span::from("Codex"),
     ]).bg(Color::Rgb(244, 244, 244)),
-    Line::from(" ").bg(Color::Rgb(244, 244, 244)),
+    Line::from_iter([
+        Span::from("▌ ").fg(Color::Rgb(196, 29, 92)),
+        Span::from(" "),
+    ]).bg(Color::Rgb(244, 244, 244)),
 ]

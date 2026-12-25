@@ -64,7 +64,8 @@ impl Renderable for OwnedStartupLayout<'_> {
         paragraph.render(header, buf);
         let message = match self.pump.session_action {
             StartupDraftSessionAction::New | StartupDraftSessionAction::NewWhileRunning => {
-                let composer = (!self.pump.submission_pending)
+                let shown = self.pump.motion == crate::motion::MotionMode::Animated;
+                let composer = (shown && !self.pump.submission_pending)
                     .then(|| self.pump.bottom_pane.empty_state_composer())
                     .flatten();
                 self.next_frame

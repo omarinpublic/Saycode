@@ -146,8 +146,9 @@ impl Renderable for VoiceStrip {
         if !self.state.animations || area.height < 2 {
             return;
         }
+        // "  mic " and "  saycode ".
         let meter_width = available
-            .saturating_sub(/*rhs*/ 14)
+            .saturating_sub(/*rhs*/ 16)
             .saturating_div(/*rhs*/ 2)
             .min(/*other*/ 6);
         let mut meters = Vec::with_capacity(meter_width * 2 + 2);

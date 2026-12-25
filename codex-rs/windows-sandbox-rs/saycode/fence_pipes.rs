@@ -137,8 +137,14 @@ unsafe fn install() {
     let _ = REAL_W.set(std::mem::transmute::<*const c_void, CreatePipeW>(wide_pipe));
     let _ = REAL_A.set(std::mem::transmute::<*const c_void, CreatePipeA>(ansi_pipe));
     let swaps = [
-        (wide_pipe as usize, create_named_pipe_w as *const () as usize),
-        (ansi_pipe as usize, create_named_pipe_a as *const () as usize),
+        (
+            wide_pipe as usize,
+            create_named_pipe_w as *const () as usize,
+        ),
+        (
+            ansi_pipe as usize,
+            create_named_pipe_a as *const () as usize,
+        ),
     ];
     // node.exe holds its pipe code itself; some builds keep it in a library beside it.
     redirect(GetModuleHandleW(null()), &swaps);

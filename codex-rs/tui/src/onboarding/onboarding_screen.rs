@@ -924,7 +924,7 @@ async fn persist_selected_trust(
     onboarding_screen: &mut OnboardingScreen,
     request_handle: Option<AppServerRequestHandle>,
 ) -> bool {
-    let Some((trust_step_index, trust_target)) = onboarding_screen
+    let Some((trust_step_index, trust_target, cwd)) = onboarding_screen
         .steps
         .iter()
         .enumerate()
@@ -933,13 +933,25 @@ async fn persist_selected_trust(
                 && widget.selection == Some(TrustDirectorySelection::Trust)
                 && !widget.restricted
             {
-                return Some((index, widget.trust_target.clone()));
+                return Some((index, widget.trust_target.clone(), widget.cwd.clone()));
             }
             None
         })
     else {
         return false;
     };
+
+    // SayCode patch (PATCHES.md #24): the yes is kept first, so the settings read after the write already know it. A
+    // folder on another computer is not here and brings nothing.
+    if let Err(error) = codex_utils_home_dir::find_codex_home().and_then(|home| {
+        codex_config::loader::saycode_trust::person_said_yes(home.as_path(), &cwd)
+    }) {
+        if let Step::TrustDirectory(widget) = &mut onboarding_screen.steps[trust_step_index] {
+            widget.selection = None;
+            widget.error = Some(format!("Your answer could not be saved: {error}"));
+        }
+        return false;
+    }
 
     let result = match (
         request_handle,

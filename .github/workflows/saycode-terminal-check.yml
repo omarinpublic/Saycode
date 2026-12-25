@@ -49,16 +49,21 @@ jobs:
         include:
           - { name: linux, os: ubuntu-latest, target: x86_64-unknown-linux-gnu }
           - { name: windows, os: windows-latest, target: x86_64-pc-windows-msvc }
+          - { name: macos, os: macos-15, target: aarch64-apple-darwin }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 300
     env:
+      # The big submodules drop with cargo's own git client on macOS (see saycode-macos.yml).
+      CARGO_NET_GIT_FETCH_WITH_CLI: "true"
+      CARGO_NET_RETRY: "10"
       CARGO_PROFILE_DEV_DEBUG: "0"
       CARGO_PROFILE_TEST_DEBUG: "0"
-      RUST_MIN_STACK: "8388608"
+      # What upstream gives the terminal's tests (codex-rs/tui/BUILD.bazel).
+      RUST_MIN_STACK: "25165824"
       INSTA_UPDATE: new
       CRATES: -p codex-hooks -p codex-windows-sandbox -p codex-core -p codex-tui -p codex-cli
-      # Only words changed in these.
-      WORDS: -p codex-config -p codex-exec -p codex-features -p codex-mcp -p codex-core-plugins -p codex-sandboxing -p codex-app-server
+      # Mostly words changed in these.
+      WORDS: -p codex-protocol -p codex-api -p codex-config -p codex-exec -p codex-features -p codex-mcp -p codex-core-plugins -p codex-sandboxing -p codex-app-server
     steps:
       - uses: actions/checkout@v4
         with:
@@ -126,7 +131,18 @@ jobs:
           SAYCODE_FRAMES: ${{ github.workspace }}/frames
         run: |
           mkdir -p "$SAYCODE_FRAMES"
-          cargo nextest run --target ${{ matrix.target }} --no-fail-fast $CRATES --lib --bins -E 'test(saycode) | test(a_folder_has_one_sid)'
+          cargo nextest run --target ${{ matrix.target }} --no-fail-fast $CRATES -p codex-config -p codex-protocol -p codex-api -p codex-mcp -p codex-exec --lib --bins --test clients -E 'test(saycode) | test(a_folder_has_one_sid)'
+
+      # The fence that an administrator sets up needs two programs of its own. A test program looks for them here.
+      - name: Programs of the administrator fence
+        if: ${{ !cancelled() && steps.ours.outcome != 'skipped' && runner.os == 'Windows' }}
+        shell: bash
+        working-directory: codex-rs
+        run: |
+          cargo build --target ${{ matrix.target }} -p codex-windows-sandbox --bin codex-windows-sandbox-setup --bin codex-command-runner
+          dir="${CARGO_TARGET_DIR:-target}/${{ matrix.target }}/debug"
+          mkdir -p "$dir/deps/codex-resources"
+          cp "$dir/codex-windows-sandbox-setup.exe" "$dir/codex-command-runner.exe" "$dir/deps/codex-resources/"
 
       - name: Tests of the fence, the hooks, the terminal and the commands
         if: ${{ !cancelled() && steps.ours.outcome != 'skipped' }}
@@ -134,12 +150,28 @@ jobs:
         working-directory: codex-rs
         run: cargo nextest run --target ${{ matrix.target }} --no-fail-fast -p codex-hooks -p codex-windows-sandbox -p codex-tui -p codex-cli --lib --bins
 
-      # The rest of codex-core talks to test servers for an hour and has nothing of ours in it.
-      - name: Tests of the tool runner
+      - name: Tests of who may trust a project
         if: ${{ !cancelled() && steps.ours.outcome != 'skipped' }}
         shell: bash
         working-directory: codex-rs
-        run: cargo nextest run --target ${{ matrix.target }} --no-fail-fast -p codex-core --lib -E 'test(/^tools::/)'
+        run: cargo nextest run --target ${{ matrix.target }} --no-fail-fast -p codex-app-server --test all -E 'test(trust) | test(instruction_source)'
+
+      # Stop, a lost network, an empty answer: against test servers, on Linux where these tests run.
+      - name: Tests of failures and of Stop
+        if: ${{ !cancelled() && steps.ours.outcome != 'skipped' && runner.os == 'Linux' }}
+        shell: bash
+        working-directory: codex-rs
+        run: |
+          cargo nextest run --target ${{ matrix.target }} --no-fail-fast -p codex-protocol -p codex-api -p codex-exec -p codex-exec-server-cli || failed=1
+          cargo nextest run --target ${{ matrix.target }} --no-fail-fast -p codex-core --test all -E 'test(saycode_interrupt) | test(saycode_too_long) | test(pre_turn_compaction) | test(manual_compact_retries) | test(managed_one_shot_command_is_terminated) | test(connection_failure_pauses) | test(failed_compaction_preserves) | test(subagent_notifications) | test(turn_error_details) | test(runtime_auth_denials)' || failed=1
+          test -z "$failed"
+
+      # The rest of codex-core talks to test servers for an hour and has nothing of ours in it.
+      - name: Tests of the tool runner and the settings
+        if: ${{ !cancelled() && steps.ours.outcome != 'skipped' }}
+        shell: bash
+        working-directory: codex-rs
+        run: cargo nextest run --target ${{ matrix.target }} --no-fail-fast -p codex-core --lib -E 'test(/^tools::/) | test(/^config::/)'
 
       - name: Collect new snapshots
         if: ${{ !cancelled() }}

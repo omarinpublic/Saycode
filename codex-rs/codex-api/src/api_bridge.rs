@@ -278,6 +278,7 @@ fn map_api_error_details(err: ApiError) -> CodexErr {
                     CodexErr::RetryLimit(RetryLimitReachedError {
                         status,
                         request_id: extract_request_tracking_id(headers.as_ref()),
+                        message: codex_protocol::server_message(&body_text),
                     })
                 } else {
                     let response = UnexpectedResponseError {
@@ -317,6 +318,7 @@ fn map_api_error_details(err: ApiError) -> CodexErr {
             TransportError::RetryLimit => CodexErr::RetryLimit(RetryLimitReachedError {
                 status: http::StatusCode::INTERNAL_SERVER_ERROR,
                 request_id: None,
+                message: None,
             }),
             TransportError::Timeout => CodexErr::RequestTimeout,
             TransportError::Policy(denied) => CodexErr::Fatal(denied.to_string()),

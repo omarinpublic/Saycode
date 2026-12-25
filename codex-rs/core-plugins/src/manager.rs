@@ -3219,8 +3219,9 @@ impl PluginsManager {
                     };
                     state.in_flight = false;
                     warn!("failed to start configured marketplace auto-upgrade task: {err}");
-                    let _ = upgrade_warnings
-                        .send(format!("SayCode could not start marketplace updates: {err}"));
+                    let _ = upgrade_warnings.send(format!(
+                        "SayCode could not start marketplace updates: {err}"
+                    ));
                 }
             }
             let config_for_remote_sync = config.clone();

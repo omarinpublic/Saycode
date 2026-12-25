@@ -2709,7 +2709,7 @@ async fn plaintext_multi_agent_v2_completion_sends_agent_message(
         ]),
     )
     .await;
-    let error = "stream disconnected before completion: stream closed before response.completed";
+    let error = "The answer was cut off by a network problem. What was done so far is kept. Try again.";
     let (payload, expected_text) = match scenario {
         CompletionScenario::Completed => ("child done".to_string(), "child done"),
         CompletionScenario::TerminalError => (

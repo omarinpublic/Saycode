@@ -143,9 +143,14 @@ impl<T: HttpTransport> EndpointSession<T> {
             |req| {
                 let auth = self.auth.clone();
                 let transport = &self.transport;
+                // SayCode: a server that takes the request and never answers is not waited for
+                // longer than one that goes quiet in the middle.
+                let longest_silence = self.provider.stream_idle_timeout;
                 async move {
                     let req = auth.apply_auth(req).await.map_err(TransportError::from)?;
-                    transport.stream(req).await
+                    tokio::time::timeout(longest_silence, transport.stream(req))
+                        .await
+                        .map_err(|_| TransportError::Timeout)?
                 }
             },
         )

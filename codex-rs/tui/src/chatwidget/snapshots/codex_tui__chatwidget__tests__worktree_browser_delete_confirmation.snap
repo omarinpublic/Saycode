@@ -3,7 +3,7 @@ source: tui/src/chatwidget/tests/worktree_picker_tests.rs
 expression: "render_bottom_popup(&chat, 80)"
 ---
       Delete this worktree?
-› As  /repo/worktree
+› Sa  /repo/worktree
 
   GP
     › 1. Cancel

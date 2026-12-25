@@ -87,8 +87,8 @@ fn node_starts_a_program_inside_the_fence_and_temp_itself_stays_closed() {
         return;
     }
     // Not under AppData, which the fence leaves out of the folders it opens.
-    let folder = TempDir::new_in(codex_utils_cargo_bin::repo_root().expect("repository"))
-        .expect("tempdir");
+    let folder =
+        TempDir::new_in(codex_utils_cargo_bin::repo_root().expect("repository")).expect("tempdir");
     let [home, project, temp] = ["home", "project", "temp"].map(|name| folder.path().join(name));
     for path in [&home, &project, &temp] {
         std::fs::create_dir_all(path).expect("create folder");

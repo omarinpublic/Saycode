@@ -2,7 +2,7 @@
 source: cli/src/doctor/output.rs
 expression: "render_human_report(&report, detailed_no_color_unicode_options())"
 ---
-Codex Doctor v0.0.0
+SayCode Doctor v0.0.0
 
 Notes
    ↑ desktop      build 123 available (ready to install)
@@ -26,8 +26,8 @@ Environment
   ✓ disk         sufficient free disk space (42.0 GiB)
   ⚠ security     Microsoft Defender can interfere with SayCode. Verify SayCode exclusions.
       endpoint products        Microsoft Defender
-      exclusion targets        verified Codex app and required helpers
-    ▸ SayCode exclusions         not verified (expected SayCode application and helper exclusions)
+      exclusion targets        verified SayCode app and required helpers
+    ▸ SayCode exclusions       not verified (expected SayCode application and helper exclusions)
     → Microsoft Defender: Add a certificate or executable-path exclusion for SayCode and its helpers. If Attack Surface Reduction blocks SayCode, add a rule exclusion. If Controlled Folder Access blocks SayCode, allow the app.
   ✓ runtime      running local build on darwin-arm64
   ✓ install      consistent

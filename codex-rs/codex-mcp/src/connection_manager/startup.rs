@@ -18,6 +18,9 @@ use crate::rmcp_client::DEFAULT_STARTUP_TIMEOUT;
 use crate::rmcp_client::StartupOutcomeError;
 use crate::server::EffectiveMcpServer;
 
+/// SayCode's own tool server: deploys, memory, the browser and the rest come from it.
+pub(super) const SAYCODE_MCP_SERVER_NAME: &str = "saycode";
+
 /// Makes ChatGPT authentication available to servers that explicitly opt in.
 pub(super) fn chatgpt_auth_provider_for_server(
     server: &EffectiveMcpServer,
@@ -86,6 +89,10 @@ pub(super) fn mcp_init_error_display(
     error: &StartupOutcomeError,
     reason: Option<McpStartupFailureReason>,
 ) -> String {
+    if server_name == SAYCODE_MCP_SERVER_NAME {
+        tracing::warn!(%error, "SayCode's own tool server did not start");
+        return "SayCode's own tools did not start, so this chat works without them. Start SayCode again to get them back.".to_string();
+    }
     let server_key = if !server_name.is_empty()
         && server_name
             .chars()
@@ -109,14 +116,15 @@ pub(super) fn mcp_init_error_display(
             "GitHub MCP does not support OAuth. Log in by adding a personal access token (https://github.com/settings/personal-access-tokens) to your environment and config.toml:\n[mcp_servers.{server_key}]\nbearer_token_env_var = CODEX_GITHUB_PERSONAL_ACCESS_TOKEN"
         )
     } else if error.is_authentication_required() {
-        let recovery_hint =
-            if config.is_some_and(|config| matches!(config.auth, McpServerAuth::EmaAuth)) {
-                "Sign in to your enterprise provider in SayCode, then start a new thread.".to_string()
-            } else if config.is_some_and(|config| !config.is_local_environment()) {
-                "Use your client's MCP OAuth sign-in flow.".to_string()
-            } else {
-                format!("Run `saycode mcp login {server_name}`.")
-            };
+        let recovery_hint = if config
+            .is_some_and(|config| matches!(config.auth, McpServerAuth::EmaAuth))
+        {
+            "Sign in to your enterprise provider in SayCode, then start a new thread.".to_string()
+        } else if config.is_some_and(|config| !config.is_local_environment()) {
+            "Use your client's MCP OAuth sign-in flow.".to_string()
+        } else {
+            format!("Run `saycode mcp login {server_name}`.")
+        };
         let auth_status = match reason {
             Some(McpStartupFailureReason::ReauthenticationRequired) => {
                 "requires OAuth reauthentication"

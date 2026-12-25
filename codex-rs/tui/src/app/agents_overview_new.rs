@@ -185,7 +185,10 @@ impl App {
                             " If the server restarts, SayCode will reconnect automatically.",
                         );
                     }
-                    (Some("SayCode's background server is shutting down"), message)
+                    (
+                        Some("SayCode's background server is shutting down"),
+                        message,
+                    )
                 } else {
                     (None, format!("Failed to start session: {error}"))
                 };

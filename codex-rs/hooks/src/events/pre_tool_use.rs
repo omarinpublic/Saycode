@@ -93,6 +93,8 @@ pub(crate) async fn run(
         };
     }
 
+    // SayCode patch (PATCHES.md #17)
+    let guarded = matched.iter().any(crate::saycode_yes::is_guard);
     let input = match command_input(&request) {
         Ok(input) => input,
         Err(error) => {
@@ -102,7 +104,12 @@ pub(crate) async fn run(
                 format!("failed to serialize pre tool use hook input: {error}"),
                 &request.tool_use_id,
             );
-            return serialization_failure_outcome(hook_events);
+            let mut outcome = serialization_failure_outcome(hook_events);
+            if guarded {
+                outcome.should_block = true;
+                outcome.block_reason = Some(crate::saycode_guard::COULD_NOT_RUN.to_string());
+            }
+            return outcome;
         }
     };
 
@@ -301,6 +308,18 @@ fn parse_completed(
                 });
             }
         },
+    }
+
+    // SayCode patch (PATCHES.md #17)
+    if crate::saycode_guard::gave_no_answer(handler, status, &run_result) {
+        let reason = crate::saycode_guard::COULD_NOT_RUN.to_string();
+        status = HookRunStatus::Blocked;
+        should_block = true;
+        block_reason = Some(reason.clone());
+        entries.push(HookOutputEntry {
+            kind: HookOutputEntryKind::Feedback,
+            text: reason,
+        });
     }
 
     let completed = HookCompletedEvent {
@@ -790,6 +809,73 @@ mod tests {
 
         assert_eq!(completed.len(), 1);
         assert_eq!(completed[0].run.id, runs[0].id);
+    }
+
+    #[test]
+    fn without_an_answer_from_the_saycode_guard_the_command_does_not_run() {
+        let guard = |builtin: bool, script: &str| {
+            let mut handler = handler();
+            handler.builtin = builtin;
+            handler.kind = crate::engine::ConfiguredHandlerKind::Command {
+                command: format!(
+                    r#""/usr/bin/node" "/a/node_modules/@saywork/saycode/lib/{script}""#
+                ),
+                r#async: false,
+                env: std::collections::HashMap::new(),
+            };
+            handler
+        };
+        let failed_to_start = || {
+            let mut result = run_result(/*exit_code*/ None, "", "");
+            result.error = Some("program not found".to_string());
+            result
+        };
+        let no_answers = || {
+            [
+                failed_to_start(),
+                run_result(/*exit_code*/ None, "", ""),
+                run_result(Some(1), "", "SyntaxError"),
+                run_result(Some(2), "", ""),
+                run_result(Some(0), "{\"broken\":", ""),
+                run_result(Some(0), "not an answer", ""),
+            ]
+        };
+        for result in no_answers() {
+            let shown = format!("{:?} {:?}", result.exit_code, result.stdout);
+            let parsed = parse_completed(
+                &guard(/*builtin*/ true, "guard.mjs"),
+                result,
+                /*turn_id*/ None,
+            );
+            assert_eq!(
+                parsed.data,
+                PreToolUseHandlerData {
+                    should_block: true,
+                    block_reason: Some(crate::saycode_guard::COULD_NOT_RUN.to_string()),
+                    additional_contexts_for_model: Vec::new(),
+                    updated_input: None,
+                },
+                "{shown}"
+            );
+            assert_eq!(parsed.completed.run.status, HookRunStatus::Blocked);
+        }
+        // Other people's hooks, and a guard that has nothing to say, let the command go on.
+        for other in [
+            guard(/*builtin*/ false, "guard.mjs"),
+            guard(/*builtin*/ true, "verify.mjs"),
+            handler(),
+        ] {
+            for result in no_answers() {
+                assert!(!parse_completed(&other, result, /*turn_id*/ None).data.should_block);
+            }
+        }
+        let quiet = parse_completed(
+            &guard(/*builtin*/ true, "guard.mjs"),
+            run_result(Some(0), "", ""),
+            /*turn_id*/ None,
+        );
+        assert_eq!(quiet.data, PreToolUseHandlerData::default());
+        assert_eq!(quiet.completed.run.status, HookRunStatus::Completed);
     }
 
     fn handler() -> ConfiguredHandler {

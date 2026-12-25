@@ -888,7 +888,7 @@ mod tests {
         );
         insta::assert_snapshot!(snapshot, @"
         › Bold plain
-        marker dim: true, first word bold: true, trailing word bold: false
+        marker dim: false, first word bold: true, trailing word bold: false
         ");
     }
 

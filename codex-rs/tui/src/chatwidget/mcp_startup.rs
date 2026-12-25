@@ -18,6 +18,8 @@ use super::ChatWidget;
 
 const MCP_STARTUP_SINGLE_HEADER_PREFIX: &str = "Booting MCP server:";
 const MCP_STARTUP_MULTI_HEADER_PREFIX: &str = "Starting MCP servers";
+const SAYCODE_SERVER: &str = "saycode";
+const SAYCODE_STARTUP_HEADER: &str = "Starting SayCode's tools";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum McpStartupStatus {
@@ -107,6 +109,8 @@ impl ChatWidget {
                 "{MCP_STARTUP_MULTI_HEADER_PREFIX} ({completed}/{total}): {}",
                 to_show.join(", ")
             )
+        } else if starting.iter().any(|(name, _)| name == SAYCODE_SERVER) {
+            SAYCODE_STARTUP_HEADER.to_string()
         } else {
             format!("{MCP_STARTUP_SINGLE_HEADER_PREFIX} {first}")
         })
@@ -139,6 +143,8 @@ impl ChatWidget {
         for ((server_name, environment_id), status) in outcomes {
             let server = mcp_server_label(server_name, environment_id.as_deref());
             match status {
+                // Said in its own words when it failed.
+                McpStartupStatus::Failed { .. } if server_name == SAYCODE_SERVER => {}
                 McpStartupStatus::Failed { .. } => failed.push(server),
                 McpStartupStatus::Cancelled => cancelled.push(server),
                 McpStartupStatus::Starting | McpStartupStatus::Ready => {}
@@ -202,6 +208,7 @@ impl ChatWidget {
                 .current_status
                 .header
                 .starts_with(MCP_STARTUP_MULTI_HEADER_PREFIX)
+            || self.status_state.current_status.header == SAYCODE_STARTUP_HEADER
     }
 
     fn add_mcp_startup_warning(

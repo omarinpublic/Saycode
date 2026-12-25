@@ -153,7 +153,11 @@ pub(crate) fn parse(text: &str) -> Option<LiveJob> {
     .collect();
     Some(LiveJob {
         started_ms,
-        doing: one_line(file.get("doing").and_then(Value::as_str).unwrap_or_default()),
+        doing: one_line(
+            file.get("doing")
+                .and_then(Value::as_str)
+                .unwrap_or_default(),
+        ),
         limit: file
             .get("cost")
             .and_then(|cost| cost.get("limit"))

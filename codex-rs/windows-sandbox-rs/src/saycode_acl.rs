@@ -27,6 +27,7 @@ use windows_sys::Win32::Security::Authorization::SetSecurityInfo;
 use windows_sys::Win32::Security::DACL_SECURITY_INFORMATION;
 use windows_sys::Win32::Security::GetSecurityDescriptorControl;
 use windows_sys::Win32::Security::SE_DACL_PROTECTED;
+use windows_sys::Win32::Security::UNPROTECTED_DACL_SECURITY_INFORMATION;
 use windows_sys::Win32::Storage::FileSystem::FILE_FLAG_BACKUP_SEMANTICS;
 use windows_sys::Win32::Storage::FileSystem::FILE_FLAG_OPEN_REPARSE_POINT;
 use windows_sys::Win32::Storage::FileSystem::READ_CONTROL;
@@ -36,9 +37,10 @@ use windows_sys::Win32::System::SystemServices::MAXIMUM_ALLOWED;
 use crate::acl::add_deny_write_ace;
 use crate::acl::dacl_has_write_deny_for_sid;
 use crate::acl::ensure_allow_write_aces;
-use crate::acl::fetch_dacl_handle;
 use crate::acl::fetch_dacl_from_handle;
+use crate::acl::fetch_dacl_handle;
 use crate::acl::path_write_aces_need_refresh;
+use crate::logging::log_note;
 use crate::path_normalization::canonical_path_key;
 use crate::token::LocalSid;
 
@@ -51,6 +53,9 @@ const DEEPEST: usize = 4;
 /// changes the one thing it was opened for and nothing under it (see acl.rs).
 const COPY_DOWN: u32 = READ_CONTROL | WRITE_DAC;
 const THIS_ONLY: u32 = MAXIMUM_ALLOWED;
+
+/// What could not be changed since it was last written to the log.
+static MISSED: Mutex<Vec<String>> = Mutex::new(Vec::new());
 
 /// Opens a writable root to one of the fence's identities, once.
 ///
@@ -104,6 +109,17 @@ unsafe fn finish_once(
         spread(folder);
     }
     let _ = std::fs::remove_file(&marker);
+    let missed = std::mem::take(&mut *MISSED.lock().unwrap_or_else(PoisonError::into_inner));
+    if let Some(first) = missed.first() {
+        log_note(
+            &format!(
+                "{} entries under {} keep their old permissions, the first: {first}",
+                missed.len(),
+                folder.display()
+            ),
+            Some(&codex_home.join(".sandbox")),
+        );
+    }
     Ok(())
 }
 
@@ -114,12 +130,13 @@ unsafe fn finish_once(
 pub(crate) unsafe fn set_and_spread(folder: &Path, dacl: *const ACL) -> Result<()> {
     // The folder may be named through a link. Below it, links are not followed.
     let handle = open(folder, THIS_ONLY, FILE_FLAG_BACKUP_SEMANTICS)?;
-    set(&handle, dacl).with_context(|| format!("set permissions of {}", folder.display()))?;
+    set(&handle, dacl, DACL_SECURITY_INFORMATION)
+        .with_context(|| format!("set permissions of {}", folder.display()))?;
     spread(folder);
     Ok(())
 }
 
-/// One file that cannot be changed does not stop the others, as in Windows' own copying.
+/// One file that cannot be changed does not stop the others, as in Windows' own copying. It is named in the log.
 unsafe fn spread(folder: &Path) {
     let mut pieces = Vec::new();
     let mut level = vec![folder.to_path_buf()];
@@ -140,7 +157,7 @@ unsafe fn spread(folder: &Path) {
             break;
         }
         for folder in &folders {
-            let _ = inherit(folder, THIS_ONLY);
+            note(inherit(folder, THIS_ONLY));
         }
         level = folders;
     }
@@ -150,11 +167,20 @@ unsafe fn spread(folder: &Path) {
         for _ in 0..THREADS.min(pieces.len()) {
             scope.spawn(|| {
                 while let Some((path, access)) = pieces.get(next.fetch_add(1, Ordering::Relaxed)) {
-                    let _ = unsafe { inherit(path, *access) };
+                    note(unsafe { inherit(path, *access) });
                 }
             });
         }
     });
+}
+
+fn note(result: Result<()>) {
+    if let Err(error) = result {
+        MISSED
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .push(format!("{error:#}"));
+    }
 }
 
 /// Writes a file's or folder's own permissions back: Windows then adds what the parent hands down now. Something that
@@ -167,12 +193,18 @@ unsafe fn inherit(path: &Path, access: u32) -> Result<()> {
     )?;
     let (dacl, descriptor) = fetch_dacl_from_handle(&handle, path)?;
     let (mut control, mut revision) = (0, 0);
-    let open_to_parent =
-        GetSecurityDescriptorControl(descriptor, &mut control, &mut revision) != 0
-            && control & SE_DACL_PROTECTED == 0
-            && !dacl.is_null();
+    let open_to_parent = GetSecurityDescriptorControl(descriptor, &mut control, &mut revision) != 0
+        && control & SE_DACL_PROTECTED == 0
+        && !dacl.is_null();
     let result = if open_to_parent {
-        set(&handle, dacl)
+        // The second flag asks for the parent's permissions by name. Writing the same list back is enough on
+        // the drives tried here, but on the test machine no file got them (cause not known).
+        set(
+            &handle,
+            dacl,
+            DACL_SECURITY_INFORMATION | UNPROTECTED_DACL_SECURITY_INFORMATION,
+        )
+        .with_context(|| format!("set permissions of {}", path.display()))
     } else {
         Ok(())
     };
@@ -190,11 +222,11 @@ fn open(path: &Path, access: u32, flags: u32) -> Result<File> {
         .with_context(|| format!("open {} for its permissions", path.display()))
 }
 
-unsafe fn set(handle: &File, dacl: *const ACL) -> Result<()> {
+unsafe fn set(handle: &File, dacl: *const ACL, what: u32) -> Result<()> {
     let code = SetSecurityInfo(
         handle.as_raw_handle() as _,
         1, // SE_FILE_OBJECT
-        DACL_SECURITY_INFORMATION,
+        what,
         std::ptr::null_mut(),
         std::ptr::null_mut(),
         dacl,

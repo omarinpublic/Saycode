@@ -96,7 +96,8 @@ jobs:
           path: |
             ${{ matrix.artifact }}.tar.gz
             ${{ matrix.artifact }}.tar.gz.sha256
-          retention-days: 14
+          # 90 is the longest GitHub keeps one. After 14 the only Mac and Linux builds of a release were deleted unreleased.
+          retention-days: 90
 
       # Released from here: this build machine uploads in seconds what a slow connection drops halfway.
       - name: Attach to release

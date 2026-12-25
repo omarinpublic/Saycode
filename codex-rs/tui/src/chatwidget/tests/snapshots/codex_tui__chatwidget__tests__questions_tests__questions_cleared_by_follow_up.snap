@@ -2,4 +2,4 @@
 source: tui/src/chatwidget/tests/questions_tests.rs
 expression: "render_bottom_popup(&chat, 80).lines().next().unwrap()"
 ---
-› Ask Codex to do anything
+› Say what to build or fix, like “a landing page for my bakery”

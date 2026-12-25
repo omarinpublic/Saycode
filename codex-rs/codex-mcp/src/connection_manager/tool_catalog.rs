@@ -19,6 +19,7 @@ use super::McpConnectionSet;
 use super::catalog_telemetry::emit_binding_catalog;
 use super::catalog_telemetry::record_binding_catalog_size;
 use super::catalog_telemetry::tool_definition_json_bytes;
+use super::startup::SAYCODE_MCP_SERVER_NAME;
 use crate::McpServerKey;
 use crate::binding::McpBinding;
 use crate::binding::PreparedMcpCall;
@@ -321,7 +322,9 @@ impl McpConnectionSet {
                 .startup_complete
                 .load(Ordering::Acquire)
             {
-                let required = self.required_servers.binary_search(server_name).is_ok();
+                // SayCode: the first request waits for its own tools, within their startup time.
+                let required = self.required_servers.binary_search(server_name).is_ok()
+                    || server_name.name() == SAYCODE_MCP_SERVER_NAME;
                 // Keep the catalog that lets us skip startup even if it expires during the wait.
                 let cached_tools = view.cached_startup_tools(/*fallback*/ None);
                 let has_cached_tools = cached_tools.is_some();

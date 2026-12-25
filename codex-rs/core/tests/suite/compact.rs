@@ -1586,7 +1586,7 @@ async fn failed_compaction_preserves_history_after_restart() -> Result<()> {
     .await;
     assert_eq!(
         errors,
-        vec!["stream disconnected before completion: stream closed before response.completed"]
+        vec!["The answer was cut off by a network problem. What was done so far is kept. Try again."]
     );
     assert_eq!(test.codex.token_usage_info().await, Some(original_usage));
 
@@ -6344,6 +6344,11 @@ async fn snapshot_request_shape_pre_turn_compaction_context_window_exceeded() {
             )
         }),
     );
+    // SayCode patch (PATCHES.md #23): the turn goes on without a summary.
+    responses.push(sse(vec![
+        ev_assistant_message("m2", FINAL_REPLY),
+        ev_completed_with_tokens("r2", /*total_tokens*/ 80),
+    ]));
     let request_log = mount_sse_sequence(&server, responses).await;
 
     let mut model_provider = non_openai_model_provider(&server);
@@ -6376,18 +6381,17 @@ async fn snapshot_request_shape_pre_turn_compaction_context_window_exceeded() {
         }]))
         .await
         .expect("submit second user");
-    let error_message = wait_for_event_match(&codex, |event| match event {
-        EventMsg::Error(err) => Some(err.message.clone()),
+    let answer = wait_for_event_match(&codex, |event| match event {
+        EventMsg::Error(err) => Some(Err(err.message.clone())),
+        EventMsg::TurnComplete(done) => Some(Ok(done.last_agent_message.clone())),
         _ => None,
     })
     .await;
-    wait_for_event(&codex, |ev| matches!(ev, EventMsg::TurnComplete(_))).await;
+    assert_eq!(answer, Ok(Some(FINAL_REPLY.to_string())));
 
     let requests = request_log.requests();
-    assert!(
-        requests.len() >= 2,
-        "expected first turn and at least one compaction request"
-    );
+    let last = requests.last().expect("last request").body_json().to_string();
+    assert!(last.contains("USER_ONE") && last.contains("USER_TWO") && last.contains("left out"));
 
     insta::assert_snapshot!(
         "pre_turn_compaction_context_window_exceeded_shapes",
@@ -6400,10 +6404,6 @@ async fn snapshot_request_shape_pre_turn_compaction_context_window_exceeded() {
         )
     );
 
-    assert!(
-        error_message.contains("ran out of room in the model's context window"),
-        "expected context window exceeded message, got {error_message}"
-    );
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

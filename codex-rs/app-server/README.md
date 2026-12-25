@@ -262,6 +262,9 @@ App-server does not persist this selection.
 
 # Project trust
 
+SayCode never trusts a folder by itself: only a decision the person made counts. In a folder
+without a decision `AGENTS.md` is read, and its project config, hooks and tool servers stay off.
+
 `thread/start` does not persist project trust for a directory where configuration
 discovery finds no project-root marker, Git checkout, or project-local `.codex`
 directory. Starting a task there does not preapprove project configuration added

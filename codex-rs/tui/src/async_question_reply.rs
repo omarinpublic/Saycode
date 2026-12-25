@@ -25,7 +25,16 @@ pub(crate) fn parse(text: &str) -> Option<Vec<AsyncQuestionReply>> {
     let text = text.trim();
     // JSON strings escape newlines, so this cannot match a delimiter inside an answer.
     let text = if text.starts_with("# Context from my IDE setup:\n") {
-        text.rsplit_once("\n## My request for SayCode:\n")?.1.trim()
+        // The marker stands alone on its line.
+        codex_protocol::protocol::user_message_begins(text)
+            .into_iter()
+            .rev()
+            .find_map(|marker| {
+                text[..marker.start]
+                    .ends_with('\n')
+                    .then(|| text[marker.end..].strip_prefix('\n'))?
+            })?
+            .trim()
     } else {
         text
     };

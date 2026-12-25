@@ -1058,6 +1058,10 @@ impl Session {
         };
         let event = if let Some((reason, error)) = abort {
             if reason == TurnAbortReason::Interrupted {
+                self.services
+                    .unified_exec_manager
+                    .terminate_turn_processes(&turn_context.sub_id)
+                    .await;
                 run_turn_interrupt_hooks(self, &turn_context, &turn_state).await;
             }
             self.emit_turn_abort_lifecycle(reason.clone(), turn_context.extension_data.as_ref())
@@ -1283,6 +1287,10 @@ impl Session {
             .await;
 
         if reason == TurnAbortReason::Interrupted {
+            self.services
+                .unified_exec_manager
+                .terminate_turn_processes(&task.turn_context.sub_id)
+                .await;
             // Injection acknowledges queueing. Preserve accepted agent mail before
             // teardown discards pending input and the host observes TurnAborted.
             let mut pending_mail = Vec::new();

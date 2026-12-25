@@ -360,20 +360,7 @@ async fn pending_mcp_startup_dispatches_queued_slash_commands() {
 
     assert_matches!(rx.try_recv(), Ok(AppEvent::OpenResumePicker));
     assert_no_submit_op(&mut op_rx);
-    let area = Rect::new(
-        /*x*/ 0, /*y*/ 0, /*width*/ 48, /*height*/ 17,
-    );
-    let mut buffer = ratatui::buffer::Buffer::empty(area);
-    assert!(
-        chat.empty_state_animation
-            .borrow_mut()
-            .render_in(
-                area,
-                &mut buffer,
-                crate::empty_state_animation::Presentation::Animated,
-            )
-            .is_some()
-    );
+    assert!(chat.empty_state_animation.borrow().is_eligible());
 }
 
 #[tokio::test]
@@ -501,6 +488,24 @@ async fn pending_mcp_startup_does_not_unblock_foreground_compaction() {
 
     assert_eq!(chat.input_queue.queued_user_messages.len(), 1);
     assert_no_submit_op(&mut op_rx);
+}
+
+#[tokio::test]
+async fn saycode_own_tools_start_in_plain_words() {
+    let (mut chat, _rx, _op_rx) = make_chatwidget_manual(/*model_override*/ None).await;
+
+    notify_mcp_status(&mut chat, "saycode", McpServerStartupState::Starting);
+    handle_turn_started(&mut chat, "turn-1");
+    assert_eq!(
+        chat.status_state.current_status.header,
+        "Starting SayCode's tools"
+    );
+
+    notify_mcp_status(&mut chat, "saycode", McpServerStartupState::Ready);
+    assert_ne!(
+        chat.status_state.current_status.header,
+        "Starting SayCode's tools"
+    );
 }
 
 #[tokio::test]

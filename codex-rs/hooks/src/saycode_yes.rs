@@ -26,7 +26,7 @@ pub(crate) fn keep_only_from_guard(
 }
 
 /// `builtin` in the user's own layer is given to SayCode's companion hooks only, in their exact form (discovery.rs).
-fn is_guard(handler: &ConfiguredHandler) -> bool {
+pub(crate) fn is_guard(handler: &ConfiguredHandler) -> bool {
     let ConfiguredHandlerKind::Command { command, .. } = &handler.kind else {
         return false;
     };
@@ -47,6 +47,10 @@ mod tests {
     use serde_json::json;
 
     fn hook(builtin: bool, script: &str) -> ConfiguredHandler {
+        hook_started(builtin, "", script)
+    }
+
+    fn hook_started(builtin: bool, start: &str, script: &str) -> ConfiguredHandler {
         ConfiguredHandler {
             builtin,
             plugin_trust: None,
@@ -60,7 +64,7 @@ mod tests {
             display_order: 0,
             kind: ConfiguredHandlerKind::Command {
                 command: format!(
-                    r#""/usr/bin/node" "/a/node_modules/@saywork/saycode/lib/{script}""#
+                    r#"{start}"/usr/bin/node" "/a/node_modules/@saywork/saycode/lib/{script}""#
                 ),
                 r#async: false,
                 env: std::collections::HashMap::new(),
@@ -76,6 +80,9 @@ mod tests {
             (hook(/*builtin*/ true, "guard.mjs"), &said),
             (hook(/*builtin*/ false, "guard.mjs"), &plain),
             (hook(/*builtin*/ true, "verify.mjs"), &plain),
+            // As the companion writes it on Windows, for PowerShell.
+            (hook_started(/*builtin*/ true, "& ", "guard.mjs"), &said),
+            (hook_started(/*builtin*/ false, "& ", "guard.mjs"), &plain),
         ] {
             assert_eq!(
                 keep_only_from_guard(&handler, Some(said.clone())).as_ref(),

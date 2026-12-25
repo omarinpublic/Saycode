@@ -130,11 +130,18 @@ fn draw(card: &Card<'_>, width: usize, look: &Look, out: &mut Vec<Line<'static>>
                 width,
             )),
             "Not tested" if *fact == NOTHING_LEFT => {
-                out.extend(rows(vec!["  ".into()], quiet("Nothing known is left untested."), width));
+                out.extend(rows(
+                    vec!["  ".into()],
+                    quiet("Nothing known is left untested."),
+                    width,
+                ));
             }
             "Not tested" => {
                 out.push(Line::default());
-                out.push(Line::from(vec!["  ".into(), look.span(*label, Tone::Strong)]));
+                out.push(Line::from(vec![
+                    "  ".into(),
+                    look.span(*label, Tone::Strong),
+                ]));
                 out.extend(rows(
                     sign(look.open(), Tone::Care),
                     fact.to_string().into(),
@@ -143,7 +150,11 @@ fn draw(card: &Card<'_>, width: usize, look: &Look, out: &mut Vec<Line<'static>>
             }
             "Price range shown before" => {
                 out.push(Line::default());
-                out.extend(rows(vec!["  ".into()], quiet(&format!("It said {fact}")), width));
+                out.extend(rows(
+                    vec!["  ".into()],
+                    quiet(&format!("It said {fact}")),
+                    width,
+                ));
             }
             "Used" => receipt(fact, width, look, out),
             _ => out.extend(rows(

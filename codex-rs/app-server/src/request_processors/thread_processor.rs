@@ -68,6 +68,9 @@ use tokio::sync::mpsc;
 pub(super) const THREAD_LIST_DEFAULT_LIMIT: usize = 25;
 pub(super) const THREAD_LIST_MAX_LIMIT: usize = 100;
 const THREAD_LIST_MAX_FILTER_IDS: usize = 100;
+/// SayCode patch (PATCHES.md #16): upstream marks a folder as trusted when a chat with write access starts in it, and then
+/// runs the hooks and tool servers the folder names. Only a person decides that. `AGENTS.md` does not need it.
+const TRUST_A_FOLDER_UNASKED: bool = false;
 const PAGINATED_FULL_HISTORY_DEPRECATION_SUMMARY: &str = "Full-history hydration is deprecated for paginated threads; use `excludeTurns: true`, then page with `thread/turns/list` and `thread/items/list`.";
 const PAGINATED_THREAD_READ_DEPRECATION_SUMMARY: &str = "Full-history hydration is deprecated for paginated threads; omit `includeTurns` or set it to `false`, then page with `thread/turns/list` and `thread/items/list`.";
 
@@ -1550,7 +1553,8 @@ impl ThreadRequestProcessor {
             }
         };
 
-        if requested_cwd.is_some()
+        if TRUST_A_FOLDER_UNASKED
+            && requested_cwd.is_some()
             && config.active_project.trust_level.is_none()
             && !config.config_layer_stack.is_projectless()
             && effective_permissions_trust_project

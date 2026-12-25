@@ -16,38 +16,38 @@ expression: lines
     },
     HyperlinkLine {
         line: Line::from_iter([
-            Span::from("  "),
+            Span::from("▌ ").fg(Color::Rgb(196, 29, 92)),
             Span::from(" "),
         ]).bg(Color::Rgb(244, 244, 244)),
         hyperlinks: [],
     },
     HyperlinkLine {
         line: Line::from_iter([
-            Span::from("  "),
+            Span::from("▌ ").fg(Color::Rgb(196, 29, 92)),
             Span::from("# ").fg(Color::Rgb(210, 15, 57)).bold().underlined(),
             Span::from("Plan").fg(Color::Rgb(210, 15, 57)).bold().underlined(),
         ]).bg(Color::Rgb(244, 244, 244)),
         hyperlinks: [],
     },
     HyperlinkLine {
-        line: Line::from("  ").bg(Color::Rgb(244, 244, 244)),
+        line: Line::from(Span::from("▌ ").fg(Color::Rgb(196, 29, 92))).bg(Color::Rgb(244, 244, 244)),
         hyperlinks: [],
     },
     HyperlinkLine {
         line: Line::from_iter([
-            Span::from("  "),
+            Span::from("▌ ").fg(Color::Rgb(196, 29, 92)),
             Span::from("> "),
             Span::from("Quote"),
         ]).fg(Color::Rgb(165, 82, 143)).bg(Color::Rgb(244, 244, 244)),
         hyperlinks: [],
     },
     HyperlinkLine {
-        line: Line::from("  ").bg(Color::Rgb(244, 244, 244)),
+        line: Line::from(Span::from("▌ ").fg(Color::Rgb(196, 29, 92))).bg(Color::Rgb(244, 244, 244)),
         hyperlinks: [],
     },
     HyperlinkLine {
         line: Line::from_iter([
-            Span::from("  "),
+            Span::from("▌ ").fg(Color::Rgb(196, 29, 92)),
             Span::from(" "),
             Span::from("Step"),
             Span::from("  "),
@@ -60,14 +60,14 @@ expression: lines
     },
     HyperlinkLine {
         line: Line::from_iter([
-            Span::from("  "),
+            Span::from("▌ ").fg(Color::Rgb(196, 29, 92)),
             Span::from("━━━━━━━━  ━━━━━━━━━━━━━━━━━━━━━━").dim(),
         ]).bg(Color::Rgb(244, 244, 244)),
         hyperlinks: [],
     },
     HyperlinkLine {
         line: Line::from_iter([
-            Span::from("  "),
+            Span::from("▌ ").fg(Color::Rgb(196, 29, 92)),
             Span::from(" "),
             Span::from("Verify"),
             Span::from(" "),
@@ -85,7 +85,7 @@ expression: lines
     },
     HyperlinkLine {
         line: Line::from_iter([
-            Span::from("  "),
+            Span::from("▌ ").fg(Color::Rgb(196, 29, 92)),
             Span::from(" "),
             Span::from("      "),
             Span::from(" "),
@@ -103,7 +103,7 @@ expression: lines
     },
     HyperlinkLine {
         line: Line::from_iter([
-            Span::from("  "),
+            Span::from("▌ ").fg(Color::Rgb(196, 29, 92)),
             Span::from(" "),
             Span::from("      "),
             Span::from(" "),
@@ -121,7 +121,7 @@ expression: lines
     },
     HyperlinkLine {
         line: Line::from_iter([
-            Span::from("  "),
+            Span::from("▌ ").fg(Color::Rgb(196, 29, 92)),
             Span::from(" "),
         ]).bg(Color::Rgb(244, 244, 244)),
         hyperlinks: [],

@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
+PackageIdentifier: Saywork.SayCode
+PackageVersion: "@VERSION@"
+PackageLocale: en-US
+Publisher: Saywork
+PublisherUrl: https://getsaywork.com
+PackageName: SayCode
+PackageUrl: https://getsaywork.com/saycode
+License: Proprietary (official release under Saywork's terms; parts under Apache-2.0)
+LicenseUrl: https://github.com/omarinpublic/Saycode/blob/main/LICENSING.md
+ShortDescription: A coding agent for your terminal. It plans, writes, tests and checks its work before it says done.
+Moniker: saycode
+Tags:
+  - cli
+  - coding
+  - developer-tools
+ManifestType: defaultLocale
+ManifestVersion: 1.6.0

@@ -1147,7 +1147,7 @@ async fn run_get(config: &Config, get_args: GetArgs) -> Result<()> {
         println!("  profile settings: {}", file.as_path().display());
         println!("  removal scope: `saycode mcp remove` only edits the global config.");
     } else {
-        println!("  remove: codex mcp remove {}", get_args.name);
+        println!("  remove: saycode mcp remove {}", get_args.name);
     }
 
     Ok(())

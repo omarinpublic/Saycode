@@ -10,7 +10,7 @@ use ratatui::text::Span;
 use super::StatusIndicatorWidget;
 use crate::motion::MotionMode;
 use crate::saycode::light::Light;
-use crate::saycode::light::light;
+use crate::saycode::light::strip;
 use crate::saycode::live::LiveJob;
 use crate::saycode::live::StageState;
 use crate::saycode::live::job_in_turn;
@@ -21,11 +21,13 @@ use crate::text_formatting::capitalize_first;
 
 /// A silent screen is never longer than this.
 pub(super) const QUIET: Duration = Duration::from_secs(5);
+/// So long the light still gathers.
+const READY: Duration = Duration::from_secs(2);
 /// Upstream's word for "nothing special to say".
 const NOTHING_TO_SAY: &str = "Working";
 
 pub(super) struct Work {
-    pub(super) light: Option<Span<'static>>,
+    pub(super) light: Option<Vec<Span<'static>>>,
     /// In place of upstream's "Working".
     pub(super) header: Option<String>,
     job: Option<LiveJob>,
@@ -67,20 +69,27 @@ impl Work {
         } else {
             quiet.map(|quiet| format!("Still thinking, {} s", quiet.as_secs()))
         };
+        let turn = running.unwrap_or(READY);
         let stage = job
             .as_ref()
-            .and_then(|job| job.stages.iter().find(|stage| stage.state == StageState::Now))
+            .and_then(|job| {
+                job.stages
+                    .iter()
+                    .find(|stage| stage.state == StageState::Now)
+            })
             .map(|stage| stage.name);
         let kind = match stage {
             Some("Build" | "Fix") => Light::Writing,
             Some("Check") => Light::Checking,
             Some("Review") => Light::Reviewing,
             None if row.header.starts_with(WRITING) => Light::Writing,
+            None if row.header == NOTHING_TO_SAY && turn < READY => Light::GettingReady,
+            None if row.header == NOTHING_TO_SAY => Light::Thinking,
             _ => Light::Reading,
         };
         Self {
             // Without colour or drawn signs upstream's dot stays.
-            light: (!look.plain).then(|| light(kind, running, &look)),
+            light: (!look.plain).then(|| strip(kind, running, &look)),
             header,
             job,
             running,

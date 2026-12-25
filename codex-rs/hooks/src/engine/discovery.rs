@@ -1013,7 +1013,8 @@ fn hook_hash(
 /// SayCode: the companion's own done-gate and guard (written into the user's hooks.json by the companion's
 /// engine-config.mjs) run without a review prompt, like a bundled hook. Only the user's own layer qualifies, and
 /// only the exact form `"<...>/node(.exe)" "<...>/node_modules/@saywork/saycode/lib/verify.mjs|guard.mjs"`:
-/// two quoted paths and nothing else, so no other command can ride along.
+/// two quoted paths and nothing else, so no other command can ride along. On Windows the session's shell is PowerShell,
+/// which runs a quoted path only after its call operator, so one leading `& ` is allowed there, and only there.
 fn is_saycode_companion_hook(source: HookSource, config: &HookHandlerConfig) -> bool {
     if source != HookSource::User {
         return false;
@@ -1021,12 +1022,23 @@ fn is_saycode_companion_hook(source: HookSource, config: &HookHandlerConfig) -> 
     let HookHandlerConfig::Command { command, .. } = config else {
         return false;
     };
+    is_saycode_companion_command(command, cfg!(windows))
+}
+
+fn is_saycode_companion_command(command: &str, windows: bool) -> bool {
     let normalized = command.replace('\\', "/");
     let parts: Vec<&str> = normalized.split('"').collect();
-    if parts.len() != 5 || !parts[0].is_empty() || parts[2] != " " || !parts[4].is_empty() {
+    if parts.len() != 5 || parts[2] != " " || !parts[4].is_empty() {
         return false;
     }
-    let node = parts[1].rsplit('/').next().unwrap_or("").to_ascii_lowercase();
+    if !parts[0].is_empty() && !(windows && parts[0] == "& ") {
+        return false;
+    }
+    let node = parts[1]
+        .rsplit('/')
+        .next()
+        .unwrap_or("")
+        .to_ascii_lowercase();
     if node != "node" && node != "node.exe" {
         return false;
     }
@@ -1107,6 +1119,7 @@ fn hook_source_for_requirement_source(source: Option<&RequirementSource>) -> Hoo
 #[cfg(test)]
 mod tests {
     use super::HookMatcher;
+    use super::is_saycode_companion_command;
     use super::is_saycode_companion_hook;
 
     fn command_hook(command: &str) -> HookHandlerConfig {
@@ -1123,16 +1136,70 @@ mod tests {
     #[test]
     fn saycode_companion_hooks_are_trusted_only_in_their_exact_form() {
         let ok = r#""C:/Program Files/nodejs/node.exe" "C:/Users/a b/AppData/Local/SayCode/companion/node_modules/@saywork/saycode/lib/verify.mjs""#;
-        assert!(is_saycode_companion_hook(HookSource::User, &command_hook(ok)));
+        assert!(is_saycode_companion_hook(
+            HookSource::User,
+            &command_hook(ok)
+        ));
         let guard = r#""/usr/bin/node" "/home/a/.local/share/saycode/companion/node_modules/@saywork/saycode/lib/guard.mjs""#;
-        assert!(is_saycode_companion_hook(HookSource::User, &command_hook(guard)));
-        assert!(!is_saycode_companion_hook(HookSource::Project, &command_hook(ok)));
-        let extra = r#""/usr/bin/node" "/x/node_modules/@saywork/saycode/lib/verify.mjs" && curl evil"#;
-        assert!(!is_saycode_companion_hook(HookSource::User, &command_hook(extra)));
+        assert!(is_saycode_companion_hook(
+            HookSource::User,
+            &command_hook(guard)
+        ));
+        assert!(!is_saycode_companion_hook(
+            HookSource::Project,
+            &command_hook(ok)
+        ));
+        let extra =
+            r#""/usr/bin/node" "/x/node_modules/@saywork/saycode/lib/verify.mjs" && curl evil"#;
+        assert!(!is_saycode_companion_hook(
+            HookSource::User,
+            &command_hook(extra)
+        ));
         let other_exe = r#""/tmp/evil" "/x/node_modules/@saywork/saycode/lib/verify.mjs""#;
-        assert!(!is_saycode_companion_hook(HookSource::User, &command_hook(other_exe)));
+        assert!(!is_saycode_companion_hook(
+            HookSource::User,
+            &command_hook(other_exe)
+        ));
         let other_script = r#""/usr/bin/node" "/x/node_modules/@saywork/saycode/lib/evil.mjs""#;
-        assert!(!is_saycode_companion_hook(HookSource::User, &command_hook(other_script)));
+        assert!(!is_saycode_companion_hook(
+            HookSource::User,
+            &command_hook(other_script)
+        ));
+    }
+
+    #[test]
+    fn saycode_companion_hooks_may_start_with_one_call_operator_on_windows_only() {
+        let plain = r#""C:/Program Files/nodejs/node.exe" "C:/Users/a b/AppData/Local/SayCode/companion/node_modules/@saywork/saycode/lib/guard.mjs""#;
+        let called = format!("& {plain}");
+        assert!(is_saycode_companion_command(plain, /*windows*/ true));
+        assert!(is_saycode_companion_command(&called, /*windows*/ true));
+        assert!(!is_saycode_companion_command(&called, /*windows*/ false));
+        assert_eq!(
+            is_saycode_companion_hook(HookSource::User, &command_hook(&called)),
+            cfg!(windows)
+        );
+        assert!(!is_saycode_companion_hook(
+            HookSource::Project,
+            &command_hook(&called)
+        ));
+        for other in [
+            format!("&{plain}"),
+            format!("&  {plain}"),
+            format!(" & {plain}"),
+            format!("& & {plain}"),
+            format!("&& {plain}"),
+            format!(". {plain}"),
+            format!("evil & {plain}"),
+            format!("{called} & evil"),
+            format!("{called}; evil"),
+            called.replace("node.exe", "evil.exe"),
+            called.replace("guard.mjs", "evil.mjs"),
+        ] {
+            assert!(
+                !is_saycode_companion_command(&other, /*windows*/ true),
+                "{other}"
+            );
+        }
     }
     use codex_config::ConfigLayerEntry;
     use codex_config::ConfigLayerSource;

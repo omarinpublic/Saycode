@@ -30,7 +30,7 @@ use renderer::MAX_ROWS;
 use renderer::Renderer;
 
 /// SayCode: the upstream blossom mark is never shown (welcome, fresh conversations, replays).
-const SAYCODE_NO_MARK: bool = true;
+pub(crate) const SAYCODE_NO_MARK: bool = true;
 pub(crate) const FRAME_INTERVAL: Duration = Duration::from_millis(/*millis*/ 50);
 // The preview's first visible pose (10.8s / 7.2s), also the start of an idle-screen replay.
 const SETTLED_BLOSSOM: f64 = 0.5;
@@ -97,7 +97,12 @@ fn paint_saycode_wordmark(available: Rect, buffer: &mut Buffer) {
     for (row, (say, code)) in SAY.into_iter().zip(CODE).enumerate() {
         let row_y = y + row as u16;
         buffer.set_string(x, row_y, stretch(say), muted);
-        buffer.set_string(x + say_width + gap.len() as u16, row_y, stretch(code), bright);
+        buffer.set_string(
+            x + say_width + gap.len() as u16,
+            row_y,
+            stretch(code),
+            bright,
+        );
     }
     let tagline_width = TAGLINE.chars().count() as u16;
     if area.width >= tagline_width {
@@ -179,6 +184,10 @@ impl EmptyStateAnimation {
         buffer: &mut Buffer,
         presentation: Presentation,
     ) -> Option<Duration> {
+        if SAYCODE_NO_MARK {
+            self.pause_clock();
+            return None;
+        }
         let now = Instant::now();
         self.render_in_at(area, buffer, presentation, now)
     }
@@ -190,8 +199,7 @@ impl EmptyStateAnimation {
         presentation: Presentation,
         now: Instant,
     ) -> Option<Duration> {
-        if SAYCODE_NO_MARK
-            || !self.eligible
+        if !self.eligible
             || presentation == Presentation::Hidden
             || area.is_empty()
             || area.width > MAX_COLUMNS

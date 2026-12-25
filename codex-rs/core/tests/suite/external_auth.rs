@@ -676,7 +676,14 @@ async fn amazon_bedrock_aws_auth_refresh_resigns() -> anyhow::Result<()> {
     else {
         unreachable!("predicate guarantees an error event");
     };
-    assert!(error.message.contains("ExpiredTokenException"), "{error:?}");
+    assert_eq!(
+        error.codex_error_info,
+        Some(
+            codex_protocol::protocol::CodexErrorInfo::HttpConnectionFailed {
+                http_status_code: Some(403)
+            }
+        )
+    );
     let EventMsg::TurnComplete(completed) = wait_for_event(&test.codex, |event| {
         matches!(event, EventMsg::TurnComplete(_))
     })

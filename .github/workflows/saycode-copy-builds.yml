@@ -1,0 +1,78 @@
+name: SayCode copy finished builds to a release
+
+# Puts the Mac and Linux builds that two earlier runs already made on a GitHub release, from GitHub's own machines:
+# 380 MB would take about 3 hours from a slow line. Nothing is built. Started by hand only.
+# Every file must have exactly the SHA-256 written here (the same numbers as "next" in SayCode's engine-release.json; the
+# companion's packaging test compares them). A file that is on the release already is never replaced.
+# GitHub deletes the two saved builds on 31 December 2026.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "The release to put them on; made when it is not there"
+        type: string
+        default: "engine-5c807f5"
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: saycode-copy-builds
+  cancel-in-progress: false
+
+env:
+  ENGINE_COMMIT: 5c807f5ad0cb16aaf02af9d6f8c378fff452191a
+  # run, saved build, file, SHA-256
+  BUILDS: |
+    49961980195 saycode-linux-x64 saycode-linux-x64.tar.gz 1b07b444376a7eb3c0c0cc43ebd9f5d436ef8066b9979ab600f2ff65748a0f81
+    49961979809 saycode-macos saycode-macos-arm64.tar.gz be47051cb7532c6a5c5d679a87d5ef7adeab9b55380857ea8d16406c220c8b9d
+    49961979809 saycode-macos saycode-macos-x64.tar.gz 5d7df266353ce04500b9f9f84ae5b8fd70613997e092caa4fb70a6b788e83519
+
+jobs:
+  copy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Fetch the saved builds and compare every file
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          mkdir -p builds files
+          printf '%s\n' "$BUILDS" | while read -r run saved file sha; do
+            [ -n "$run" ] || continue
+            [ -d "builds/$saved" ] || gh run download "$run" -n "$saved" -D "builds/$saved" < /dev/null
+            echo "$sha  builds/$saved/$file" | sha256sum -c -
+            cp "builds/$saved/$file" "files/$file"
+            echo "$sha  $file" > "files/$file.sha256"
+          done
+          test "$(ls files/*.tar.gz | wc -l)" = 3
+
+      - name: Put them on the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -eu
+          case "$TAG" in ''|*[!0-9A-Za-z._-]*) echo "The tag may hold letters, numbers, dots and dashes only."; exit 1 ;; esac
+          gh release view "$TAG" > /dev/null 2>&1 || gh release create "$TAG" --prerelease --target "$ENGINE_COMMIT" --title "SayCode engine 5c807f5" --notes "The SayCode program for Mac and Linux. Install SayCode: https://download.getsaywork.com/saycode/install.sh"
+          there=$(gh release view "$TAG" --json assets --jq '.assets[].name')
+          for file in files/*; do
+            if printf '%s\n' "$there" | grep -qx "$(basename "$file")"; then echo "Already there: $(basename "$file")"; else gh release upload "$TAG" "$file"; fi
+          done
+
+      - name: Read them back from the public address
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -eu
+          printf '%s\n' "$BUILDS" | while read -r run saved file sha; do
+            [ -n "$run" ] || continue
+            url="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/${file}"
+            got=$(curl -fsSL --retry 5 "$url" | sha256sum | cut -d' ' -f1)
+            [ "$got" = "$sha" ] || { echo "$url does not match"; exit 1; }
+            echo "public  $url  $sha" | tee -a "$GITHUB_STEP_SUMMARY"
+          done

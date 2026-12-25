@@ -9,21 +9,21 @@ Other task:
   ? for shortcuts
 Restored owner:
  voice ● listening                                      f9 mute     /voice stop
-   mic ▁▁▁▁▁▁  codex ▁▁▁▁▁▁
+   mic ▁▁▁▁▁▁  saycode ▁▁▁▁▁▁
 
 › Say what to build or fix, like “a landing page for my bakery”
 
   gpt-test default · /tmp/project
   ? for shortcuts
 
-  ∿✓ SayCode (v0.0.0)
+  ∿✓ SayCode (v0.172.0)
      /tmp/project
 
   To get started, describe a task or try one of these commands:
 
-  /init - create an AGENTS.md file with instructions for Codex
+  /init - create an AGENTS.md file with instructions for SayCode
   /status - show current session configuration
-  /permissions - choose what Codex is allowed to do
+  /permissions - choose what SayCode is allowed to do
   /model - choose what model and reasoning effort to use
   /review - review any changes and find issues
 

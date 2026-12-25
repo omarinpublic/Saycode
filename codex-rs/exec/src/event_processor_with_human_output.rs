@@ -103,7 +103,7 @@ impl EventProcessorWithHumanOutput {
             ThreadItemPayload::AgentMessage { text, .. } => {
                 eprintln!(
                     "{}\n{}",
-                    "codex".style(self.italic).style(self.magenta),
+                    "saycode".style(self.italic).style(self.magenta),
                     text
                 );
                 self.final_message = Some(text);
@@ -398,6 +398,10 @@ impl EventProcessor for EventProcessorWithHumanOutput {
         CodexStatus::Running
     }
 
+    fn print_note(&mut self, message: &str) {
+        eprintln!("{message}");
+    }
+
     fn print_final_output(&mut self, output: Option<BoundOutput>) -> anyhow::Result<()> {
         let print_to_stdout = should_print_final_message_to_stdout(
             self.emit_final_message_on_shutdown
@@ -437,7 +441,7 @@ impl EventProcessor for EventProcessorWithHumanOutput {
         {
             eprintln!(
                 "{}\n{}",
-                "codex".style(self.italic).style(self.magenta),
+                "saycode".style(self.italic).style(self.magenta),
                 message
             );
         }

@@ -21,9 +21,10 @@ async fn cyber_access_program_is_selected_per_turn() -> anyhow::Result<()> {
         &server,
         (0..4)
             .map(|index| {
-                responses::sse(vec![responses::ev_completed(&format!(
-                    "resp-cyber-{index}"
-                ))])
+                responses::sse(vec![
+                    responses::ev_assistant_message("m", "done"),
+                    responses::ev_completed(&format!("resp-cyber-{index}")),
+                ])
             })
             .collect(),
     )

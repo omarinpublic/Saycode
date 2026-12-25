@@ -21,7 +21,9 @@ use tokio::time::Instant;
 use tracing::warn;
 
 const INITIAL_CONNECTION_RETRY_DELAY: Duration = Duration::from_secs(5);
-const MAX_CONNECTION_RETRY_DELAY: Duration = Duration::from_secs(60);
+const MAX_CONNECTION_RETRY_DELAY: Duration = Duration::from_secs(20);
+/// SayCode: after this long without a network the turn ends and says so.
+const LONGEST_NETWORK_WAIT: Duration = Duration::from_secs(4 * 60);
 
 #[derive(Debug, Clone, Copy)]
 pub(crate) enum ResponsesStreamRequest {
@@ -47,6 +49,7 @@ pub(crate) struct ResponsesStreamRetryState {
     retries: u64,
     connection_retries: u64,
     connection_retry_delay: Duration,
+    offline_since: Option<Instant>,
 }
 
 impl Default for ResponsesStreamRetryState {
@@ -55,6 +58,7 @@ impl Default for ResponsesStreamRetryState {
             retries: 0,
             connection_retries: 0,
             connection_retry_delay: INITIAL_CONNECTION_RETRY_DELAY,
+            offline_since: None,
         }
     }
 }
@@ -115,6 +119,10 @@ pub(crate) async fn handle_response_stream_error(
         && !turn_context.provider.info().is_amazon_bedrock()
     {
         let retry_delay = retry_state.connection_retry_delay;
+        let offline_since = *retry_state.offline_since.get_or_insert_with(Instant::now);
+        if offline_since.elapsed() + retry_delay > LONGEST_NETWORK_WAIT {
+            return Err(err);
+        }
         warn!(
             turn_id = %turn_context.sub_id,
             error = %err,
@@ -132,6 +140,8 @@ pub(crate) async fn handle_response_stream_error(
         return Ok(());
     }
 
+    // Any other failure means the server was reached.
+    retry_state.offline_since = None;
     let requires_http_fallback = err.requires_http_fallback();
     let switched = (requires_http_fallback || retry_state.retries >= max_retries)
         && client_session.try_switch_fallback_transport(

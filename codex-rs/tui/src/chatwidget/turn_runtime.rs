@@ -509,7 +509,7 @@ impl ChatWidget {
                     None,
             ),
             Some(RateLimitReachedType::WorkspaceOwnerUsageLimitReached) => (
-                    "Usage limit reached. You've reached your usage limit. Increase your limits to continue using codex."
+                    "Usage limit reached. You've reached your usage limit. Increase your limits to continue using SayCode."
                         .to_string(),
                     None,
             ),

@@ -76,7 +76,10 @@ async fn test_apply_patch_tool() -> anyhow::Result<()> {
             ev_apply_patch_custom_tool_call("request_1", update_patch),
             ev_completed("request_1"),
         ]),
-        sse(vec![ev_completed("request_2")]),
+        sse(vec![
+            ev_assistant_message("m", "done"),
+            ev_completed("request_2"),
+        ]),
     ];
     let server = start_mock_server().await;
     mount_sse_sequence(&server, response_streams).await;
@@ -258,7 +261,10 @@ shell_snapshot_v2 = false
                 ),
                 ev_completed("response-1"),
             ]),
-            sse(vec![ev_completed("response-2")]),
+            sse(vec![
+                ev_assistant_message("m", "done"),
+                ev_completed("response-2"),
+            ]),
         ],
     )
     .await;
@@ -327,7 +333,10 @@ async fn test_apply_patch_freeform_tool() -> anyhow::Result<()> {
             ev_apply_patch_custom_tool_call("request_1", freeform_update_patch),
             ev_completed("request_1"),
         ]),
-        sse(vec![ev_completed("request_2")]),
+        sse(vec![
+            ev_assistant_message("m", "done"),
+            ev_completed("request_2"),
+        ]),
     ];
     let server = start_mock_server().await;
     mount_sse_sequence(&server, response_streams).await;
@@ -444,7 +453,10 @@ async fn shutdown_flushes_completed_turn_and_file_diff() -> anyhow::Result<()> {
                 ),
                 ev_completed("request_0"),
             ]),
-            sse(vec![ev_completed("request_1")]),
+            sse(vec![
+                ev_assistant_message("m", "done"),
+                ev_completed("request_1"),
+            ]),
         ],
     )
     .await;

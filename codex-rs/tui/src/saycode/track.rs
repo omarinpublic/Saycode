@@ -33,7 +33,10 @@ pub(crate) fn track(
             .map(|at| {
                 Line::from(vec![
                     look.span(stages[at].name, Tone::Strong),
-                    look.span(format!("  step {} of {}", at + 1, stages.len()), Tone::Quiet),
+                    look.span(
+                        format!("  step {} of {}", at + 1, stages.len()),
+                        Tone::Quiet,
+                    ),
                 ])
             })
             .into_iter()

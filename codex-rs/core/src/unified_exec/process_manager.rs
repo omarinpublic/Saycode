@@ -1275,6 +1275,7 @@ impl UnifiedExecProcessManager {
             process: Arc::clone(&process),
             plugin_metrics_sidecar: plugin_metrics_sidecar.clone(),
             call_id: context.call_id.clone(),
+            turn_id: context.step_context.turn.sub_id.clone(),
             process_id,
             cwd: cwd.clone(),
             initial_exec_command_active,
@@ -1804,6 +1805,28 @@ impl UnifiedExecProcessManager {
                 .collect();
             processes.reserved_process_ids.clear();
             entries
+        };
+
+        for entry in entries {
+            unregister_network_approval_for_entry(&entry).await;
+            entry.process.terminate();
+        }
+    }
+
+    /// SayCode: Stop ends what the stopped turn started. A server from an earlier turn stays.
+    pub(crate) async fn terminate_turn_processes(&self, turn_id: &str) {
+        let entries: Vec<ProcessEntry> = {
+            let mut store = self.process_store.lock().await;
+            let process_ids: Vec<i32> = store
+                .processes
+                .iter()
+                .filter(|(_, entry)| entry.turn_id == turn_id)
+                .map(|(process_id, _)| *process_id)
+                .collect();
+            process_ids
+                .into_iter()
+                .filter_map(|process_id| store.remove(process_id))
+                .collect()
         };
 
         for entry in entries {

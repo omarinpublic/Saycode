@@ -10,6 +10,7 @@ use ratatui::text::Line;
 
 use super::light::Light;
 use super::light::light;
+use super::light::strip;
 use super::live;
 use super::live::Stage;
 use super::live::StageState;
@@ -21,11 +22,14 @@ use super::rewind;
 use super::track::track;
 use crate::terminal_palette::StdoutColorLevel;
 
-const LIGHTS: [Light; 8] = [
+const LIGHTS: [Light; 11] = [
+    Light::GettingReady,
+    Light::Thinking,
     Light::Reading,
     Light::Writing,
     Light::Checking,
     Light::Reviewing,
+    Light::NeedsYou,
     Light::Done,
     Light::Failed,
     Light::Stopped,
@@ -87,16 +91,68 @@ fn every_light_differs_without_any_colour() {
         .into_iter()
         .map(|kind| light(kind, /*running*/ None, &letters()).to_string())
         .collect();
-    assert_eq!(letters, ["*", "*", "*", "*", "v", "x", "-", "o"]);
+    assert_eq!(
+        letters,
+        ["*", "*", "*", "*", "*", "*", "?", "v", "x", "-", "o"]
+    );
 }
 
 #[test]
 fn reduced_motion_is_one_picture_and_movement_changes_it() {
     let at = |ms| light(Light::Reading, Some(Duration::from_millis(ms)), &full()).to_string();
-    assert_ne!(at(0), at(200));
-    assert_eq!(at(0), at(800));
+    assert_ne!(at(0), at(180));
+    assert_eq!(at(0), at(450));
     let still = light(Light::Reading, /*running*/ None, &full());
-    assert_eq!(still.to_string(), "⠿⠿");
+    assert_eq!(still.to_string(), "⠅⠿");
+}
+
+#[test]
+fn work_never_stands_still() {
+    for kind in &LIGHTS[..7] {
+        let small = |ms| light(*kind, Some(Duration::from_millis(ms)), &full()).to_string();
+        let wide = |ms| strip(*kind, Some(Duration::from_millis(ms)), &full());
+        for ms in (0..12_000).step_by(100) {
+            assert_ne!(small(ms), small(ms + 100), "{kind:?} at {ms}");
+            assert_ne!(wide(ms), wide(ms + 100), "{kind:?} at {ms}");
+        }
+    }
+}
+
+/// Dot for dot what docs/design/saycode-final/term/light.js draws at 450 ms, and which cells are pink there.
+#[test]
+fn the_wide_light_is_the_extensions_light() {
+    let picture = |kind, look: &Look| {
+        let spans = strip(kind, Some(Duration::from_millis(450)), look);
+        let pink: String = spans
+            .iter()
+            .map(|span| if span.style == look.style(Tone::Accent) { '1' } else { '0' })
+            .collect();
+        (Line::from(spans).to_string(), pink)
+    };
+    for (kind, cells, pink) in [
+        (Light::GettingReady, "⠐⠊⠒⠂⠊⠢", "010010"),
+        (Light::Thinking, "⠢⠑⠀⠀⠔⠡", "010001"),
+        (Light::Reading, "⠅⠂⠿⠂⠅⠂", "001000"),
+        (Light::Writing, "⠯⠟⠿⠚⠙⠛", "001000"),
+        (Light::Checking, "⠗⠗⠗⠗⠗⠗", "000001"),
+        (Light::Reviewing, "⠅⠂⠯⠽⠅⠂", "000000"),
+        (Light::Done, "⠀⠀⠢⠊⠀⠀", "000000"),
+        (Light::Failed, "⠀⠀⠕⠪⠀⠀", "000000"),
+        (Light::Stopped, "⠀⠀⠯⠽⠀⠀", "000000"),
+        (Light::Waiting, "⠂⠂⠃⠂⠂⠂", "000000"),
+    ] {
+        assert_eq!(
+            picture(kind, &full()),
+            (cells.to_string(), pink.to_string()),
+            "{kind:?}"
+        );
+    }
+    // A cell that is not lit has the light's own colour too, so the whole of it is pink here.
+    assert_eq!(
+        picture(Light::NeedsYou, &full()),
+        ("⠅⠀⠺⠗⠀⠨".to_string(), "111111".to_string())
+    );
+    assert_eq!(strip(Light::Thinking, /*running*/ None, &letters()).len(), 1);
 }
 
 #[test]
@@ -116,7 +172,15 @@ fn stages_never_light_more_than_what_happened() {
         // Two finished stages and one cell of the one that runs.
         assert_eq!(lit(&lines[1]), each * 2 + 1, "{width}");
     }
-    assert!(track(&stages(), /*running*/ None, /*width*/ 39, &letters()).is_empty());
+    assert!(
+        track(
+            &stages(),
+            /*running*/ None,
+            /*width*/ 39,
+            &letters()
+        )
+        .is_empty()
+    );
     assert!(track(&[], /*running*/ None, /*width*/ 80, &letters()).is_empty());
 }
 
@@ -283,11 +347,17 @@ fn rewind_lists_this_chat_and_nothing_already_taken_back() {
     };
     let turn = rewind::parse(&file("t-1", "chat", "false"), "chat").expect("a turn");
     assert_eq!(turn.label, r#"fix the "header" now"#);
-    assert_eq!(rewind::describe(&turn, /*now_ms*/ 200_000), "2 files, 2 min ago");
+    assert_eq!(
+        rewind::describe(&turn, /*now_ms*/ 200_000),
+        "2 files, 2 min ago"
+    );
     assert!(rewind::request(&turn).contains("(turn t-1)"));
     assert_eq!(rewind::parse(&file("t-1", "other", "false"), "chat"), None);
     assert_eq!(rewind::parse(&file("t-1", "chat", "true"), "chat"), None);
-    assert_eq!(rewind::parse(&file("t 1; rm", "chat", "false"), "chat"), None);
+    assert_eq!(
+        rewind::parse(&file("t 1; rm", "chat", "false"), "chat"),
+        None
+    );
 }
 
 #[test]
@@ -300,8 +370,9 @@ fn frames_are_printed_when_asked() {
         for width in [80, 120, 160] {
             let mut out = vec![Line::from("LIGHTS")];
             for kind in LIGHTS {
-                let picture = light(kind, Some(Duration::from_millis(450)), &look);
-                out.push(Line::from(vec![picture, format!("  {kind:?}").into()]));
+                let mut picture = strip(kind, Some(Duration::from_millis(450)), &look);
+                picture.push(format!("  {kind:?}").into());
+                out.push(Line::from(picture));
             }
             out.extend([Line::default(), Line::from("STAGES")]);
             out.extend(track(&stages(), /*running*/ None, width, &look));

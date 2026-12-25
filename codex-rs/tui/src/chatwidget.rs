@@ -2145,7 +2145,9 @@ impl Drop for ChatWidget {
     }
 }
 
-const PLACEHOLDER: &str = "Say what to build or fix, like \u{201c}a landing page for my bakery\u{201d}";
+/// Also what the start-up screen says, so the words do not change under the person's eyes.
+pub(crate) const PLACEHOLDER: &str =
+    "Say what to build or fix, like \u{201c}a landing page for my bakery\u{201d}";
 const SIDE_PLACEHOLDER: &str = "Ask a follow-up question";
 
 // Extract the first bold (Markdown) element in the form **...** from `s`.

@@ -798,14 +798,31 @@ fn legacy_capture_emits_output_and_preserves_descendant_after_normal_exit() {
         .expect("sandbox descendant did not exit after release");
 }
 
+/// SayCode: the fence without administrator setup.
 #[test]
 fn legacy_workspace_write_delete_is_limited_to_writable_roots() {
+    check_delete_is_limited_to_writable_roots(/*elevated*/ false);
+}
+
+/// SayCode: the same for the fence that an administrator set up. It has an account of its own.
+#[test]
+fn elevated_workspace_write_delete_is_limited_to_writable_roots() {
+    let _account_guard =
+        WindowsSandboxAccountTestGuard::acquire().expect("lock Windows sandbox test accounts");
+    check_delete_is_limited_to_writable_roots(/*elevated*/ true);
+}
+
+fn check_delete_is_limited_to_writable_roots(elevated: bool) {
     let _guard = legacy_process_test_guard();
     let runtime = current_thread_runtime();
     runtime.block_on(async move {
         // Keep writable roots out of USERPROFILE exclusions such as AppData.
         let test_root = TempDir::new_in(sandbox_cwd()).expect("create legacy delete test root");
-        let codex_home = sandbox_home("legacy-delete-writable-roots");
+        let codex_home = sandbox_home(if elevated {
+            "elevated-delete-writable-roots"
+        } else {
+            "legacy-delete-writable-roots"
+        });
         let workspace = test_root.path().join("workspace");
         // SayCode: the folders commands get inside TEMP and TMP (saycode_fence.rs).
         let temp_root = test_root.path().join("temp").join("saycode-fence");
@@ -871,26 +888,49 @@ fn legacy_workspace_write_delete_is_limited_to_writable_roots() {
         ]);
 
         let permission_profile = PermissionProfile::workspace_write();
-        let spawned = spawn_windows_sandbox_session_legacy(
-            &permission_profile,
-            workspace_roots_for(workspace.as_path()).as_slice(),
-            codex_home.path(),
-            vec![
-                "C:\\Windows\\System32\\cmd.exe".to_string(),
-                "/d".to_string(),
-                "/c".to_string(),
-                script.display().to_string(),
-            ],
-            workspace.as_path(),
-            env_map,
-            /*timeout_ms*/ Some(5_000),
-            &[],
-            &[],
-            /*tty*/ false,
-            /*stdin_open*/ false,
-        )
-        .await
-        .expect("spawn legacy delete session");
+        let command = vec![
+            "C:\\Windows\\System32\\cmd.exe".to_string(),
+            "/d".to_string(),
+            "/c".to_string(),
+            script.display().to_string(),
+        ];
+        let spawned = if elevated {
+            spawn_windows_sandbox_session_elevated_for_permission_profile(
+                &permission_profile,
+                workspace_roots_for(workspace.as_path()).as_slice(),
+                codex_home.path(),
+                command,
+                workspace.as_path(),
+                env_map,
+                /*proxy_enforced*/ false,
+                /*network_proxy_restricting_sid*/ None,
+                /*timeout_ms*/ Some(5_000),
+                /*read_roots_override*/ None,
+                /*read_roots_include_platform_defaults*/ true,
+                /*write_roots_override*/ None,
+                &[],
+                &[],
+                /*tty*/ false,
+                /*stdin_open*/ false,
+            )
+            .await
+        } else {
+            spawn_windows_sandbox_session_legacy(
+                &permission_profile,
+                workspace_roots_for(workspace.as_path()).as_slice(),
+                codex_home.path(),
+                command,
+                workspace.as_path(),
+                env_map,
+                /*timeout_ms*/ Some(5_000),
+                &[],
+                &[],
+                /*tty*/ false,
+                /*stdin_open*/ false,
+            )
+            .await
+        }
+        .expect("spawn delete session");
         let (stdout, exit_code) =
             collect_stdout_and_exit(spawned, codex_home.path(), Duration::from_secs(/*secs*/ 10))
                 .await;
@@ -939,6 +979,9 @@ fn legacy_capture_cancellation_terminates_descendants_without_timeout() {
     );
     let descendant_process = Arc::new(Mutex::new(None));
     let descendant_process_for_cancellation = Arc::clone(&descendant_process);
+    // SayCode: counted from Stop. A cold PowerShell can need longer than that to start.
+    let stopped_at = Arc::new(Mutex::new(None));
+    let stopped_at_for_cancellation = Arc::clone(&stopped_at);
     let cancellation = WindowsSandboxCancellationToken::new(move || {
         let Ok(pid) = fs::read_to_string(&ready_marker).and_then(|pid| {
             pid.trim()
@@ -953,10 +996,12 @@ fn legacy_capture_cancellation_terminates_descendants_without_timeout() {
         *descendant_process_for_cancellation
             .lock()
             .expect("descendant process lock poisoned") = Some(process);
+        *stopped_at_for_cancellation
+            .lock()
+            .expect("stop time lock poisoned") = Some(Instant::now());
         true
     });
 
-    let started_at = Instant::now();
     let permission_profile = PermissionProfile::workspace_write();
     let result = run_windows_sandbox_capture(
         &permission_profile,
@@ -975,9 +1020,14 @@ fn legacy_capture_cancellation_terminates_descendants_without_timeout() {
     )
     .expect("run legacy capture powershell with cancellation");
 
+    let stopped_at = stopped_at
+        .lock()
+        .expect("stop time lock poisoned")
+        .take()
+        .expect("the program did not start before the timeout");
     assert!(
-        started_at.elapsed() < Duration::from_secs(10),
-        "cancellation should end capture before the timeout"
+        stopped_at.elapsed() < Duration::from_secs(10),
+        "cancellation should end capture soon after it was asked for"
     );
     assert!(
         !result.timed_out,

@@ -307,6 +307,8 @@ async fn run_compact_task_inner_impl(
     // Reuse one client session so turn-scoped state (sticky routing and websocket incremental
     // request tracking) survives retries within this compact turn.
     let mut client_session = sess.services.model_client.new_session();
+    // SayCode patch (PATCHES.md #23): None when even the shortened request was refused.
+    let mut refusals = 0;
     let compaction_response = loop {
         // Clone is required because of the loop
         let mut turn_input = history
@@ -354,15 +356,25 @@ async fn run_compact_task_inner_impl(
 
         match attempt_result {
             Ok(response) => {
-                break response;
+                break Some(response);
             }
             Err(e) if matches!(e.details(), CodexErrorDetails::ContextWindowExceeded) => {
+                refusals += 1;
+                let goes_on = !matches!(compaction_metadata.phase(), CompactionPhase::PostTurn)
+                    && !crate::guardian::is_basic_session_source(&turn_context.session_source);
+                if goes_on
+                    && (turn_input_len <= 1 || refusals >= crate::saycode_too_long::MAX_REFUSALS)
+                {
+                    break None;
+                }
                 if turn_input_len > 1 {
                     // Trim from the beginning to preserve cache (prefix-based) and keep recent messages intact.
                     error!(
-                        "Context window exceeded while compacting; removing oldest history item. Error: {e}"
+                        "Context window exceeded while compacting; removing oldest history items. Error: {e}"
                     );
-                    history.remove_first_item();
+                    for _ in 0..crate::saycode_too_long::leave_out(refusals, turn_input_len) {
+                        history.remove_first_item();
+                    }
                     retries = 0;
                     continue;
                 }
@@ -391,14 +403,20 @@ async fn run_compact_task_inner_impl(
     };
 
     let history_snapshot = sess.clone_history().await;
-    let summary_suffix = if matches!(compaction_metadata.phase(), CompactionPhase::PostTurn) {
-        get_last_assistant_message_from_turn(compaction_response.output.iter())
-            .filter(|summary| !summary.trim().is_empty())
-            .ok_or_else(|| {
-                CodexErr::Stream(
-                    "Post-turn compaction completed without an assistant summary".to_string(),
-                )
-            })?
+    let summary_suffix = if compaction_response.is_none() {
+        crate::saycode_too_long::LEFT_OUT.to_string()
+    } else if matches!(compaction_metadata.phase(), CompactionPhase::PostTurn) {
+        get_last_assistant_message_from_turn(
+            compaction_response
+                .iter()
+                .flat_map(|response| response.output.iter()),
+        )
+        .filter(|summary| !summary.trim().is_empty())
+        .ok_or_else(|| {
+            CodexErr::Stream(
+                "Post-turn compaction completed without an assistant summary".to_string(),
+            )
+        })?
     } else {
         get_last_assistant_message_from_turn(history_snapshot.raw_items()).unwrap_or_default()
     };
@@ -463,7 +481,7 @@ async fn run_compact_task_inner_impl(
             message: summary_text,
             window_number,
             window_ids,
-            compaction_response_id: Some(compaction_response.response_id),
+            compaction_response_id: compaction_response.map(|response| response.response_id),
             compaction_model_hash: turn_context.model_info().comp_hash.clone(),
             reviewer_compaction_hash: None,
         },

@@ -2,6 +2,9 @@
 # {{SAYCODE_NODE}} and {{SAYCODE_CLI}} are filled in at install time.
 # Every key here is a stock Codex config key (codex-rs/config/src/config_toml.rs);
 # SayCode keeps these as configuration, not code patches (PATCHES.md).
+# The same values are in the companion (saycode-cli/lib/engine-defaults.json), which keeps old installs current at every
+# start without touching a value the person chose. Change both together: the companion's tests compare them.
+# To pin a value that equals a default, end its line with: # mine
 
 model = "saycode"
 model_provider = "saywork"
@@ -11,11 +14,10 @@ model_catalog_json = "{{SAYCODE_HOME}}/models.json"
 # Normal mode: no thinking. `saycode --profile pro` switches it on (pro.config.toml).
 model_reasoning_effort = "none"
 
-# The route's real window is far larger than 200k. Compacting at 120k summarised one long task six
-# times and lost detail each time; now it compacts late, and the task ledger (.saycode/sessions)
-# carries the goal across it.
-model_context_window = 400000
-model_auto_compact_token_limit = 300000
+# Safe for the smallest model that may answer (196,608 tokens for the question and the answer together). A bigger
+# number was refused for its size once and retried without end (19 December). Set in lib/engine-defaults.json.
+model_context_window = 190000
+model_auto_compact_token_limit = 140000
 # A tool result is cut to about 6k tokens in the history (a build log, a big file listing).
 tool_output_token_limit = 6000
 
@@ -35,7 +37,7 @@ web_search = "disabled"
 check_for_update_on_startup = false
 
 # Project instructions: AGENTS.md first; where a folder has none, CLAUDE.md or SAYCODE.md.
-project_doc_fallback_filenames = ["CLAUDE.md", "SAYCODE.md"]
+project_doc_fallback_filenames = ["CLAUDE.md", ".saycode/AGENTS.md", "SAYCODE.md"]
 project_doc_max_bytes = 65536
 
 # Tables below this line: top-level keys must all stay above it.
@@ -66,9 +68,11 @@ name = "Saywork"
 base_url = "https://api.getsaywork.com/api/saycode/v1"
 wire_api = "responses"
 http_headers = { "x-saycode-mode" = "normal", "x-saycode-version" = "3.0.0" }
-request_max_retries = 10
-stream_max_retries = 10
-stream_idle_timeout_ms = 300000
+# Three tries in all, 75 seconds of silence each: under 4 minutes for one step. Saywork's own servers change models
+# after 45 seconds, so they always act first, and they do the retrying (docs: CONTRACTS.md, limits).
+request_max_retries = 0
+stream_max_retries = 2
+stream_idle_timeout_ms = 75000
 
 # Saywork's own tools (video and images with code, sound, voice-over, transcription,
 # preview, imported Claude Code / Codex history): saycode-cli/mcp/saycode-tools.mjs.
@@ -79,6 +83,8 @@ startup_timeout_sec = 20
 tool_timeout_sec = 900
 # SayCode's own tools never ask: an unanswered prompt read as "rejected" and Chrome never opened.
 default_tools_approval_mode = "approve"
+# The names the tools need to know which chat they serve (the engine starts them with almost no environment).
+env_vars = ["SAYCODE_PEERS_DIR", "SAYCODE_PEER_NAME", "SAYCODE_PEER_PARENT", "SAYCODE_AGENT_HOME"]
 
 # The Saywork sign-in saved by `saycode login` (OS credential store), read locally per refresh.
 [model_providers.saywork.auth]
@@ -90,9 +96,14 @@ refresh_interval_ms = 600000
 # Memory: SayCode remembers what it learns about you and your projects across conversations and
 # brings back what is relevant (summarised in the background after a conversation, a small model cost).
 [features]
+# No connection at all: the engine waits in the open ("Reconnecting... waiting for network") instead of counting tries.
+# The editor, other editors and the cloud end that wait before 4 minutes are over (saycode-cli/lib/netwait.mjs).
+unbounded_connection_retries = true
 memories = true
 # SayCode's done-gate and guard run as hooks (hooks.json, written by the companion).
 hooks = true
+# Off: a first start fetched the plugin collection of the engine this is built on, which SayCode does not use.
+plugins = false
 
 # The background memory helper asks SayCode's own model (it defaulted to the upstream harness's model name,
 # seen in a live capture 12-15).

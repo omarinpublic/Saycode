@@ -60,7 +60,7 @@ pub(super) fn line(
                 if prompt.is_spoken() {
                     "› ".red().bold()
                 } else {
-                    "› ".bold().dim()
+                    "› ".bold().fg(crate::style::accent_color())
                 },
                 message.into(),
             ])

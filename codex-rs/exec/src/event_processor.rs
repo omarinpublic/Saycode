@@ -31,6 +31,9 @@ pub(crate) trait EventProcessor {
     /// Handle a local exec warning that is not represented as an app-server notification.
     fn process_warning(&mut self, message: String) -> CodexStatus;
 
+    /// SayCode: a line for a person watching. Machine output leaves it out.
+    fn print_note(&mut self, _message: &str) {}
+
     fn print_final_output(&mut self, output: Option<BoundOutput>) -> anyhow::Result<()>;
 }
 

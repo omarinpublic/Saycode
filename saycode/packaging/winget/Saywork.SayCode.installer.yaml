@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.6.0.schema.json
+PackageIdentifier: Saywork.SayCode
+PackageVersion: "@VERSION@"
+MinimumOSVersion: 10.0.17763.0
+InstallerType: nullsoft
+Scope: user
+InstallModes:
+  - silent
+UpgradeBehavior: install
+Commands:
+  - saycode
+Dependencies:
+  PackageDependencies:
+    - PackageIdentifier: OpenJS.NodeJS.LTS
+      MinimumVersion: 22.0.0
+Installers:
+  - Architecture: x64
+    InstallerUrl: https://download.getsaywork.com/saycode/@VERSION@/saycode-setup-@VERSION@.exe
+    InstallerSha256: "@SETUP_SHA@"
+ManifestType: installer
+ManifestVersion: 1.6.0

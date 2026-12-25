@@ -12,6 +12,7 @@ mod event_processor_with_human_output;
 pub(crate) mod event_processor_with_jsonl_output;
 pub(crate) mod exec_events;
 mod remote;
+mod saycode;
 mod worktree;
 
 pub use cli::Cli;
@@ -389,7 +390,9 @@ pub async fn run_main(cli: Cli, arg0_paths: Arg0DispatchPaths) -> anyhow::Result
     let mut resolved_cwd = cwd.clone();
     let mut config_cwd = match resolved_cwd.as_deref() {
         Some(path) => {
-            AbsolutePathBuf::from_absolute_path(canonicalize_existing_preserving_symlinks(path)?)?
+            let path = canonicalize_existing_preserving_symlinks(path)
+                .map_err(|err| anyhow::anyhow!(saycode::no_folder(path, &err)))?;
+            AbsolutePathBuf::from_absolute_path(path)?
         }
         None => AbsolutePathBuf::current_dir()?,
     };
@@ -583,6 +586,11 @@ pub async fn run_main(cli: Cli, arg0_paths: Arg0DispatchPaths) -> anyhow::Result
                 Some(TrustLevel::Trusted) => {}
                 None => {
                     let user_config = loader_overrides.user_config_path(&codex_home)?;
+                    // SayCode patch (PATCHES.md #24): `--trust` is the person's yes to these files.
+                    codex_config::loader::saycode_trust::person_said_yes(
+                        codex_home.as_path(),
+                        config_cwd.as_path(),
+                    )?;
                     ConfigEditsBuilder::for_config_path(user_config.as_path())
                         .set_project_trust_level(project.trust_key, TrustLevel::Trusted)
                         .apply()
@@ -1088,6 +1096,13 @@ async fn run_exec_session(args: ExecRunArgs) -> anyhow::Result<()> {
         }
     };
 
+    // SayCode patch (PATCHES.md #26): said before anything is asked, sent or paid.
+    if let InitialOperation::UserTurn { items, .. } = &initial_operation
+        && let Err(why) = saycode::check_message(items)
+    {
+        anyhow::bail!(why);
+    }
+
     // When --yolo (dangerously_bypass_approvals_and_sandbox) is set, also skip the git repo check
     // since the user is explicitly running in an externally sandboxed environment.
     if !skip_git_repo_check
@@ -1486,6 +1501,7 @@ async fn finish_turn(
     // Track whether a fatal error was reported by the server so we can
     // exit with a non-zero status for automation-friendly signaling.
     let mut error_seen = false;
+    let mut answer = saycode::AnswerWatch::default();
     let mut interrupt_channel_open = true;
     let primary_thread_id_for_requests = thread_id;
     loop {
@@ -1547,6 +1563,16 @@ async fn finish_turn(
                     error_seen = true;
                 }
 
+                match saycode::own_tools(&notification, &primary_thread_id_for_requests) {
+                    Some(saycode::OwnTools::Starting) => {
+                        event_processor.print_note("Starting SayCode's tools");
+                    }
+                    Some(saycode::OwnTools::Failed(message)) => {
+                        event_processor.process_warning(message);
+                    }
+                    None => {}
+                }
+
                 if should_process_notification(
                     &notification,
                     &primary_thread_id_for_requests,
@@ -1560,6 +1586,11 @@ async fn finish_turn(
                         &mut notification,
                     )
                     .await;
+
+                    if answer.ended_empty(&notification) {
+                        event_processor.process_warning(saycode::EMPTY_ANSWER.to_string());
+                        error_seen = true;
+                    }
 
                     match event_processor.process_server_notification(notification) {
                         CodexStatus::Running => {}
@@ -1586,6 +1617,7 @@ async fn finish_turn(
             }
             AppServerEvent::ThreadStreamReconnected(_) => {}
             AppServerEvent::Lagged { skipped } => {
+                answer.missed_some();
                 let message = lagged_event_warning_message(skipped);
                 warn!("{message}");
                 event_processor.process_warning(message);
@@ -1776,7 +1808,10 @@ where
     T: serde::de::DeserializeOwned,
 {
     client.request_typed(request).await.map_err(|err| {
-        if method.is_empty() {
+        // SayCode patch (PATCHES.md #26): the reason, without the names and codes of the inside.
+        if let TypedRequestError::Server { source, .. } = &err {
+            saycode::refused(&source.message)
+        } else if method.is_empty() {
             err.to_string()
         } else {
             format!("{method}: {err}")

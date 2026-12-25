@@ -253,11 +253,11 @@ mod tests {
                 "Disable terminal pets",
                 "BSOD",
                 "Chefito",
-                "SayCode",
                 "Dewey",
                 "Fireball",
                 "Null Signal",
                 "Rocky",
+                "SayCode",
                 "Seedy",
                 "Stacky",
             ],
@@ -278,9 +278,9 @@ mod tests {
             PetPickerPreviewState::default(),
         );
 
-        assert_eq!(params.initial_selected_idx, Some(2));
-        assert_eq!(params.items[2].name, "SayCode");
-        assert!(!params.items[2].is_current);
+        assert_eq!(params.initial_selected_idx, Some(6));
+        assert_eq!(params.items[6].name, "SayCode");
+        assert!(!params.items[6].is_current);
     }
 
     #[test]

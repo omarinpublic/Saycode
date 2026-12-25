@@ -1,0 +1,83 @@
+{
+ "about": "A person's yes to what a project starts by itself. One format for VS Code (vscode-saycode/projecttrust.js), other editors (saycode-cli/lib) and the engine. Kept in <engine home>/projects-allowed.json: a JSON list of texts '<project>|<print>', newest last, at most 200, written aside and renamed. <project>: the full path of the top of the repository with forward slashes, in small letters on Windows and macOS; for a separate copy (worktree) the main checkout, but only when <main>/.git/worktrees/<name>/gitdir names this copy's own .git; without a repository the open folder. <print>: from the open folder up to the top, every .codex/config.toml, .codex/hooks.json, .codex/rules/*.rules and .codex/agents/**/*.toml (any depth, the ending in small letters, with a name before the dot) that is not blank (blank: only space, tab, CR, LF), as lines '<path from the top, forward slashes>:<sha256 of the bytes, hex>\\n', sorted by the path as bytes, joined, then sha256 in hex. A file that cannot be read counts as '<path>:?\\n'; so does a link inside .codex/agents that leads to a folder, which is not followed. A project with such a ':?' line never has a yes: none is written, and one that is in the list does not count. Only a person's press writes a line. trust_level in config.toml is not a yes. File contents below are base64.",
+ "cases": [
+  {
+   "name": "nothing",
+   "open": "",
+   "files": {},
+   "counted": [],
+   "print": ""
+  },
+  {
+   "name": "only blank files",
+   "open": "",
+   "files": {
+    ".codex/config.toml": "IA0KCQo="
+   },
+   "counted": [],
+   "print": ""
+  },
+  {
+   "name": "settings and hooks at the top, opened in a folder inside",
+   "open": "app/web",
+   "files": {
+    ".codex/config.toml": "W21jcF9zZXJ2ZXJzLmFdCmNvbW1hbmQgPSAibm9kZSIK",
+    "app/.codex/hooks.json": "eyJob29rcyI6e319"
+   },
+   "counted": [
+    ".codex/config.toml",
+    "app/.codex/hooks.json"
+   ],
+   "print": "c37971bfa056a3e1bfaec59cc605449fd8ddc58ce3caa7b5e84962c7493a666b"
+  },
+  {
+   "name": "the same with other line ends is another text",
+   "open": "",
+   "files": {
+    ".codex/config.toml": "W21jcF9zZXJ2ZXJzLmFdDQpjb21tYW5kID0gIm5vZGUiDQo="
+   },
+   "counted": [
+    ".codex/config.toml"
+   ],
+   "print": "5509817902af215ae6794e4e158ef44cd82a7be42b77188b5742bb7d363b7663"
+  },
+  {
+   "name": "rules; other files do not count",
+   "open": "",
+   "files": {
+    ".codex/rules/default.rules": "cHJlZml4X3J1bGUoWyJnaXQiLCJwdXNoIl0sIGRlY2lzaW9uPSJhbGxvdyIpCg==",
+    ".codex/rules/note.txt": "eA==",
+    ".codex/skills/a/SKILL.md": "eA=="
+   },
+   "counted": [
+    ".codex/rules/default.rules"
+   ],
+   "print": "932e0c0fc67a8abe0c40ef1e84f8b3261af304fb13528caea2acd41227cc0a18"
+  },
+  {
+   "name": "Arabic text and bytes that are not UTF-8",
+   "open": "",
+   "files": {
+    ".codex/hooks.json": "eyLYoyI6Iv/+In0="
+   },
+   "counted": [
+    ".codex/hooks.json"
+   ],
+   "print": "ce0404f846e85e8e7e910c6c9122a4d48d9d062f19b4e0fbf4865f196fba2e6a"
+  },
+  {
+   "name": "agent roles, also in folders inside; other files there do not count",
+   "open": "",
+   "files": {
+    ".codex/agents/h.toml": "bmFtZSA9ICJoIgpkZXNjcmlwdGlvbiA9ICJ4IgpkZXZlbG9wZXJfaW5zdHJ1Y3Rpb25zID0gInkiCg==",
+    ".codex/agents/more/i.toml": "bmFtZSA9ICJpIgo=",
+    ".codex/agents/note.md": "eA=="
+   },
+   "counted": [
+    ".codex/agents/h.toml",
+    ".codex/agents/more/i.toml"
+   ],
+   "print": "6f05687d039d45080d01fd03ef7fd6075cae7a8cf75eab3898fffb169e31a5d9"
+  }
+ ]
+}

@@ -1,0 +1,60 @@
+name: SayCode on Open VSX
+
+# Puts a finished VS Code extension file on open-vsx.org, where Cursor, Windsurf, VSCodium and others look.
+# Started by hand only. The extension is packed elsewhere (its source is not in this repository); this checks the file
+# against the SHA-256 given and publishes exactly that file. "publish" is off unless ticked, so a first run only checks.
+# Needs the secret OVSX_PAT: an access token of the Open VSX account that owns the namespace "saywork".
+on:
+  workflow_dispatch:
+    inputs:
+      vsix_url:
+        description: "https address of the .vsix"
+        type: string
+        required: true
+      sha256:
+        description: "SHA-256 of that file"
+        type: string
+        required: true
+      publish:
+        description: "Really publish it (otherwise only check it)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: saycode-openvsx
+  cancel-in-progress: false
+
+jobs:
+  openvsx:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Fetch and check the file
+        env:
+          VSIX_URL: ${{ inputs.vsix_url }}
+          VSIX_SHA: ${{ inputs.sha256 }}
+        run: |
+          set -euo pipefail
+          case "$VSIX_URL" in https://*) ;; *) echo "The address must start with https://"; exit 1 ;; esac
+          curl -fsSL --proto '=https' "$VSIX_URL" -o saycode.vsix
+          echo "$(echo "$VSIX_SHA" | tr 'A-F' 'a-f')  saycode.vsix" | sha256sum -c -
+          unzip -p saycode.vsix extension/package.json > package.json
+          test "$(jq -r '.publisher + "." + .name' package.json)" = "saywork.saycode"
+          jq -r '"Extension " + .publisher + "." + .name + " " + .version' package.json
+          version=$(jq -r .version package.json)
+          if [ "$(curl -s -o /dev/null -w '%{http_code}' "https://open-vsx.org/api/saywork/saycode/$version")" = 200 ]; then echo "Version $version is on Open VSX already."; exit 1; fi
+
+      - name: Publish
+        if: ${{ inputs.publish }}
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+        run: |
+          test -n "$OVSX_PAT" || { echo "The secret OVSX_PAT is not set."; exit 1; }
+          npx --yes ovsx@0.10.1 publish saycode.vsix

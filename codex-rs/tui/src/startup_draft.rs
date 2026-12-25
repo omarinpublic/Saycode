@@ -323,9 +323,8 @@ impl StartupDraftPump {
             self.cancel_submission();
         }
         self.configured_cwd = Some(cwd.to_path_buf());
-        self.motion = crate::motion::MotionMode::from_animations_enabled(
-            local_settings.tui.animations && local_settings.tui.effects.welcome,
-        );
+        self.motion =
+            crate::motion::MotionMode::from_animations_enabled(local_settings.tui.effects.welcome);
         self.header = startup_session_header(Some(cwd));
         self.bottom_pane.set_status_line_enabled(
             local_settings
@@ -626,7 +625,7 @@ fn startup_draft_bottom_pane(
             frame_requester,
             has_input_focus: true,
             enhanced_keys_supported,
-            placeholder_text: "Ask SayCode to do anything".to_string(),
+            placeholder_text: crate::chatwidget::PLACEHOLDER.to_string(),
             disable_paste_burst: false,
             animations_enabled: crate::system_motion::mode() == crate::motion::MotionMode::Animated,
             effects: Default::default(),

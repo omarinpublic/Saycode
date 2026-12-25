@@ -219,6 +219,7 @@ mod runtime_auth;
 mod runtime_auth_denials;
 mod safety_buffering;
 mod safety_check_downgrade;
+mod saycode_too_long;
 mod scenarios;
 mod search_tool;
 mod settings_commits;

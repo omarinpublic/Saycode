@@ -14,6 +14,8 @@
 
 use ratatui::text::Line;
 
+use super::light::Light;
+use super::light::light;
 use super::look::Look;
 use super::look::Tone;
 use super::look::rows;
@@ -30,7 +32,8 @@ pub(crate) fn lines(message: &str, width: usize, look: &Look) -> Option<Vec<Line
             out.extend(rows(start.clone(), look.span(line, tone), width));
         }
     };
-    push(Vec::new(), title, Tone::Strong);
+    let light = light(Light::NeedsYou, /*running*/ None, look);
+    push(vec![light, " ".into()], title, Tone::Strong);
     push(vec![look.span("What: ", Tone::Quiet)], what, Tone::Text);
     push(vec![look.span("Where: ", Tone::Quiet)], place, Tone::Text);
     push(Vec::new(), "", Tone::Text);
@@ -45,7 +48,11 @@ pub(crate) fn lines(message: &str, width: usize, look: &Look) -> Option<Vec<Line
         push(Vec::new(), "! Cannot be undone", Tone::Care);
     } else if what.contains("(high risk)") {
         push(Vec::new(), "", Tone::Text);
-        push(Vec::new(), "! High risk. Read it before you say yes", Tone::Care);
+        push(
+            Vec::new(),
+            "! High risk. Read it before you say yes",
+            Tone::Care,
+        );
     }
     Some(out)
 }

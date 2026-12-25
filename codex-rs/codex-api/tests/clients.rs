@@ -555,6 +555,7 @@ async fn responses_retry_keeps_tool_results_and_redirect_omits_them() -> Result<
             .await;
         let mut provider = provider("openai");
         provider.base_url = origin.uri();
+        provider.stream_idle_timeout = Duration::from_secs(30);
         provider.retry.retry_5xx = true;
         let transport = codex_client::ReqwestTransport::from_http_client(
             HttpClientBuilder::new().build_direct()?,
@@ -591,6 +592,38 @@ async fn responses_retry_keeps_tool_results_and_redirect_omits_them() -> Result<
             assert_eq!(actual.headers.contains_key(AUTHORIZATION), authenticated);
         }
     }
+    Ok(())
+}
+
+struct SilentTransport;
+
+impl HttpTransport for SilentTransport {
+    async fn execute(&self, _req: Request) -> Result<Response, TransportError> {
+        Err(TransportError::Build("execute should not run".to_string()))
+    }
+
+    async fn stream(&self, _req: Request) -> Result<StreamResponse, TransportError> {
+        std::future::pending().await
+    }
+}
+
+#[tokio::test]
+async fn saycode_does_not_wait_forever_for_the_first_header() -> Result<()> {
+    let client = ResponsesClient::new(SilentTransport, provider("openai"), Arc::new(NoAuth));
+
+    let result = tokio::time::timeout(
+        Duration::from_secs(10),
+        client.stream_request(sampling_request(Vec::new()), ResponsesOptions::default()),
+    )
+    .await?;
+
+    let Err(error) = result else {
+        panic!("a silent server cannot have answered");
+    };
+    assert!(
+        matches!(error, ApiError::Transport(TransportError::Timeout)),
+        "{error:?}"
+    );
     Ok(())
 }
 

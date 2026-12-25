@@ -3,11 +3,10 @@ source: tui/src/chatwidget/tests/permissions.rs
 expression: visible
 ---
                                         
-  Set up the Codex agent sandbox to     
+  Set up the SayCode agent sandbox to   
   protect your files and control        
   network access. Learn more            
-  <https://getsaywork.com/saycode  
-  /windows>                             
+  <https://getsaywork.com/saycode>      
                                         
                                         
 › 1. Set up default sandbox (requires   
@@ -15,6 +14,7 @@ expression: visible
   2. Use non-admin sandbox (higher risk 
      if prompt injected)                
   3. Quit                               
+                                        
                                         
                                         
                                         

@@ -21,14 +21,13 @@ pub(crate) struct Turn {
 
 /// Newest first. Turns of other chats and turns taken back already are left out.
 pub(crate) fn turns(project: &Path, thread: &str) -> Vec<Turn> {
-    let mut turns: Vec<Turn> =
-        std::fs::read_dir(project.join(".saycode").join("checkpoints"))
-            .into_iter()
-            .flatten()
-            .flatten()
-            .filter_map(|entry| std::fs::read_to_string(entry.path().join("manifest.json")).ok())
-            .filter_map(|text| parse(&text, thread))
-            .collect();
+    let mut turns: Vec<Turn> = std::fs::read_dir(project.join(".saycode").join("checkpoints"))
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter_map(|entry| std::fs::read_to_string(entry.path().join("manifest.json")).ok())
+        .filter_map(|text| parse(&text, thread))
+        .collect();
     turns.sort_by_key(|turn| std::cmp::Reverse(turn.at_ms));
     turns.truncate(MOST);
     turns

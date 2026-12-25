@@ -11,6 +11,7 @@ pub use environment::EnvironmentHookSource;
 pub use environment::HookEnvironmentExecutor;
 mod output_spill;
 mod registry;
+mod saycode_guard;
 mod saycode_yes;
 mod schema;
 mod types;

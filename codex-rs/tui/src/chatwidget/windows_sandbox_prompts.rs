@@ -164,9 +164,7 @@ impl ChatWidget {
                 "Your organization requires the default sandbox before SayCode can continue."
             ]);
         }
-        lines.push(line![
-            "Learn more <https://getsaywork.com/saycode>"
-        ]);
+        lines.push(line!["Learn more <https://getsaywork.com/saycode>"]);
 
         let mut header = ColumnRenderable::new();
         header.push(crate::terminal_hyperlinks::HyperlinkText::new(lines));

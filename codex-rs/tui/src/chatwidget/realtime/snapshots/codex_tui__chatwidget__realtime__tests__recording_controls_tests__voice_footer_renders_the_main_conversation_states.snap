@@ -12,7 +12,7 @@ connecting:
 
 listening:
  voice ● listening                                      f9 mute     /voice stop
-   mic ▁▁▁▁▁▁  codex ▁▁▁▁▁▁
+   mic ▁▁▁▁▁▁  saycode ▁▁▁▁▁▁
 
 › Say what to build or fix, like “a landing page for my bakery”
 
@@ -21,7 +21,7 @@ listening:
 
 speaking:
  voice ● speaking                                       f9 mute     /voice stop
-   mic ▁▁▇▇▇▇  codex ▁▁████
+   mic ▁▁▇▇▇▇  saycode ▁▁████
 
 › Say what to build or fix, like “a landing page for my bakery”
 
@@ -30,7 +30,7 @@ speaking:
 
 muted:
  voice ◌ muted                                          f9 unmute   /voice stop
-   mic ▁▁▁▁▁▁  codex ▁▁▇▇▇▇
+   mic ▁▁▁▁▁▁  saycode ▁▁▇▇▇▇
 
 › Say what to build or fix, like “a landing page for my bakery”
 
@@ -39,7 +39,7 @@ muted:
 
 transcript:
  voice ● speaking                                       f9 mute     /voice stop
-   mic ▁▁▄▄▄▄  codex ▁▁▄▄▄▄
+   mic ▁▁▄▄▄▄  saycode ▁▁▄▄▄▄
 
 › Say what to build or fix, like “a landing page for my bakery”
 
@@ -48,7 +48,7 @@ transcript:
 
 interrupted:
  voice ● heard                                          f9 mute     /voice stop
-   mic ▁▁▄▄▄▄  codex ▁▁▄▄▄▄
+   mic ▁▁▄▄▄▄  saycode ▁▁▄▄▄▄
 
 › Say what to build or fix, like “a landing page for my bakery”
 

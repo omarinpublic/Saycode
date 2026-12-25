@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.version.1.6.0.schema.json
+# Fill VERSION, the address and the SHA-256 with packaging/fill.mjs. Then, by a person: winget validate <folder>, and a
+# pull request to microsoft/winget-pkgs under manifests/s/Saywork/SayCode/<version>/.
+PackageIdentifier: Saywork.SayCode
+PackageVersion: "@VERSION@"
+DefaultLocale: en-US
+ManifestType: version
+ManifestVersion: 1.6.0

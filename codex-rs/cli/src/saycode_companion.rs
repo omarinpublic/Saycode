@@ -5,8 +5,10 @@
 
 use std::ffi::OsStr;
 use std::ffi::OsString;
+use std::path::Path;
 use std::path::PathBuf;
 use std::process::ExitStatus;
+use std::time::Duration;
 
 /// Shown under the upstream command list by `saycode --help`.
 pub(crate) const HELP: &str = "SayCode commands:
@@ -20,6 +22,8 @@ pub(crate) const HELP: &str = "SayCode commands:
 const COMMANDS: [&str; 6] = ["approvals", "deploy", "cloud", "status", "usage", "update"];
 const MISSING: &str =
     "The SayCode companion is not installed. Reinstall SayCode from getsaywork.com.";
+
+const MEND_TIME: Duration = Duration::from_secs(30);
 
 #[derive(Debug, PartialEq, Eq)]
 enum Ours {
@@ -84,7 +88,7 @@ fn read(args: &[OsString]) -> Ours {
 pub(crate) async fn run_if_ours(args: impl IntoIterator<Item = OsString>) {
     let args: Vec<OsString> = args.into_iter().skip(1).collect();
     match read(&args) {
-        Ours::No => {}
+        Ours::No => mend_home().await,
         Ours::Say(text, code) => {
             if code == 0 {
                 println!("{text}");
@@ -97,6 +101,34 @@ pub(crate) async fn run_if_ours(args: impl IntoIterator<Item = OsString>) {
     }
 }
 
+/// Settings a power cut left empty, zeroed or cut in half would stop this program before the companion runs. The
+/// companion puts its last good copy back. Settings that are only mistyped are the person's own and stay.
+async fn mend_home() {
+    let damaged = codex_core::config::find_codex_home().is_ok_and(|home| is_damaged(home.as_path()));
+    let Some(script) = damaged.then(find).flatten() else {
+        return;
+    };
+    let node = std::env::var_os("SAYCODE_NODE").unwrap_or_else(|| OsString::from("node"));
+    let mended = tokio::process::Command::new(node)
+        .arg(script)
+        .arg("engine-setup")
+        .stdin(std::process::Stdio::null())
+        .kill_on_drop(true)
+        .output();
+    // Standard error, so the answer of `exec --json` stays clean.
+    if let Ok(Ok(output)) = tokio::time::timeout(MEND_TIME, mended).await {
+        eprint!("{}", String::from_utf8_lossy(&output.stdout));
+    }
+}
+
+fn is_damaged(home: &Path) -> bool {
+    let config = std::fs::read(home.join("config.toml"))
+        .is_ok_and(|text| text.iter().all(|byte| *byte == 0 || byte.is_ascii_whitespace()));
+    let models = std::fs::read(home.join("models.json"))
+        .is_ok_and(|text| serde_json::from_slice::<serde_json::Value>(&text).is_err());
+    config || models
+}
+
 /// The companion's `bin/saycode.mjs`. `SAYCODE_COMPANION` names it; otherwise the installer's place under
 /// `%LOCALAPPDATA%\SayCode` (or `~/.local/share/SayCode`).
 pub(crate) fn find() -> Option<PathBuf> {
@@ -107,8 +139,7 @@ pub(crate) fn find() -> Option<PathBuf> {
     let base = std::env::var_os("LOCALAPPDATA")
         .map(PathBuf::from)
         .or_else(|| {
-            std::env::var_os("HOME")
-                .map(|home| PathBuf::from(home).join(".local").join("share"))
+            std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".local").join("share"))
         })?;
     let path = base
         .join("SayCode")

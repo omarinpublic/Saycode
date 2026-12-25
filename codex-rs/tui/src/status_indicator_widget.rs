@@ -243,9 +243,9 @@ impl StatusIndicator<'_> {
 
         let work = saycode_work::Work::now(row, elapsed_duration, now, progress);
 
-        let mut spans = Vec::with_capacity(5);
+        let mut spans = Vec::with_capacity(10);
         if let Some(light) = work.light.clone() {
-            spans.push(light);
+            spans.extend(light);
             spans.push(" ".into());
         } else if let Some(indicator) = activity_indicator(
             Some(self.timer.last_resume_at),

@@ -166,11 +166,8 @@ impl ToolOrchestrator {
             default_exec_approval_requirement(approval_policy, &file_system_sandbox_policy)
         });
         // SayCode patch (PATCHES.md #12): a yes given to the companion's guard counts here too.
-        let requirement = super::saycode_yes::apply(
-            tool_ctx.session.thread_id,
-            &tool_ctx.call_id,
-            requirement,
-        );
+        let requirement =
+            super::saycode_yes::apply(tool_ctx.session.thread_id, &tool_ctx.call_id, requirement);
         let human_once = matches!(
             requirement,
             ExecApprovalRequirement::NeedsHumanApproval { .. }

@@ -150,12 +150,25 @@ pub const CONTEXT_WINDOW_OPEN_TAG: &str = "<context_window>";
 pub const CONTEXT_WINDOW_CLOSE_TAG: &str = "</context_window>";
 pub const CONTEXT_WINDOW_GUIDANCE_OPEN_TAG: &str = "<context_window_guidance>";
 pub const CONTEXT_WINDOW_GUIDANCE_CLOSE_TAG: &str = "</context_window_guidance>";
-pub const USER_MESSAGE_BEGIN: &str = "## My request for Codex:";
+pub const USER_MESSAGE_BEGIN: &str = "## My request for SayCode:";
+/// What chats from before the name change carry (SayCode, PATCHES.md #27). Read, never written.
+pub const USER_MESSAGE_BEGIN_BEFORE: &str = "## My request for Codex:";
+
+/// Where each marker between hidden context and the person's words starts and ends, first one first.
+pub fn user_message_begins(text: &str) -> Vec<std::ops::Range<usize>> {
+    let mut found: Vec<_> = [USER_MESSAGE_BEGIN, USER_MESSAGE_BEGIN_BEFORE]
+        .into_iter()
+        .flat_map(|marker| text.match_indices(marker))
+        .map(|(start, marker)| start..start + marker.len())
+        .collect();
+    found.sort_by_key(|range| range.start);
+    found
+}
 
 /// Removes the model-context prefix from a user message before displaying it.
 pub fn strip_user_message_prefix(text: &str) -> &str {
-    match text.find(USER_MESSAGE_BEGIN) {
-        Some(idx) => text[idx + USER_MESSAGE_BEGIN.len()..].trim(),
+    match user_message_begins(text).first() {
+        Some(marker) => text[marker.end..].trim(),
         None => text.trim(),
     }
 }
@@ -6631,6 +6644,15 @@ mod tests {
         }
         let earlier: EarlierUserMessageEvent = serde_json::from_value(event_json).unwrap();
         assert_eq!(earlier.audio, event.audio);
+    }
+
+    #[test]
+    fn saycode_hidden_context_is_cut_in_chats_from_before_and_after_the_name_change() {
+        for marker in [USER_MESSAGE_BEGIN, USER_MESSAGE_BEGIN_BEFORE] {
+            let message = format!("# Context from my IDE setup:\n- a.rs\n\n{marker}\nFix it ");
+            assert_eq!(strip_user_message_prefix(&message), "Fix it");
+        }
+        assert_eq!(strip_user_message_prefix(" Fix it "), "Fix it");
     }
 
     #[test]

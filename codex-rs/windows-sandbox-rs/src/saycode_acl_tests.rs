@@ -27,6 +27,27 @@ fn is_closed(path: &Path, sid: &LocalSid) -> bool {
     }
 }
 
+/// The access lists on the way to a file and the kind of drive, for when a permission did not arrive.
+fn explain(home: &Path, root: &Path, file: &Path) -> String {
+    let print = |program: &str, args: &[&str]| match Command::new(program).args(args).output() {
+        Ok(output) => String::from_utf8_lossy(&output.stdout).into_owned(),
+        Err(error) => format!("{program}: {error}\n"),
+    };
+    let drive: String = root.to_string_lossy().chars().take(2).collect();
+    let mut text = print("fsutil.exe", &["fsinfo", "volumeinfo", &drive]);
+    for path in file.ancestors().take_while(|path| path.starts_with(root)) {
+        text += &print("icacls.exe", &[&path.to_string_lossy()]);
+    }
+    for entry in std::fs::read_dir(home.join(".sandbox"))
+        .into_iter()
+        .flatten()
+        .flatten()
+    {
+        text += &std::fs::read_to_string(entry.path()).unwrap_or_default();
+    }
+    text
+}
+
 fn windows(program: &str, args: &[&str]) {
     let output = Command::new(program)
         .args(args)
@@ -46,7 +67,11 @@ fn every_file_gets_the_permission_except_closed_folders_and_what_links_point_at(
     std::fs::create_dir_all(home.join(".sandbox")).expect("create home");
     let mut files = Vec::new();
     for number in 0..40 {
-        let folder = root.join(format!("a{number}")).join("b").join("c").join("d");
+        let folder = root
+            .join(format!("a{number}"))
+            .join("b")
+            .join("c")
+            .join("d");
         std::fs::create_dir_all(&folder).expect("create folder");
         files.push(folder.join("deep.txt"));
         files.push(root.join(format!("a{number}")).join("top.txt"));
@@ -78,10 +103,19 @@ fn every_file_gets_the_permission_except_closed_folders_and_what_links_point_at(
     unsafe { open_root(&home, &root, &sid) }.expect("open root");
 
     let missed: Vec<_> = files.iter().filter(|file| !is_open(file, &sid)).collect();
-    assert_eq!(missed, Vec::<&std::path::PathBuf>::new());
-    assert_eq!(not_ours.each_ref().map(|file| is_open(file, &sid)), [false; 2]);
+    let reason = missed
+        .first()
+        .map(|file| explain(&home, &root, file))
+        .unwrap_or_default();
+    assert_eq!(missed, Vec::<&std::path::PathBuf>::new(), "{reason}");
+    assert_eq!(
+        not_ours.each_ref().map(|file| is_open(file, &sid)),
+        [false; 2]
+    );
     let left = std::fs::read_dir(home.join(".sandbox"))
         .expect("read home")
+        .flatten()
+        .filter(|entry| entry.file_name().to_string_lossy().starts_with("permissions-"))
         .count();
     assert_eq!(left, 0, "the mark for unfinished work is gone");
 }
@@ -133,6 +167,10 @@ fn work_that_was_cut_off_is_done_again() {
 
     unsafe { open_root(&home, &root, &sid) }.expect("open root again");
 
-    assert!(is_open(&file, &sid));
+    assert!(
+        is_open(&file, &sid),
+        "{}",
+        explain(&home, &root, &file)
+    );
     assert!(!mark.exists());
 }

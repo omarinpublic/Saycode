@@ -2,6 +2,16 @@
 
 use super::*;
 
+/// SayCode's wordmark is drawn in blocks; upstream's blossom was drawn in dots.
+fn has_wordmark(buffer: &Buffer) -> bool {
+    assert!(!buffer.content.iter().any(|cell| {
+        cell.symbol()
+            .chars()
+            .any(|ch| ('\u{2801}'..='\u{28ff}').contains(&ch))
+    }));
+    buffer.content.iter().any(|cell| cell.symbol() == "█")
+}
+
 #[test]
 fn owned_startup_keeps_the_live_bottom_geometry() {
     let mut pump = crate::startup_draft::tests::quiet_startup_test_pump();
@@ -39,7 +49,7 @@ fn new_startup_decoration_tracks_draft_and_session_action() {
     let area = Rect::new(
         /*x*/ 0, /*y*/ 0, /*width*/ 80, /*height*/ 32,
     );
-    let mut blossom_visible = Vec::new();
+    let mut wordmark_visible = Vec::new();
     for (draft, action, pending) in [
         ("", StartupDraftSessionAction::New, false),
         (" ", StartupDraftSessionAction::New, false),
@@ -56,20 +66,16 @@ fn new_startup_decoration_tracks_draft_and_session_action() {
         let layout = OwnedStartupLayout::new(&pump);
         let mut buffer = Buffer::empty(area);
         layout.render(area, &mut buffer);
-        blossom_visible.push(buffer.content.iter().any(|cell| {
-            cell.symbol()
-                .chars()
-                .any(|ch| ('\u{2801}'..='\u{28ff}').contains(&ch))
-        }));
+        wordmark_visible.push(has_wordmark(&buffer));
     }
     assert_eq!(
-        blossom_visible,
+        wordmark_visible,
         [true, false, true, false, false, false, true]
     );
 }
 
 #[tokio::test]
-async fn configured_welcome_opt_out_disables_blossom_and_clicks() -> anyhow::Result<()> {
+async fn configured_welcome_opt_out_hides_the_wordmark() -> anyhow::Result<()> {
     use clap::Parser;
     use codex_config::LoaderOverrides;
     use crossterm::event::KeyModifiers;
@@ -87,9 +93,9 @@ async fn configured_welcome_opt_out_disables_blossom_and_clicks() -> anyhow::Res
         row: 22,
         modifiers: KeyModifiers::NONE,
     };
-    for (settings, enabled) in [
+    for (settings, shown) in [
         ("", true),
-        ("[tui]\nanimations = false\n", false),
+        ("[tui]\nanimations = false\n", true),
         ("[tui.effects]\nwelcome = false\n", false),
         (
             "[tui]\nanimations = false\n[tui.effects]\nwelcome = false\n",
@@ -117,16 +123,12 @@ async fn configured_welcome_opt_out_disables_blossom_and_clicks() -> anyhow::Res
             }
             let mut buffer = Buffer::empty(area);
             OwnedStartupLayout::new(&pump).render(area, &mut buffer);
-            let visible = buffer.content.iter().any(|cell| {
-                cell.symbol()
-                    .chars()
-                    .any(|ch| ('\u{2801}'..='\u{28ff}').contains(&ch))
-            });
             assert_eq!(
-                visible, enabled,
+                has_wordmark(&buffer),
+                shown,
                 "settings: {settings}, effective: {effective}"
             );
-            assert_eq!(pump.blossom.borrow_mut().handle_mouse(click), enabled);
+            assert!(!pump.blossom.borrow_mut().handle_mouse(click));
         }
     }
     Ok(())

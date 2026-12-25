@@ -99,7 +99,8 @@ jobs:
           path: |
             saycode-macos-*.tar.gz
             saycode-macos-*.tar.gz.sha256
-          retention-days: 14
+          # 90 is the longest GitHub keeps one. After 14 the only Mac and Linux builds of a release were deleted unreleased.
+          retention-days: 90
 
       - name: Attach to release
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.release != '' }}

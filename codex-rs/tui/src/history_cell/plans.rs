@@ -154,7 +154,8 @@ impl ProposedPlanCell {
             ];
 
             let edge = crate::saycode::look::plan_edge();
-            let mut plan_lines = vec![HyperlinkLine::new(Line::from(edge.clone()))];
+            // The blank rows are the same as in the stream, or the text jumps when the plan is ready.
+            let mut plan_lines = vec![HyperlinkLine::new(Line::from(" "))];
             let plan_style = proposed_plan_style();
             let wrap_width = width.saturating_sub(4).max(1) as usize;
             let mut body = crate::markdown::render_markdown_agent_with_list_spacing(
@@ -167,8 +168,9 @@ impl ProposedPlanCell {
             if body.is_empty() {
                 body.push(HyperlinkLine::new(Line::from("(empty)".dim().italic())));
             }
-            plan_lines.extend(prefix_hyperlink_lines(body, edge.clone(), edge.clone()));
-            plan_lines.push(HyperlinkLine::new(Line::from(edge)));
+            plan_lines.extend(body);
+            plan_lines.push(HyperlinkLine::new(Line::from(" ")));
+            let plan_lines = prefix_hyperlink_lines(plan_lines, edge.clone(), edge);
 
             lines.extend(
                 plan_lines

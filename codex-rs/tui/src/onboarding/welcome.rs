@@ -17,6 +17,7 @@ use std::cell::RefCell;
 
 use crate::empty_state_animation::EmptyStateAnimation;
 use crate::empty_state_animation::Presentation;
+use crate::empty_state_animation::SAYCODE_NO_MARK;
 use crate::key_hint::KeyBindingListExt;
 use crate::onboarding::keys;
 use crate::onboarding::onboarding_screen::KeyboardHandler;
@@ -96,7 +97,9 @@ impl WidgetRef for &WelcomeWidget {
         Clear.render(area, buf);
         let layout_area = self.layout_area.get().unwrap_or(area);
         // Skip the animation entirely when the viewport is too small so we don't clip frames.
-        let show_animation = self.animations_enabled
+        // SayCode: without upstream's logo there is no empty stage above the first words either.
+        let show_animation = !SAYCODE_NO_MARK
+            && self.animations_enabled
             && self.presentation.get() != Presentation::Hidden
             && layout_area.height >= MIN_ANIMATION_HEIGHT
             && layout_area.width >= MIN_ANIMATION_WIDTH;
@@ -127,7 +130,7 @@ impl WidgetRef for &WelcomeWidget {
             "  ".into(),
             "Welcome to ".into(),
             "SayCode".bold(),
-            ", OpenAI's command-line coding agent".into(),
+            ", the coding agent by Saywork".into(),
         ]));
 
         Paragraph::new(lines)
@@ -163,7 +166,7 @@ mod tests {
     }
 
     #[test]
-    fn welcome_renders_animation_on_first_draw() {
+    fn welcome_starts_at_the_top_without_an_empty_stage() {
         let widget = WelcomeWidget::new(
             /*is_logged_in*/ false,
             FrameRequester::test_dummy(),
@@ -174,7 +177,7 @@ mod tests {
         (&widget).render_ref(area, &mut buf);
 
         let welcome_row = row_containing(&buf, "Welcome");
-        assert_eq!(welcome_row, Some(ANIMATION_HEIGHT + 1));
+        assert_eq!(welcome_row, Some(0));
         widget.set_focused(/*focused*/ false);
         (&widget).render_ref(area, &mut buf);
         assert_eq!(row_containing(&buf, "Welcome"), welcome_row);
@@ -203,7 +206,6 @@ mod tests {
             FrameRequester::test_dummy(),
             /*animations_enabled*/ true,
         );
-        // The first focused draw shows the intact logo at exactly zero elapsed time.
         let area = Rect::new(/*x*/ 0, /*y*/ 0, width, height);
         let mut buf = Buffer::empty(area);
         (&widget).render_ref(area, &mut buf);

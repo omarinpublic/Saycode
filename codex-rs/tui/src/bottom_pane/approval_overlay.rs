@@ -2407,7 +2407,7 @@ mod tests {
             ReviewDecision::Approved,
             history_cell::ApprovalDecisionActor::User,
         );
-        let lines = cell.display_lines(/*width*/ 28);
+        let lines = cell.display_lines(/*width*/ 30);
         let rendered: Vec<String> = lines
             .iter()
             .map(|line| {
@@ -2418,7 +2418,7 @@ mod tests {
             })
             .collect();
         let expected = vec![
-            "✔ You approved codex to run".to_string(),
+            "✔ You approved SayCode to run".to_string(),
             "  git add tui/src/render/".to_string(),
             "  mod.rs tui/src/render/".to_string(),
             "  renderable.rs this time".to_string(),
@@ -2489,7 +2489,7 @@ mod tests {
         assert_eq!(
             render_history_cell_lines(decision.as_ref(), /*width*/ 80),
             vec![
-                "✔ You approved codex network access to https://example.com:8443 this time"
+                "✔ You approved SayCode network access to https://example.com:8443 this time"
                     .to_string(),
             ]
         );

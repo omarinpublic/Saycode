@@ -6,7 +6,7 @@ expression: "errors.join(\"\\n\")"
 codex --worktree login: `--worktree` supports new interactive sessions, `saycode fork`, `saycode exec`, and `saycode exec fork`
 codex fork --worktree: `saycode fork --worktree` requires an explicit session ID
 codex fork --worktree --last: `saycode fork --worktree` requires an explicit session ID
-codex exec resume --worktree session: `--worktree` cannot resume an existing session; use `codex exec fork --worktree`
+codex exec resume --worktree session: `--worktree` cannot resume an existing session; use `saycode exec fork --worktree`
 codex exec review --worktree: `--worktree` is not supported for code review
 codex resume --worktree session: `--worktree` supports new interactive sessions, `saycode fork`, `saycode exec`, and `saycode exec fork`
 codex archive session --worktree: `--worktree` supports new interactive sessions, `saycode fork`, `saycode exec`, and `saycode exec fork`

@@ -137,6 +137,7 @@ async fn exec_command_with_tty(
             process: Arc::clone(&process),
             plugin_metrics_sidecar: None,
             call_id: context.call_id.clone(),
+            turn_id: turn.sub_id.clone(),
             process_id,
             cwd: cwd.clone().into(),
             initial_exec_command_active: Arc::new(std::sync::atomic::AtomicBool::new(true)),
@@ -390,6 +391,27 @@ async fn unified_exec_persists_across_requests() -> anyhow::Result<()> {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn saycode_stop_ends_only_what_the_stopped_turn_started() -> anyhow::Result<()> {
+    skip_if_sandbox!(Ok(()));
+
+    let (session, turn) = test_session_and_turn().await;
+    let shell = exec_command(
+        &session, &turn, "bash -i", /*yield_time_ms*/ 2_500, /*workdir*/ None,
+    )
+    .await?;
+    assert!(shell.process_id.is_some());
+    let manager = &session.services.unified_exec_manager;
+
+    manager.terminate_turn_processes("another-turn").await;
+    assert_eq!(session.list_background_terminals().await.len(), 1);
+
+    manager.terminate_turn_processes(&turn.sub_id).await;
+    assert!(session.list_background_terminals().await.is_empty());
+
+    Ok(())
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn multi_unified_exec_sessions() -> anyhow::Result<()> {
     skip_if_sandbox!(Ok(()));
 
@@ -610,6 +632,7 @@ async fn terminating_initial_exec_command_rechecks_initial_response_state() -> a
             process,
             plugin_metrics_sidecar: None,
             call_id: "call".to_string(),
+            turn_id: turn.sub_id.clone(),
             process_id,
             cwd: cwd.into(),
             initial_exec_command_active: Arc::new(std::sync::atomic::AtomicBool::new(true)),
@@ -701,6 +724,7 @@ async fn terminating_during_stdin_poll_returns_exited_response(
             process: Arc::clone(&process),
             plugin_metrics_sidecar: None,
             call_id: "call".to_string(),
+            turn_id: turn.sub_id.clone(),
             process_id,
             cwd: cwd.into(),
             initial_exec_command_active: Arc::new(std::sync::atomic::AtomicBool::new(false)),

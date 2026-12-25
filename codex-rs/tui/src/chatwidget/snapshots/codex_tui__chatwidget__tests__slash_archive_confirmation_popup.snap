@@ -3,7 +3,7 @@ source: tui/src/chatwidget/tests/slash_commands.rs
 expression: popup
 ---
       Archive this session?
-› As  Are you sure? This will archive the current session
+› Sa  Are you sure? This will archive the current session
 
   GP
     › 1. No, don't archive  Return to the current session

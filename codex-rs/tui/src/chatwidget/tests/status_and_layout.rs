@@ -297,7 +297,7 @@ async fn daybreak_refusal_offers_enable_for_the_next_turn() {
         .iter()
         .find(|notice| notice.contains("Daybreak is on"))
         .unwrap_or_else(|| panic!("missing Daybreak-on notice: {notices:#?}"));
-    assert!(notice.contains("You can ask Codex for an overview"));
+    assert!(notice.contains("You can ask SayCode for an overview"));
     let picker = render_bottom_popup(&chat, /*width*/ 80);
     assert!(picker.contains("Overview"));
     assert!(!picker.contains("Enable Daybreak"));
@@ -2232,12 +2232,12 @@ async fn workspace_owner_limit_states_render_state_specific_messages() {
         (
             RateLimitReachedType::WorkspaceOwnerCreditsDepleted,
             RateLimitErrorKind::Generic,
-            "You're out of credits. Your workspace is out of credits. Add credits to continue using Codex.",
+            "You're out of credits. Your workspace is out of credits. Add credits to continue using SayCode.",
         ),
         (
             RateLimitReachedType::WorkspaceOwnerUsageLimitReached,
             RateLimitErrorKind::UsageLimit,
-            "Usage limit reached. You've reached your usage limit. Increase your limits to continue using codex.",
+            "Usage limit reached. You've reached your usage limit. Increase your limits to continue using SayCode.",
         ),
     ];
 

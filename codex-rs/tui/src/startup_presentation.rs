@@ -73,9 +73,9 @@ pub(super) async fn load(
         .is_none_or(|items| !items.is_empty());
     let keymap = RuntimeKeymap::from_config(&settings.keymap).map_err(io::Error::other)?;
     let disable_paste_burst = settings.disable_paste_burst.unwrap_or(false);
-    let welcome_motion = crate::motion::MotionMode::from_animations_enabled(
-        settings.animations && settings.effects.welcome,
-    );
+    // SayCode's wordmark does not move: only the welcome setting hides it, as in the live app.
+    let welcome_motion =
+        crate::motion::MotionMode::from_animations_enabled(settings.effects.welcome);
     Ok(StartupPresentation {
         bootstrap_config,
         config_cwd,

@@ -2,6 +2,6 @@
 source: tui/src/tooltips.rs
 expression: rendered
 ---
-Line::from_iter([Span::from("Tip:").fg(Color::Reset).bold(), Span::from(" Use the "), Span::from("desktop app").fg(Color::Reset).bold(), Span::from(". Run "), Span::from("codex app").fg(Color::Rgb(166, 227, 161))]) []
-Line::from("to open it. It installs automatically if") []
-Line::from("needed.") []
+Line::from_iter([Span::from("Tip:").fg(Color::Reset).bold(), Span::from(" Saywork, the "), Span::from("desktop app").fg(Color::Reset).bold(), Span::from(", works on")]) []
+Line::from("your whole computer. Get it from") []
+Line::from_iter([Span::from("https://getsaywork.com").fg(Color::Reset).underlined(), Span::from(".")]) [TerminalHyperlink { columns: 0..22, destination: "https://getsaywork.com", destination_kind: Web }]

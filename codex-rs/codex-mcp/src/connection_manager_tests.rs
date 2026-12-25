@@ -5508,6 +5508,70 @@ fn elicitation_capability_advertises_url_support_when_enabled() {
     );
 }
 
+#[tokio::test(start_paused = true)]
+async fn saycode_own_tools_are_waited_for_past_the_startup_grace() {
+    for (server_name, expected_wait) in [
+        ("saycode", Duration::from_secs(5)),
+        ("someone-elses", Duration::from_millis(250)),
+    ] {
+        let approval_policy = Constrained::allow_any(AskForApproval::OnRequest);
+        let permission_profile = Constrained::allow_any(PermissionProfile::default());
+        let mut manager = McpConnectionSet::new_uninitialized(
+            &approval_policy,
+            &permission_profile,
+            /*prefix_mcp_tool_names*/ true,
+        );
+        manager.insert_test_client(
+            server_name.to_string(),
+            AsyncManagedClient {
+                ema_authority: None,
+                client: async {
+                    tokio::time::sleep(Duration::from_secs(5)).await;
+                    Err::<ManagedClient, StartupOutcomeError>(
+                        anyhow::anyhow!("did not start").into(),
+                    )
+                }
+                .boxed()
+                .shared(),
+                is_codex_apps_mcp_server: false,
+                server_capabilities: Arc::new(std::sync::Mutex::new(None)),
+                cached_server_info: None,
+                codex_apps_tools_cache_context: None,
+                tool_catalog_cache_context: None,
+                startup_complete: Arc::new(AtomicBool::new(false)),
+                connection_slot: None,
+                startup_reconnect: None,
+                cancel_token: CancellationToken::new(),
+            },
+        );
+        let mut config = crate::mcp::tests::test_mcp_config(std::env::temp_dir());
+        config.optional_mcp_startup_grace = Duration::from_millis(250);
+        let manager = Arc::new(manager);
+        let started = tokio::time::Instant::now();
+        let binding = manager
+            .capture_binding_with_metadata(
+                Arc::new(config),
+                /*plugins_available*/ false,
+                /*required_servers*/ &[],
+                /*required_plugins*/ &HashSet::new(),
+            )
+            .await;
+        // A server that fails takes its tools with it, never the chat.
+        assert!(binding.tools().is_empty());
+        assert_eq!(started.elapsed(), expected_wait, "{server_name}");
+    }
+}
+
+#[test]
+fn saycode_own_tools_failure_is_said_in_plain_words() {
+    let error: StartupOutcomeError = anyhow::anyhow!("spawn node ENOENT").into();
+    let message = mcp_init_error_display(
+        "saycode", /*config*/ None, &error, /*reason*/ None,
+    );
+    assert!(message.starts_with("SayCode's own tools did not start"));
+    assert!(!message.contains("ENOENT"));
+}
+
 #[test]
 fn mcp_init_error_display_prompts_for_github_pat() {
     let server_name = "github";

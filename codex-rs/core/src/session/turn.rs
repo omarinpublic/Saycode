@@ -551,6 +551,7 @@ pub(crate) async fn run_turn(
 
     let mut next_step_context = Some(first_step_context);
     let mut guardian_budget_compacted = false;
+    let mut saycode_shortened = false;
     let mut unfinished_plan_id = None;
     loop {
         // Note that pending_input would be something like a message the user
@@ -683,6 +684,7 @@ pub(crate) async fn run_turn(
         match sampling_request_result {
             Ok((sampling_request_output, notify_messages, next)) => {
                 guardian_budget_compacted = false;
+                saycode_shortened = false;
 
                 let SamplingRequestResult {
                     needs_follow_up: model_needs_follow_up,
@@ -984,6 +986,32 @@ pub(crate) async fn run_turn(
                 sess.services
                     .thread_extension_data
                     .insert(crate::guardian::ExhaustedReviewBudget::Compacting);
+                run_auto_compact(
+                    &sess,
+                    Arc::clone(&step_context),
+                    Arc::clone(&step_context),
+                    &mut client_session,
+                    CompactionReason::ContextLimit,
+                    CompactionPhase::MidTurn,
+                    /*candidate*/ None,
+                )
+                .await?;
+                can_drain_pending_input = false;
+                continue;
+            }
+            // SayCode patch (PATCHES.md #23): the server says the conversation is too long. Shorten it and ask
+            // again, once per step.
+            Err(err)
+                if auto_summarization_enabled
+                    && !saycode_shortened
+                    && matches!(err.details(), CodexErrorDetails::ContextWindowExceeded)
+                    && matches!(
+                        turn_context.provider.capabilities().remote_compaction,
+                        RemoteCompactionSupport::Unsupported
+                    )
+                    && !crate::guardian::is_basic_session_source(&turn_context.session_source) =>
+            {
+                saycode_shortened = true;
                 run_auto_compact(
                     &sess,
                     Arc::clone(&step_context),

@@ -500,6 +500,12 @@ impl CodexErr {
             {
                 RetryPolicy::Never
             }
+            // SayCode: asking again does not pay.
+            CodexErrorDetails::UnexpectedStatus(error)
+                if error.status == StatusCode::PAYMENT_REQUIRED =>
+            {
+                RetryPolicy::Never
+            }
             CodexErrorDetails::TurnAborted
             | CodexErrorDetails::SessionBudgetExceeded
             | CodexErrorDetails::Interrupted
@@ -643,7 +649,7 @@ impl CodexErr {
     }
 
     pub fn to_error_event(&self, message_prefix: Option<String>) -> ErrorEvent {
-        let error_message = self.to_string();
+        let error_message = self.saycode_words().unwrap_or_else(|| self.to_string());
         let message: String = match message_prefix {
             Some(prefix) => format!("{prefix}: {error_message}"),
             None => error_message,
@@ -850,6 +856,8 @@ fn truncate_text(content: &str, policy: TruncationPolicy) -> String {
 pub struct RetryLimitReachedError {
     pub status: StatusCode,
     pub request_id: Option<String>,
+    /// SayCode: what the server said about it, for the person and not for the log.
+    pub message: Option<String>,
 }
 
 impl std::fmt::Display for RetryLimitReachedError {

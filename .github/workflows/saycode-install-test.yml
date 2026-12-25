@@ -1,0 +1,42 @@
+name: SayCode install test
+
+# A finished SayCode release on clean Mac, Linux and Windows machines, BEFORE people get it. It reads the release's own
+# address, which also exists while a release is held (uploaded, and nobody gets it by itself). It installs, starts, does
+# one small job with a stand-in for the AI, and installs again. No sign-in, no secret, nothing is changed anywhere.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "The release to prove, for example 3.0.0-beta.14 (held or open)"
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    name: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # Linux old and new, Mac with Apple silicon and with Intel, Windows.
+        os: [ubuntu-22.04, ubuntu-24.04, macos-15, macos-15-intel, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: saycode
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install it and use it
+        shell: bash
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -o pipefail
+          node saycode/install-check.mjs "https://download.getsaywork.com/saycode/${VERSION}/latest.json" | tee result.txt
+          { echo '```'; cat result.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

@@ -5,9 +5,9 @@ expression: "render_bottom_popup(&chat, 40)"
 ---
   Pets unavailable
   Pets are unavailable in this tmux
-  pane. Use fullscreen Codex with
-  allow-passthrough all, or run Codex
-  outside tmux.
+  pane. Use fullscreen SayCode with
+  allow-passthrough all, or run
+  SayCode outside tmux.
 
 
 › 1. Close

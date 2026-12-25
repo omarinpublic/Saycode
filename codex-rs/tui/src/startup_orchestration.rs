@@ -30,7 +30,10 @@ pub(super) async fn run_main_inner(
         && !cli.no_daemon
         && !std::env::current_exe()
             .ok()
-            .and_then(|exe| exe.parent().map(|dir| dir.join("codex-package.json").is_file()))
+            .and_then(|exe| {
+                exe.parent()
+                    .map(|dir| dir.join("codex-package.json").is_file())
+            })
             .unwrap_or(false)
     {
         cli.no_daemon = true;
@@ -113,7 +116,7 @@ pub(super) async fn run_main_inner(
     let codex_home = match find_codex_home() {
         Ok(codex_home) => codex_home.to_path_buf(),
         Err(err) => {
-            eprintln!("Error finding codex home: {err}");
+            eprintln!("Error finding the SayCode folder: {err}");
             std::process::exit(1);
         }
     };

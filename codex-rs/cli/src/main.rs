@@ -3875,7 +3875,7 @@ enabled = true
                 );
                 exit_info.disconnect_info = Some(codex_tui::DisconnectInfo {
                     command: vec![
-                        "codex".to_string(),
+                        "saycode".to_string(),
                         "--remote".to_string(),
                         "wss://example.com:443/".to_string(),
                     ],

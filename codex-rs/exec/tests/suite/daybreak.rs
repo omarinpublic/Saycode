@@ -6,6 +6,13 @@ use predicates::prelude::*;
 use pretty_assertions::assert_eq;
 use serde_json::json;
 
+fn answered(response_id: &str) -> String {
+    responses::sse(vec![
+        responses::ev_assistant_message("m", "done"),
+        responses::ev_completed(response_id),
+    ])
+}
+
 fn started_thread(output: std::process::Output) -> anyhow::Result<String> {
     assert!(
         output.status.success(),
@@ -39,7 +46,7 @@ async fn exec_resolves_daybreak_for_api_keys_and_allows_an_off_override() -> any
         ),
     ] {
         let response =
-            responses::mount_sse_once(&server, responses::sse_completed("response")).await;
+            responses::mount_sse_once(&server, answered("response")).await;
         test.cmd_with_server(&server)
             .env_remove("CODEX_ACCESS_TOKEN")
             .arg("--skip-git-repo-check")
@@ -52,7 +59,7 @@ async fn exec_resolves_daybreak_for_api_keys_and_allows_an_off_override() -> any
             expected.map(|program| json!({"cyber": program})).as_ref()
         );
     }
-    let response = responses::mount_sse_once(&server, responses::sse_completed("unexpected")).await;
+    let response = responses::mount_sse_once(&server, answered("unexpected")).await;
     test.cmd_with_server(&server)
         .env_remove("CODEX_ACCESS_TOKEN")
         .args([
@@ -78,7 +85,7 @@ async fn exec_rejects_daybreak_for_non_openai_provider() -> anyhow::Result<()> {
         test.home_path().join("config.toml"),
         "daybreak = true\nfeatures.cli_daybreak = true\n",
     )?;
-    let response = responses::mount_sse_once(&server, responses::sse_completed("response")).await;
+    let response = responses::mount_sse_once(&server, answered("response")).await;
 
     test.cmd_with_server(&server)
         .env_remove("CODEX_ACCESS_TOKEN")
@@ -121,7 +128,7 @@ async fn exec_custom_provider_daybreak_uses_capability() -> anyhow::Result<()> {
             let response = if rejected {
                 None
             } else {
-                Some(responses::mount_sse_once(&server, responses::sse_completed("response")).await)
+                Some(responses::mount_sse_once(&server, answered("response")).await)
             };
             let assertion = test
                 .cmd_with_server(&server)
@@ -218,7 +225,7 @@ async fn configured_daybreak_exec() -> anyhow::Result<(TestCodexExecBuilder, wir
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn exec_resumes_and_forks_the_saved_daybreak_choice() -> anyhow::Result<()> {
     let (test, server) = configured_daybreak_exec().await?;
-    let response = responses::mount_sse_once(&server, responses::sse_completed("started")).await;
+    let response = responses::mount_sse_once(&server, answered("started")).await;
     let output = test
         .cmd_with_server(&server)
         .env_remove("CODEX_ACCESS_TOKEN")
@@ -284,7 +291,7 @@ async fn exec_resumes_and_forks_the_saved_daybreak_choice() -> anyhow::Result<()
         ),
     ] {
         let response =
-            responses::mount_sse_once(&server, responses::sse_completed("continued")).await;
+            responses::mount_sse_once(&server, answered("continued")).await;
         test.cmd_with_server(&server)
             .env_remove("CODEX_ACCESS_TOKEN")
             .env_remove("CODEX_API_KEY")
@@ -305,7 +312,7 @@ async fn exec_resumes_and_forks_the_saved_daybreak_choice() -> anyhow::Result<()
 async fn exec_explicit_cyber_program_overrides_daybreak_for_one_turn() -> anyhow::Result<()> {
     let (test, server) = configured_daybreak_exec().await?;
     let response =
-        responses::mount_sse_once(&server, responses::sse_completed("explicit-program")).await;
+        responses::mount_sse_once(&server, answered("explicit-program")).await;
     let output = test
         .cmd_with_server(&server)
         .env_remove("CODEX_ACCESS_TOKEN")
@@ -328,7 +335,7 @@ async fn exec_explicit_cyber_program_overrides_daybreak_for_one_turn() -> anyhow
     );
 
     let response =
-        responses::mount_sse_once(&server, responses::sse_completed("saved-daybreak")).await;
+        responses::mount_sse_once(&server, answered("saved-daybreak")).await;
     test.cmd_with_server(&server)
         .env_remove("CODEX_ACCESS_TOKEN")
         .env_remove("CODEX_API_KEY")
@@ -347,7 +354,7 @@ async fn exec_explicit_cyber_program_overrides_daybreak_for_one_turn() -> anyhow
 async fn exec_resume_override_does_not_change_a_standard_thread() -> anyhow::Result<()> {
     let (test, server) = configured_daybreak_exec().await?;
     let response =
-        responses::mount_sse_once(&server, responses::sse_completed("started-standard")).await;
+        responses::mount_sse_once(&server, answered("started-standard")).await;
     let output = test
         .cmd_with_server(&server)
         .env_remove("CODEX_ACCESS_TOKEN")
@@ -382,7 +389,7 @@ async fn exec_resume_override_does_not_change_a_standard_thread() -> anyhow::Res
         (vec!["resume", thread_id.as_str(), "continue"], "standard"),
     ] {
         let response =
-            responses::mount_sse_once(&server, responses::sse_completed("continued-standard"))
+            responses::mount_sse_once(&server, answered("continued-standard"))
                 .await;
         test.cmd_with_server(&server)
             .env_remove("CODEX_ACCESS_TOKEN")
