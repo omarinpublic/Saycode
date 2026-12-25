@@ -3235,7 +3235,7 @@ async fn saycode_status_is_shown_until_something_arrives() {
 
     saycode_status(&mut chat, "turn-1", json!({"state": "switching"}));
     handle_agent_reasoning_delta(&mut chat, " more");
-    assert_eq!(header(&chat), "Analyzing");
+    assert_eq!(header(&chat), "Analyzing more");
     assert!(drain_insert_history(&mut rx).is_empty());
 }
 
