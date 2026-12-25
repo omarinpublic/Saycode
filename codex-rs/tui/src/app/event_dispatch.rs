@@ -3013,6 +3013,16 @@ impl App {
                                 if inline {
                                     self.app_event_tx.send(AppEvent::SettingsSelectionClosed);
                                 }
+                            } else if preset.id == crate::saycode::fence::FENCE_ONLY {
+                                // SayCode (PATCHES.md #30): the chat keeps its permissions, and its fence until the next start.
+                                let line = if elevated_enabled {
+                                    crate::saycode::fence::FULL_READY
+                                } else {
+                                    crate::saycode::fence::STAYS_LIGHT
+                                };
+                                self.chat_widget
+                                    .add_info_message(line.to_string(), /*hint*/ None);
+                                return Ok(AppRunControl::Continue);
                             } else {
                                 self.app_event_tx.send(AppEvent::CodexOp(
                                     AppCommand::override_turn_context(

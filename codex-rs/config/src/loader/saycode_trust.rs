@@ -45,12 +45,22 @@ pub(super) enum Answer {
     },
 }
 
+/// The top of a repository, by the same rule as the engine's `discover_project_root`.
+fn is_top(dir: &Path) -> bool {
+    let git = dir.join(".git");
+    if git.is_dir() {
+        git.join("HEAD").exists()
+    } else {
+        git.exists()
+    }
+}
+
 /// The open folder up to the top of its repository, or only the open folder.
 fn places(folder: &Path) -> Vec<PathBuf> {
     let mut all = Vec::new();
     for dir in folder.ancestors() {
         all.push(dir.to_path_buf());
-        if dir.join(".git").exists() {
+        if is_top(dir) {
             return all;
         }
     }
@@ -66,7 +76,9 @@ fn main_checkout(top: &Path) -> Option<PathBuf> {
         return None;
     }
     let text = fs::read_to_string(&dot_git).ok()?;
-    let link = text.lines().find_map(|line| line.strip_prefix("gitdir: "))?;
+    let link = text
+        .lines()
+        .find_map(|line| line.strip_prefix("gitdir: "))?;
     let git_dir = dunce::canonicalize(top.join(link.trim())).ok()?;
     let back = fs::read_to_string(git_dir.join("gitdir")).ok()?;
     let back = dunce::canonicalize(git_dir.join(back.trim())).ok()?;

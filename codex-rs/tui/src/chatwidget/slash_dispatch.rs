@@ -433,10 +433,8 @@ impl ChatWidget {
                         return;
                     }
 
-                    let Some(preset) = builtin_approval_presets()
-                        .into_iter()
-                        .find(|preset| preset.id == "auto")
-                    else {
+                    // SayCode (PATCHES.md #30): only the fence, not the chat's permissions.
+                    let Some(preset) = crate::saycode::fence::preset() else {
                         // Avoid panicking in interactive UI; treat this as a recoverable
                         // internal error.
                         self.add_error_message(
@@ -444,16 +442,6 @@ impl ChatWidget {
                         );
                         return;
                     };
-
-                    if let Err(err) = self
-                        .config
-                        .permissions
-                        .approval_policy
-                        .can_set(&preset.approval)
-                    {
-                        self.add_error_message(err.to_string());
-                        return;
-                    }
 
                     self.session_telemetry.counter(
                         "codex.windows_sandbox.setup_elevated_sandbox_command",

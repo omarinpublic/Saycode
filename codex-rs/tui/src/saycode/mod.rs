@@ -2,6 +2,9 @@
 //!
 //! What is shown comes from the engine's events and from small files the companion writes. Missing data shows nothing.
 
+#[cfg(any(target_os = "windows", test))]
+#[cfg_attr(not(target_os = "windows"), allow(dead_code))]
+pub(crate) mod fence;
 pub(crate) mod light;
 pub(crate) mod live;
 pub(crate) mod look;

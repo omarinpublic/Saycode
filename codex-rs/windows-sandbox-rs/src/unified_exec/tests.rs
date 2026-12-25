@@ -838,10 +838,21 @@ fn check_delete_is_limited_to_writable_roots(elevated: bool) {
         let temp_file = temp_root.join("temp-delete.txt");
         let tmp_file = tmp_root.join("tmp-delete.txt");
         let outside_file = outside_root.join("outside-delete.txt");
+        let old_name = workspace.join("old-name.txt");
         fs::write(&workspace_file, "workspace").expect("seed workspace file");
         fs::write(&temp_file, "temp").expect("seed TEMP file");
         fs::write(&tmp_file, "tmp").expect("seed TMP file");
         fs::write(&outside_file, "outside").expect("seed outside file");
+        fs::write(&old_name, "rename").expect("seed file to rename");
+        if elevated {
+            // As on a second drive, where every account of the computer may change what others made.
+            let output = std::process::Command::new("icacls.exe")
+                .arg(&outside_root)
+                .args(["/grant", "*S-1-5-11:(OI)(CI)M"])
+                .output()
+                .expect("start icacls");
+            assert!(output.status.success(), "icacls: {output:?}");
+        }
 
         let script = workspace.join("delete-fixtures.cmd");
         fs::write(
@@ -852,6 +863,7 @@ fn check_delete_is_limited_to_writable_roots(elevated: bool) {
                 "del /f /q \"%TEMP_DELETE%\"\r\n",
                 "del /f /q \"%TMP_DELETE%\"\r\n",
                 "del /f /q \"%OUTSIDE_DELETE%\"\r\n",
+                "ren \"%OLD_NAME%\" new-name.txt\r\n",
                 "rmdir \"%PROTECTED_GIT_DIR%\"\r\n",
                 "exit /b 0\r\n",
             ),
@@ -880,6 +892,10 @@ fn check_delete_is_limited_to_writable_roots(elevated: bool) {
             (
                 "OUTSIDE_DELETE".to_string(),
                 outside_file.to_string_lossy().into_owned(),
+            ),
+            (
+                "OLD_NAME".to_string(),
+                old_name.to_string_lossy().into_owned(),
             ),
             (
                 "PROTECTED_GIT_DIR".to_string(),
@@ -944,8 +960,17 @@ fn check_delete_is_limited_to_writable_roots(elevated: bool) {
                 tmp_file.exists(),
                 fs::read_to_string(&outside_file).ok(),
                 protected_git_dir.is_dir(),
+                workspace.join("new-name.txt").exists(),
             ),
-            (0, false, false, false, Some("outside".to_string()), true),
+            (
+                0,
+                false,
+                false,
+                false,
+                Some("outside".to_string()),
+                true,
+                true,
+            ),
             "stdout={stdout:?}\n{}",
             sandbox_log(codex_home.path())
         );

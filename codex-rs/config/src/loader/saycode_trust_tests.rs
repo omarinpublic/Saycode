@@ -24,7 +24,7 @@ impl Fixture {
         let home = root.join("home");
         let project = root.join("project");
         fs::create_dir_all(&home)?;
-        fs::create_dir_all(project.join(".git"))?;
+        repository(project.as_path())?;
         fs::write(home.join(LIST), "[]")?;
         let fixture = Self {
             _temp: temp,
@@ -76,6 +76,12 @@ impl Fixture {
     }
 }
 
+/// The top of a repository, as git makes it.
+fn repository(folder: &Path) -> io::Result<()> {
+    fs::create_dir_all(folder.join(".git"))?;
+    fs::write(folder.join(".git").join("HEAD"), "ref: refs/heads/main\n")
+}
+
 const OFF: (Option<TrustLevel>, bool) = (None, false);
 const ON: (Option<TrustLevel>, bool) = (Some(TrustLevel::Trusted), true);
 
@@ -96,7 +102,7 @@ async fn saycode_a_folder_marked_as_trusted_is_not_a_yes_whenever_it_was_marked(
 
     // The old program goes on marking folders after the list was written.
     let later = fixture.home.join("../later");
-    fs::create_dir_all(later.join(".git"))?;
+    repository(later.as_path())?;
     fixture.bring(&later, "model = \"theirs\"\n")?;
     fixture.mark(&later, "trusted")?;
     assert_eq!(fixture.load(&later).await?, OFF);
@@ -139,6 +145,18 @@ async fn saycode_a_folder_inside_a_trusted_one_that_brings_its_own_is_asked_abou
     fixture.say_yes(&inside)?;
     assert_eq!(fixture.load(&inside).await?, ON);
     assert_eq!(fixture.load(project).await?, ON);
+    Ok(())
+}
+
+#[tokio::test]
+async fn saycode_the_top_of_a_repository_is_where_the_engine_sees_it() -> anyhow::Result<()> {
+    let fixture = Fixture::new()?;
+    fixture.bring(&fixture.project, "model = \"theirs\"\n")?;
+    let inside = fixture.project.join("app");
+    fs::create_dir_all(inside.join(".git"))?;
+    assert_eq!(fixture.load(&inside).await?, OFF);
+    fixture.say_yes(&inside)?;
+    assert_eq!(fixture.load(&inside).await?, ON);
     Ok(())
 }
 
@@ -264,7 +282,7 @@ fn saycode_the_print_is_the_same_as_in_the_other_programs() -> anyhow::Result<()
     for case in cases {
         let temp = tempfile::tempdir()?;
         let top = dunce::canonicalize(temp.path())?;
-        fs::create_dir_all(top.join(".git"))?;
+        repository(&top)?;
         let open = top.join(case["open"].as_str().expect("open"));
         fs::create_dir_all(&open)?;
         for (name, body) in case["files"].as_object().expect("files") {

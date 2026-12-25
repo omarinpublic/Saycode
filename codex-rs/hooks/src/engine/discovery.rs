@@ -1173,7 +1173,9 @@ mod tests {
         let called = format!("& {plain}");
         assert!(is_saycode_companion_command(plain, /*windows*/ true));
         assert!(is_saycode_companion_command(&called, /*windows*/ true));
-        assert!(!is_saycode_companion_command(&called, /*windows*/ false));
+        assert!(!is_saycode_companion_command(
+            &called, /*windows*/ false
+        ));
         assert_eq!(
             is_saycode_companion_hook(HookSource::User, &command_hook(&called)),
             cfg!(windows)

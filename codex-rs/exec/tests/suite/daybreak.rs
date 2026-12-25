@@ -45,8 +45,7 @@ async fn exec_resolves_daybreak_for_api_keys_and_allows_an_off_override() -> any
             None,
         ),
     ] {
-        let response =
-            responses::mount_sse_once(&server, answered("response")).await;
+        let response = responses::mount_sse_once(&server, answered("response")).await;
         test.cmd_with_server(&server)
             .env_remove("CODEX_ACCESS_TOKEN")
             .arg("--skip-git-repo-check")
@@ -290,8 +289,7 @@ async fn exec_resumes_and_forks_the_saved_daybreak_choice() -> anyhow::Result<()
             Some("standard"),
         ),
     ] {
-        let response =
-            responses::mount_sse_once(&server, answered("continued")).await;
+        let response = responses::mount_sse_once(&server, answered("continued")).await;
         test.cmd_with_server(&server)
             .env_remove("CODEX_ACCESS_TOKEN")
             .env_remove("CODEX_API_KEY")
@@ -311,8 +309,7 @@ async fn exec_resumes_and_forks_the_saved_daybreak_choice() -> anyhow::Result<()
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn exec_explicit_cyber_program_overrides_daybreak_for_one_turn() -> anyhow::Result<()> {
     let (test, server) = configured_daybreak_exec().await?;
-    let response =
-        responses::mount_sse_once(&server, answered("explicit-program")).await;
+    let response = responses::mount_sse_once(&server, answered("explicit-program")).await;
     let output = test
         .cmd_with_server(&server)
         .env_remove("CODEX_ACCESS_TOKEN")
@@ -334,8 +331,7 @@ async fn exec_explicit_cyber_program_overrides_daybreak_for_one_turn() -> anyhow
         json!({"cyber": "daybreak_red"})
     );
 
-    let response =
-        responses::mount_sse_once(&server, answered("saved-daybreak")).await;
+    let response = responses::mount_sse_once(&server, answered("saved-daybreak")).await;
     test.cmd_with_server(&server)
         .env_remove("CODEX_ACCESS_TOKEN")
         .env_remove("CODEX_API_KEY")
@@ -353,8 +349,7 @@ async fn exec_explicit_cyber_program_overrides_daybreak_for_one_turn() -> anyhow
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn exec_resume_override_does_not_change_a_standard_thread() -> anyhow::Result<()> {
     let (test, server) = configured_daybreak_exec().await?;
-    let response =
-        responses::mount_sse_once(&server, answered("started-standard")).await;
+    let response = responses::mount_sse_once(&server, answered("started-standard")).await;
     let output = test
         .cmd_with_server(&server)
         .env_remove("CODEX_ACCESS_TOKEN")
@@ -388,9 +383,7 @@ async fn exec_resume_override_does_not_change_a_standard_thread() -> anyhow::Res
         ),
         (vec!["resume", thread_id.as_str(), "continue"], "standard"),
     ] {
-        let response =
-            responses::mount_sse_once(&server, answered("continued-standard"))
-                .await;
+        let response = responses::mount_sse_once(&server, answered("continued-standard")).await;
         test.cmd_with_server(&server)
             .env_remove("CODEX_ACCESS_TOKEN")
             .env_remove("CODEX_API_KEY")

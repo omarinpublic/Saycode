@@ -121,7 +121,8 @@ use codex_terminal_detection::TerminalName;
     // SayCode patch (PATCHES.md #4): the name `--version` and help print.
     name = "saycode",
     author,
-    version,
+    // PATCHES.md #29.
+    version = codex_login::saycode_version(),
     // If a sub‑command is given, ignore requirements of the default args.
     subcommand_negates_reqs = true,
     // The executable is sometimes invoked via a platform‑specific name like

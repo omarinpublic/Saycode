@@ -125,7 +125,13 @@ fn the_wide_light_is_the_extensions_light() {
         let spans = strip(kind, Some(Duration::from_millis(450)), look);
         let pink: String = spans
             .iter()
-            .map(|span| if span.style == look.style(Tone::Accent) { '1' } else { '0' })
+            .map(|span| {
+                if span.style == look.style(Tone::Accent) {
+                    '1'
+                } else {
+                    '0'
+                }
+            })
             .collect();
         (Line::from(spans).to_string(), pink)
     };
@@ -152,7 +158,10 @@ fn the_wide_light_is_the_extensions_light() {
         picture(Light::NeedsYou, &full()),
         ("⠅⠀⠺⠗⠀⠨".to_string(), "111111".to_string())
     );
-    assert_eq!(strip(Light::Thinking, /*running*/ None, &letters()).len(), 1);
+    assert_eq!(
+        strip(Light::Thinking, /*running*/ None, &letters()).len(),
+        1
+    );
 }
 
 #[test]

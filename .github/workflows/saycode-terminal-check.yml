@@ -63,7 +63,7 @@ jobs:
       INSTA_UPDATE: new
       CRATES: -p codex-hooks -p codex-windows-sandbox -p codex-core -p codex-tui -p codex-cli
       # Mostly words changed in these.
-      WORDS: -p codex-protocol -p codex-api -p codex-config -p codex-exec -p codex-features -p codex-mcp -p codex-core-plugins -p codex-sandboxing -p codex-app-server
+      WORDS: -p codex-protocol -p codex-api -p codex-config -p codex-exec -p codex-features -p codex-mcp -p codex-core-plugins -p codex-sandboxing -p codex-login -p codex-app-server
     steps:
       - uses: actions/checkout@v4
         with:
@@ -87,6 +87,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+
+      # Upstream's own tree says 0.0.0, and its tests and pictures are made for that. With a fixed number here a new
+      # release number changes no picture. Only in this check: the shipped program keeps the number in Cargo.toml.
+      - name: A fixed version for the tests
+        shell: bash
+        working-directory: codex-rs
+        run: |
+          perl -pi -e 's/^version = "[^"]*"/version = "0.0.0"/ if /^\[workspace\.package\]/ .. /^version/' Cargo.toml
+          grep -A3 '^\[workspace.package\]' Cargo.toml | grep '"0.0.0"'
 
       - uses: ./.github/actions/setup-ci
 
@@ -131,7 +140,16 @@ jobs:
           SAYCODE_FRAMES: ${{ github.workspace }}/frames
         run: |
           mkdir -p "$SAYCODE_FRAMES"
-          cargo nextest run --target ${{ matrix.target }} --no-fail-fast $CRATES -p codex-config -p codex-protocol -p codex-api -p codex-mcp -p codex-exec --lib --bins --test clients -E 'test(saycode) | test(a_folder_has_one_sid)'
+          cargo nextest run --target ${{ matrix.target }} --no-fail-fast $CRATES -p codex-config -p codex-protocol -p codex-api -p codex-mcp -p codex-login -p codex-exec --lib --bins --test clients -E 'test(saycode) | test(a_folder_has_one_sid)'
+
+      # Small programs that some tests start and that a test run does not build by itself.
+      - name: Programs the tests start
+        if: ${{ !cancelled() && steps.ours.outcome != 'skipped' }}
+        shell: bash
+        working-directory: codex-rs
+        run: |
+          cargo build --target ${{ matrix.target }} -p codex-rmcp-client --bin test_stdio_server
+          if [ "$RUNNER_OS" = Linux ]; then cargo build --target ${{ matrix.target }} -p codex-code-mode-host --bin codex-code-mode-host; fi
 
       # The fence that an administrator sets up needs two programs of its own. A test program looks for them here.
       - name: Programs of the administrator fence

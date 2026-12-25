@@ -56,9 +56,9 @@ async fn daemon_version_notice_preserves_manual_update_guidance() {
         );
     }
     insta::assert_snapshot!(notices.join("\n"), @"
-    Service v0.155.0-alpha.22 < Codex CLI v0.155.0-alpha.23 · /daemon
-    Service v0.156.0 ≠ Codex CLI v0.155.0-alpha.23 · /daemon
-    Service v0.156.0 ≠ Codex CLI v0.0.0 · /daemon
+    Service v0.155.0-alpha.22 < SayCode CLI v0.155.0-alpha.23 · /daemon
+    Service v0.156.0 ≠ SayCode CLI v0.155.0-alpha.23 · /daemon
+    Service v0.156.0 ≠ SayCode CLI v0.0.0 · /daemon
     ");
 }
 
@@ -213,7 +213,7 @@ async fn daemon_menu_is_read_only_and_confirmation_can_cancel_or_handoff() {
     app.chat_widget.handle_key_event(KeyCode::Enter.into());
     assert!(matches!(rx.try_recv().unwrap(), AppEvent::RunDaemonRestart));
 
-    // A local socket alone does not mean Codex can restart its owner.
+    // A local socket alone does not mean SayCode can restart its owner.
     app.chat_widget
         .remote_connection
         .as_mut()

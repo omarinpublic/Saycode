@@ -30,9 +30,11 @@ fn render_with_sparkle_palette(chat: &ChatWidget) -> String {
 }
 
 fn visible(chat: &ChatWidget) -> bool {
+    // SayCode (PATCHES.md #14): the light beside the working line is drawn with dots too.
     render_with_sparkle_palette(chat)
-        .chars()
-        .any(|ch| "⠁⠂⠄⠈⠐⠠⡀⢀".contains(ch))
+        .lines()
+        .filter(|line| !line.contains("esc to interrupt"))
+        .any(|line| line.chars().any(|ch| "⠁⠂⠄⠈⠐⠠⡀⢀".contains(ch)))
 }
 
 fn type_into(chat: &mut ChatWidget, text: &str) {

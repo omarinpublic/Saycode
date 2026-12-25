@@ -104,7 +104,8 @@ pub(crate) async fn run_if_ours(args: impl IntoIterator<Item = OsString>) {
 /// Settings a power cut left empty, zeroed or cut in half would stop this program before the companion runs. The
 /// companion puts its last good copy back. Settings that are only mistyped are the person's own and stay.
 async fn mend_home() {
-    let damaged = codex_core::config::find_codex_home().is_ok_and(|home| is_damaged(home.as_path()));
+    let damaged =
+        codex_core::config::find_codex_home().is_ok_and(|home| is_damaged(home.as_path()));
     let Some(script) = damaged.then(find).flatten() else {
         return;
     };
@@ -122,8 +123,10 @@ async fn mend_home() {
 }
 
 fn is_damaged(home: &Path) -> bool {
-    let config = std::fs::read(home.join("config.toml"))
-        .is_ok_and(|text| text.iter().all(|byte| *byte == 0 || byte.is_ascii_whitespace()));
+    let config = std::fs::read(home.join("config.toml")).is_ok_and(|text| {
+        text.iter()
+            .all(|byte| *byte == 0 || byte.is_ascii_whitespace())
+    });
     let models = std::fs::read(home.join("models.json"))
         .is_ok_and(|text| serde_json::from_slice::<serde_json::Value>(&text).is_err());
     config || models

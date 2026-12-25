@@ -32,6 +32,7 @@ use super::network;
 
 const MAX_VERSION_RESPONSE_BYTES: usize = 1024 * 1024;
 
+const UPSTREAM_UPDATES: bool = false;
 const VERSION_FILE_NAME: &str = "version.json";
 const GITHUB_LATEST_RELEASE_URL: &str = "https://api.github.com/repos/openai/codex/releases/latest";
 const HOMEBREW_CASK_API_URL: &str = "https://formulae.brew.sh/api/cask/codex.json";
@@ -69,6 +70,11 @@ pub(super) async fn updates_check(config: &Config) -> DoctorCheck {
     if doctor_managed_by_npm(current_exe.as_deref()) {
         details
             .push("npm update target: not inspected (PATH helpers are not executed)".to_string());
+    }
+    // SayCode (PATCHES.md #15): the companion updates SayCode. Upstream's newest number would only mislead here.
+    if !UPSTREAM_UPDATES {
+        details.push("SayCode updates itself when it starts".to_string());
+        return DoctorCheck::new("updates.status", "updates", status, summary).details(details);
     }
     let client = RouteAwareClientPool::new_without_request_logging(
         config.http_client_factory(),

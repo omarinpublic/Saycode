@@ -15,6 +15,7 @@ mod oauth_session;
 pub use credential_export::run_credential_export;
 mod outbound_proxy;
 mod pkce;
+mod saycode_version;
 mod server;
 mod success_page;
 
@@ -26,6 +27,8 @@ pub use device_code_auth::DeviceCode;
 pub use device_code_auth::complete_device_code_login;
 pub use device_code_auth::request_device_code;
 pub use device_code_auth::run_device_code_login;
+pub use saycode_version::installed_saycode_version;
+pub use saycode_version::saycode_version;
 pub use server::LoginServer;
 pub use server::ServerOptions;
 pub use server::ShutdownHandle;

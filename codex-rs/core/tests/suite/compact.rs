@@ -1586,7 +1586,9 @@ async fn failed_compaction_preserves_history_after_restart() -> Result<()> {
     .await;
     assert_eq!(
         errors,
-        vec!["The answer was cut off by a network problem. What was done so far is kept. Try again."]
+        vec![
+            "The answer was cut off by a network problem. What was done so far is kept. Try again."
+        ]
     );
     assert_eq!(test.codex.token_usage_info().await, Some(original_usage));
 
@@ -6390,7 +6392,11 @@ async fn snapshot_request_shape_pre_turn_compaction_context_window_exceeded() {
     assert_eq!(answer, Ok(Some(FINAL_REPLY.to_string())));
 
     let requests = request_log.requests();
-    let last = requests.last().expect("last request").body_json().to_string();
+    let last = requests
+        .last()
+        .expect("last request")
+        .body_json()
+        .to_string();
     assert!(last.contains("USER_ONE") && last.contains("USER_TWO") && last.contains("left out"));
 
     insta::assert_snapshot!(
@@ -6403,7 +6409,6 @@ async fn snapshot_request_shape_pre_turn_compaction_context_window_exceeded() {
             ),]
         )
     );
-
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

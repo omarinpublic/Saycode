@@ -211,7 +211,11 @@ impl InitializeRequestProcessor {
             }
         }
 
-        let user_agent = get_codex_user_agent();
+        let mut user_agent = get_codex_user_agent();
+        // SayCode (PATCHES.md #29): at the end, because clients read the engine's version at the front.
+        if let Some(version) = codex_login::installed_saycode_version() {
+            user_agent.push_str(&format!(" SayCode/{version}"));
+        }
         let response = InitializeResponse {
             user_agent,
             codex_home,

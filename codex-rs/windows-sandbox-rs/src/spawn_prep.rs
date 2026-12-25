@@ -294,12 +294,14 @@ pub(crate) fn apply_legacy_session_acl_rules(
                 let Some(root_sid) = matching_root_capability(p, acl_sids.write_root_sids) else {
                     continue;
                 };
-                let _ = crate::saycode_acl::open_root(codex_home, p, &root_sid.sid);
+                let opened = crate::saycode_acl::open_root(codex_home, p, &root_sid.sid);
+                crate::saycode_acl::log_failure(codex_home, "open", p, opened);
             }
         }
         for p in &deny {
             for root_sid in deny_root_capabilities_for_path(p, acl_sids.write_root_sids) {
-                let _ = crate::saycode_acl::close_folder(codex_home, p, &root_sid.sid);
+                let closed = crate::saycode_acl::close_folder(codex_home, p, &root_sid.sid);
+                crate::saycode_acl::log_failure(codex_home, "close", p, closed);
             }
         }
         if !additional_deny_read_paths.is_empty() {

@@ -115,9 +115,39 @@ fn every_file_gets_the_permission_except_closed_folders_and_what_links_point_at(
     let left = std::fs::read_dir(home.join(".sandbox"))
         .expect("read home")
         .flatten()
-        .filter(|entry| entry.file_name().to_string_lossy().starts_with("permissions-"))
+        .filter(|entry| {
+            entry
+                .file_name()
+                .to_string_lossy()
+                .starts_with("permissions-")
+        })
         .count();
     assert_eq!(left, 0, "the mark for unfinished work is gone");
+}
+
+#[test]
+fn a_folder_that_a_terminal_is_in_is_opened_too() {
+    use std::os::windows::fs::OpenOptionsExt;
+    let temp = TempDir::new().expect("tempdir");
+    let home = temp.path().join("home");
+    let root = temp.path().join("project");
+    std::fs::create_dir_all(home.join(".sandbox")).expect("create home");
+    std::fs::create_dir_all(&root).expect("create project");
+    let file = root.join("file.txt");
+    std::fs::write(&file, "text").expect("write file");
+    // Windows holds the current folder of a program like this: others may read and write, not delete.
+    let _terminal = std::fs::OpenOptions::new()
+        .read(true)
+        .share_mode(0x1 | 0x2)
+        .custom_flags(super::FILE_FLAG_BACKUP_SEMANTICS)
+        .open(&root)
+        .expect("stand in the folder");
+    let sid = LocalSid::from_string(SID).expect("sid");
+
+    unsafe { open_root(&home, &root, &sid) }.expect("open root");
+
+    assert!(is_open(&root, &sid));
+    assert!(is_open(&file, &sid), "{}", explain(&home, &root, &file));
 }
 
 #[test]
@@ -167,10 +197,6 @@ fn work_that_was_cut_off_is_done_again() {
 
     unsafe { open_root(&home, &root, &sid) }.expect("open root again");
 
-    assert!(
-        is_open(&file, &sid),
-        "{}",
-        explain(&home, &root, &file)
-    );
+    assert!(is_open(&file, &sid), "{}", explain(&home, &root, &file));
     assert!(!mark.exists());
 }

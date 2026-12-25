@@ -4,6 +4,8 @@ use codex_app_server_protocol::McpServerStartupState;
 use codex_app_server_protocol::ServerNotification;
 use codex_app_server_protocol::ThreadItemPayload;
 use codex_app_server_protocol::TurnStatus;
+use codex_protocol::config_types::WindowsSandboxLevel;
+use codex_protocol::models::PermissionProfile;
 use codex_protocol::user_input::MAX_USER_INPUT_TEXT_CHARS;
 use codex_protocol::user_input::UserInput;
 use std::io;
@@ -68,17 +70,21 @@ pub(crate) fn own_tools(notification: &ServerNotification, thread_id: &str) -> O
     let ServerNotification::McpServerStatusUpdated(update) = notification else {
         return None;
     };
-    if update.name != "saycode" || update.thread_id.as_deref().is_some_and(|id| id != thread_id) {
+    if update.name != "saycode"
+        || update
+            .thread_id
+            .as_deref()
+            .is_some_and(|id| id != thread_id)
+    {
         return None;
     }
     match update.status {
         McpServerStartupState::Starting => Some(OwnTools::Starting),
-        McpServerStartupState::Failed => Some(OwnTools::Failed(
-            update
-                .error
-                .clone()
-                .unwrap_or_else(|| "SayCode's own tools did not start.".to_string()),
-        )),
+        McpServerStartupState::Failed => {
+            Some(OwnTools::Failed(update.error.clone().unwrap_or_else(
+                || "SayCode's own tools did not start.".to_string(),
+            )))
+        }
         McpServerStartupState::Ready | McpServerStartupState::Cancelled => None,
     }
 }
@@ -149,6 +155,18 @@ fn check_picture(path: &Path) -> Result<(), String> {
             path.display()
         ))
     }
+}
+
+/// PATCHES.md #30: `exec` cannot ask an administrator, so it says when only the light fence is there.
+pub(crate) fn light_fence(
+    windows: bool,
+    level: WindowsSandboxLevel,
+    profile: &PermissionProfile,
+) -> Option<&'static str> {
+    (windows
+        && level == WindowsSandboxLevel::RestrictedToken
+        && *profile != PermissionProfile::Disabled)
+        .then_some("light, it holds commands back less. For the full one start saycode and type /setup-default-sandbox")
 }
 
 #[cfg(test)]

@@ -52,11 +52,8 @@ mod saycode_tests {
 
     fn cleaned(text: &str) -> (TomlValue, Vec<String>) {
         let mut config: TomlValue = toml::from_str(text).expect("project config");
-        let ignored = sanitize_project_config(
-            &mut config,
-            CredentialBrokerProjectState::Unconfigured,
-            &[],
-        );
+        let ignored =
+            sanitize_project_config(&mut config, CredentialBrokerProjectState::Unconfigured, &[]);
         (config, ignored)
     }
 

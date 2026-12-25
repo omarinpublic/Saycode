@@ -24,6 +24,9 @@ pub(super) struct WindowsSandboxState {
     pub(super) setup_started_at: Option<Instant>,
     #[cfg_attr(not(any(target_os = "windows", test)), allow(dead_code))]
     pub(super) prompt_after_trust: bool,
+    /// SayCode (PATCHES.md #30): the fence was looked at since the start.
+    #[cfg(target_os = "windows")]
+    saycode_fence_seen: bool,
     #[cfg(any(target_os = "windows", test))]
     pub(super) pending_setup: Option<(
         WindowsSandboxEnableMode,
@@ -118,7 +121,42 @@ impl App {
                     ]),
                 )));
             }
+            #[cfg(target_os = "windows")]
+            self.saycode_look_at_the_fence();
             self.chat_widget.submit_initial_user_message_if_pending();
+        }
+    }
+
+    /// SayCode (PATCHES.md #30): once after the start, ask for the full fence or say that it is not set up.
+    #[cfg(target_os = "windows")]
+    fn saycode_look_at_the_fence(&mut self) {
+        use crate::saycode::fence;
+        if !self.windows_sandbox_setup_is_local()
+            || std::mem::replace(&mut self.windows_sandbox.saycode_fence_seen, true)
+        {
+            return;
+        }
+        let full_access = matches!(
+            self.config.permissions.effective_permission_profile(),
+            codex_protocol::models::PermissionProfile::Disabled
+        );
+        let may_ask =
+            self.chat_widget.initial_user_message.is_none() && !self.chat_widget.has_active_view();
+        match fence::next(
+            &self.chat_widget.windows_sandbox_config,
+            full_access,
+            may_ask,
+            std::env::current_exe().ok().as_deref(),
+            self.config.codex_home.as_path(),
+        ) {
+            fence::Next::Nothing => {}
+            fence::Next::Say(line) => self.chat_widget.add_warning_message(line.to_string()),
+            fence::Next::Ask => {
+                if let Some(preset) = fence::preset() {
+                    self.chat_widget
+                        .open_windows_sandbox_enable_prompt(preset, /*profile_selection*/ None);
+                }
+            }
         }
     }
 

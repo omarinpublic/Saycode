@@ -145,8 +145,8 @@ pub(crate) mod mentions {
     pub(crate) use crate::plugins::collect_tool_mentions_from_messages;
 }
 mod sandbox_tags;
-mod saycode_too_long;
 pub mod sandboxing;
+mod saycode_too_long;
 mod session_prefix;
 mod skills;
 pub(crate) use skills::maybe_emit_implicit_skill_invocation;

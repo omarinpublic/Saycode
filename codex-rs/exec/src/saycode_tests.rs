@@ -101,3 +101,19 @@ fn saycode_an_unknown_chat_is_said_in_words() {
     );
     assert_eq!(refused("Busy."), "Busy.");
 }
+
+#[test]
+fn saycode_exec_says_when_only_the_light_fence_is_there() {
+    let profile = PermissionProfile::workspace_write();
+    let light = WindowsSandboxLevel::RestrictedToken;
+    assert!(light_fence(/*windows*/ true, light, &profile).is_some());
+    assert_eq!(light_fence(/*windows*/ false, light, &profile), None);
+    assert_eq!(
+        light_fence(/*windows*/ true, WindowsSandboxLevel::Elevated, &profile),
+        None
+    );
+    assert_eq!(
+        light_fence(/*windows*/ true, light, &PermissionProfile::Disabled),
+        None
+    );
+}

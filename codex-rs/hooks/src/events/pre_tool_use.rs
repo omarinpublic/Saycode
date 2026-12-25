@@ -866,7 +866,11 @@ mod tests {
             handler(),
         ] {
             for result in no_answers() {
-                assert!(!parse_completed(&other, result, /*turn_id*/ None).data.should_block);
+                assert!(
+                    !parse_completed(&other, result, /*turn_id*/ None)
+                        .data
+                        .should_block
+                );
             }
         }
         let quiet = parse_completed(
