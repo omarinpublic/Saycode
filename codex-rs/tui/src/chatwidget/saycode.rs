@@ -1,23 +1,75 @@
-//! SayCode's small additions to the chat (PATCHES.md #14): saying what a long wait is for, and `/rewind`.
+//! SayCode's small additions to the chat (PATCHES.md #14, #31): saying what a long wait is for, and `/rewind`.
 
+use std::time::Duration;
 use std::time::Instant;
 use std::time::SystemTime;
 use std::time::UNIX_EPOCH;
 
 use codex_app_server_protocol::FileUpdateChange;
 use codex_app_server_protocol::PatchChangeKind;
+use codex_app_server_protocol::TurnModerationMetadataNotification;
 
 use super::*;
 use crate::saycode::rewind;
 use crate::status_indicator_widget::WRITING;
 
 const LARGE_FILE: usize = 40;
+const SWITCHING: &str = "Still no answer, trying another way";
 
 impl ChatWidget {
     /// Something arrived from the engine.
     pub(super) fn saycode_heard(&mut self) {
         self.bottom_pane
             .saycode_wait(/*heard*/ true, Instant::now());
+    }
+
+    /// The server's own line about the wait. It is no sign of an answer, so the wait goes on counting.
+    pub(super) fn is_saycode_status(notification: &ServerNotification) -> bool {
+        matches!(
+            notification,
+            ServerNotification::TurnModerationMetadata(told) if told.metadata.get("saycode").is_some()
+        )
+    }
+
+    /// Shows what the step waits for, until the next thing arrives. False: the notification is about something else.
+    pub(super) fn on_saycode_status(&mut self, told: &TurnModerationMetadataNotification) -> bool {
+        let Some(status) = told.metadata.get("saycode") else {
+            return false;
+        };
+        let this_turn = self.turn_lifecycle.agent_turn_running
+            && self.last_turn_id() == Some(told.turn_id.as_str())
+            && self
+                .thread_id()
+                .is_some_and(|id| id.to_string() == told.thread_id);
+        // These have a line of their own that says more.
+        let taken = self.status_state.compaction.is_some()
+            || !self.status_state.pending_guardian_review_status.is_empty()
+            || self.safety_recourse.is_some();
+        if !this_turn || taken {
+            return true;
+        }
+        let number = |name: &str| status.get(name).and_then(serde_json::Value::as_u64);
+        let (header, silent) = match status.get("state").and_then(serde_json::Value::as_str) {
+            // With "Working" the line says how long nothing has come, second by second (saycode/work.rs).
+            Some("waiting") => ("Working".to_string(), number("seconds")),
+            Some("switching") => (SWITCHING.to_string(), None),
+            Some("writing") => match number("lines") {
+                Some(lines) if lines >= LARGE_FILE as u64 => {
+                    (format!("{WRITING}, {lines} lines so far"), None)
+                }
+                _ => return true,
+            },
+            _ => return true,
+        };
+        self.status_state.remember_retry_status_header();
+        self.bottom_pane.ensure_status_indicator();
+        self.set_status_header(header);
+        if let Some(since) =
+            silent.and_then(|seconds| Instant::now().checked_sub(Duration::from_secs(seconds)))
+        {
+            self.bottom_pane.saycode_wait(/*heard*/ true, since);
+        }
+        true
     }
 
     /// Before each picture: a running command or tool is not silence, it has its own row.

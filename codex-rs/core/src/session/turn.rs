@@ -3651,10 +3651,13 @@ async fn try_run_sampling_request(
                 }
             }
             ResponseEvent::TurnModerationMetadata(metadata) => {
-                answer_moderation = metadata
-                    .metadata
-                    .get("final_answer_moderation")
-                    .and_then(|marker| serde::Deserialize::deserialize(marker).ok());
+                // SayCode (PATCHES.md #31): its own line says nothing about the answer.
+                if metadata.metadata.get("saycode").is_none() {
+                    answer_moderation = metadata
+                        .metadata
+                        .get("final_answer_moderation")
+                        .and_then(|marker| serde::Deserialize::deserialize(marker).ok());
+                }
                 sess.emit_turn_moderation_metadata(&turn_context, metadata)
                     .await;
             }

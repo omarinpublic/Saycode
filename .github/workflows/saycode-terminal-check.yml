@@ -181,7 +181,7 @@ jobs:
         working-directory: codex-rs
         run: |
           cargo nextest run --target ${{ matrix.target }} --no-fail-fast -p codex-protocol -p codex-api -p codex-exec -p codex-exec-server-cli || failed=1
-          cargo nextest run --target ${{ matrix.target }} --no-fail-fast -p codex-core --test all -E 'test(saycode_interrupt) | test(saycode_too_long) | test(pre_turn_compaction) | test(manual_compact_retries) | test(managed_one_shot_command_is_terminated) | test(connection_failure_pauses) | test(failed_compaction_preserves) | test(subagent_notifications) | test(turn_error_details) | test(runtime_auth_denials)' || failed=1
+          cargo nextest run --target ${{ matrix.target }} --no-fail-fast -p codex-core --test all -E 'test(saycode_interrupt) | test(saycode_status) | test(saycode_too_long) | test(pre_turn_compaction) | test(manual_compact_retries) | test(managed_one_shot_command_is_terminated) | test(connection_failure_pauses) | test(failed_compaction_preserves) | test(subagent_notifications) | test(turn_error_details) | test(runtime_auth_denials)' || failed=1
           test -z "$failed"
 
       # The rest of codex-core talks to test servers for an hour and has nothing of ours in it.

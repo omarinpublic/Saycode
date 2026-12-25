@@ -178,6 +178,8 @@ pub struct ResponsesStreamEvent {
     content_index: Option<i64>,
     #[serde(default, deserialize_with = "deserialize_present_value")]
     safety_buffering: Option<Value>,
+    /// SayCode (PATCHES.md #31).
+    saycode: Option<Value>,
 }
 
 fn deserialize_present_value<'de, D>(deserializer: D) -> Result<Option<Value>, D::Error>
@@ -560,13 +562,19 @@ pub fn process_responses_event(
                 }));
             }
         }
+        // SayCode (PATCHES.md #31): what the step waits for.
+        "response.in_progress" => {
+            if let Some(status) = crate::saycode_status::event(event.saycode.as_ref()) {
+                return Ok(Some(status));
+            }
+            trace!("unhandled responses event: {}", event.kind);
+        }
         "codex.response.metadata"
         | "response.content_part.added"
         | "response.content_part.done"
         | "response.custom_tool_call_input.done"
         | "response.function_call_arguments.delta"
         | "response.function_call_arguments.done"
-        | "response.in_progress"
         | "response.metadata"
         | "response.output_text.done"
         | "response.reasoning_summary_part.done"

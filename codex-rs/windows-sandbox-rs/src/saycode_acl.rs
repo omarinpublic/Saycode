@@ -21,18 +21,17 @@ use std::sync::PoisonError;
 
 use anyhow::Context;
 use anyhow::Result;
-use anyhow::ensure;
-use windows_sys::Win32::Foundation::ERROR_SUCCESS;
 use windows_sys::Win32::Foundation::HLOCAL;
 use windows_sys::Win32::Foundation::LocalFree;
 use windows_sys::Win32::Security::ACL;
-use windows_sys::Win32::Security::Authorization::GetSecurityInfo;
 use windows_sys::Win32::Security::CreatePrivateObjectSecurityEx;
 use windows_sys::Win32::Security::DACL_SECURITY_INFORMATION;
 use windows_sys::Win32::Security::DestroyPrivateObjectSecurity;
 use windows_sys::Win32::Security::GENERIC_MAPPING;
 use windows_sys::Win32::Security::GROUP_SECURITY_INFORMATION;
+use windows_sys::Win32::Security::GetKernelObjectSecurity;
 use windows_sys::Win32::Security::GetSecurityDescriptorControl;
+use windows_sys::Win32::Security::GetSecurityDescriptorDacl;
 use windows_sys::Win32::Security::InitializeSecurityDescriptor;
 use windows_sys::Win32::Security::OWNER_SECURITY_INFORMATION;
 use windows_sys::Win32::Security::SE_DACL_AUTO_INHERIT_REQ;
@@ -160,7 +159,7 @@ pub(crate) unsafe fn set_and_spread(folder: &Path, dacl: *const ACL) -> Result<(
     let (mut control, mut revision) = (0, 0);
     let mut new: SECURITY_DESCRIPTOR = std::mem::zeroed();
     let new = (&raw mut new).cast::<c_void>();
-    let mut set = GetSecurityDescriptorControl(old.descriptor, &mut control, &mut revision) != 0;
+    let mut set = GetSecurityDescriptorControl(old.descriptor(), &mut control, &mut revision) != 0;
     // A folder closed to inheritance stays closed, and what came from above keeps its mark.
     let mut marks = control & (SE_DACL_PROTECTED | SE_DACL_AUTO_INHERITED);
     if marks & SE_DACL_AUTO_INHERITED != 0 {
@@ -251,53 +250,61 @@ fn note(error: anyhow::Error) {
         .push(format!("{error:#}"));
 }
 
-/// The owner and the access list of a file or folder, as Windows returned them.
-struct Permissions {
-    descriptor: *mut c_void,
-    dacl: *mut ACL,
-}
+/// The owner and the access list of a file or folder, as they are stored. GetSecurityInfo is not used for this: it
+/// compares an older list with what the folder above hands down at that moment. After the folder above was opened, it
+/// calls every file in it closed to inheritance.
+struct Permissions(Vec<u64>);
 
 impl Permissions {
     fn of(handle: &File, path: &Path) -> Result<Self> {
-        let mut permissions = Self {
-            descriptor: std::ptr::null_mut(),
-            dacl: std::ptr::null_mut(),
-        };
-        let code = unsafe {
-            GetSecurityInfo(
-                handle.as_raw_handle() as _,
-                1, // SE_FILE_OBJECT
-                OWNER_SECURITY_INFORMATION | GROUP_SECURITY_INFORMATION | DACL_SECURITY_INFORMATION,
-                std::ptr::null_mut(),
-                std::ptr::null_mut(),
-                &mut permissions.dacl,
-                std::ptr::null_mut(),
-                &mut permissions.descriptor,
-            )
-        };
-        ensure!(
-            code == ERROR_SUCCESS,
-            "read permissions of {}: {code}",
-            path.display()
-        );
-        Ok(permissions)
+        let wanted =
+            OWNER_SECURITY_INFORMATION | GROUP_SECURITY_INFORMATION | DACL_SECURITY_INFORMATION;
+        let mut stored: Vec<u64> = Vec::new();
+        let mut size = 0;
+        // The first call only tells the size. Another program may change the list in between, so it is asked again.
+        for _ in 0..4 {
+            let room = u32::try_from(size_of_val(stored.as_slice()))?;
+            let read = unsafe {
+                GetKernelObjectSecurity(
+                    handle.as_raw_handle() as _,
+                    wanted,
+                    stored.as_mut_ptr().cast(),
+                    room,
+                    &mut size,
+                )
+            };
+            if read != 0 {
+                return Ok(Self(stored));
+            }
+            if size <= room {
+                break;
+            }
+            // Whole numbers of eight bytes: Windows wants the start of it aligned.
+            stored = vec![0; (size as usize).div_ceil(size_of::<u64>())];
+        }
+        Err(std::io::Error::last_os_error())
+            .with_context(|| format!("read permissions of {}", path.display()))
+    }
+
+    fn descriptor(&self) -> *mut c_void {
+        self.0.as_ptr().cast_mut().cast()
     }
 
     /// Closed to what the folder above hands down, or without any list (open to everyone).
     fn stands_alone(&self) -> bool {
         let (mut control, mut revision) = (0, 0);
-        self.dacl.is_null()
-            || unsafe { GetSecurityDescriptorControl(self.descriptor, &mut control, &mut revision) }
-                == 0
-            || control & SE_DACL_PROTECTED != 0
-    }
-}
-
-impl Drop for Permissions {
-    fn drop(&mut self) {
-        if !self.descriptor.is_null() {
-            unsafe { LocalFree(self.descriptor as HLOCAL) };
-        }
+        let (mut present, mut defaulted) = (0, 0);
+        let mut dacl: *mut ACL = std::ptr::null_mut();
+        let read = unsafe {
+            GetSecurityDescriptorControl(self.descriptor(), &mut control, &mut revision) != 0
+                && GetSecurityDescriptorDacl(
+                    self.descriptor(),
+                    &mut present,
+                    &mut dacl,
+                    &mut defaulted,
+                ) != 0
+        };
+        !read || present == 0 || dacl.is_null() || control & SE_DACL_PROTECTED != 0
     }
 }
 
@@ -324,8 +331,8 @@ fn inherit(path: &Path, parent: &Permissions, container: bool) -> Result<bool> {
     let mut merged: *mut c_void = std::ptr::null_mut();
     unsafe {
         if CreatePrivateObjectSecurityEx(
-            parent.descriptor,
-            own.descriptor,
+            parent.descriptor(),
+            own.descriptor(),
             &mut merged,
             std::ptr::null(),
             i32::from(container),

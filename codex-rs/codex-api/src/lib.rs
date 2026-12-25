@@ -11,6 +11,7 @@ pub(crate) mod rate_limits;
 pub(crate) mod requests;
 mod responses_headers;
 pub(crate) mod safety_buffering;
+mod saycode_status;
 pub(crate) mod search;
 pub(crate) mod sse;
 pub(crate) mod telemetry;

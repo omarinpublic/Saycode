@@ -84,6 +84,8 @@ fn repository(folder: &Path) -> io::Result<()> {
 
 const OFF: (Option<TrustLevel>, bool) = (None, false);
 const ON: (Option<TrustLevel>, bool) = (Some(TrustLevel::Trusted), true);
+/// A folder below the project's top: its settings are in use, and a decision is only saved for the project itself.
+const ON_INSIDE: (Option<TrustLevel>, bool) = (None, true);
 
 #[tokio::test]
 async fn saycode_a_folder_marked_as_trusted_is_not_a_yes_whenever_it_was_marked()
@@ -138,12 +140,12 @@ async fn saycode_a_folder_inside_a_trusted_one_that_brings_its_own_is_asked_abou
     fixture.say_yes(project)?;
     let inside = project.join("app");
     fs::create_dir_all(&inside)?;
-    assert_eq!(fixture.load(&inside).await?, ON);
+    assert_eq!(fixture.load(&inside).await?, ON_INSIDE);
     fixture.bring(&inside, "model = \"inner\"\n")?;
     assert_eq!(fixture.load(&inside).await?, OFF);
     assert_eq!(fixture.load(project).await?, ON);
     fixture.say_yes(&inside)?;
-    assert_eq!(fixture.load(&inside).await?, ON);
+    assert_eq!(fixture.load(&inside).await?, ON_INSIDE);
     assert_eq!(fixture.load(project).await?, ON);
     Ok(())
 }
@@ -156,7 +158,7 @@ async fn saycode_the_top_of_a_repository_is_where_the_engine_sees_it() -> anyhow
     fs::create_dir_all(inside.join(".git"))?;
     assert_eq!(fixture.load(&inside).await?, OFF);
     fixture.say_yes(&inside)?;
-    assert_eq!(fixture.load(&inside).await?, ON);
+    assert_eq!(fixture.load(&inside).await?, ON_INSIDE);
     Ok(())
 }
 

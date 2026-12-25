@@ -46,7 +46,7 @@ impl ChatWidget {
         }
         self.thread_usage.replaying_turn_completion = replay_kind.is_some();
         let from_replay = replay_kind.is_some();
-        if !from_replay {
+        if !from_replay && !Self::is_saycode_status(&notification) {
             self.saycode_heard();
         }
         let is_resume_initial_replay =
@@ -292,7 +292,7 @@ impl ChatWidget {
                 self.on_model_safety_buffering_updated(notification, replay_kind)
             }
             ServerNotification::TurnModerationMetadata(notification) => {
-                if !from_replay {
+                if !from_replay && !self.on_saycode_status(&notification) {
                     safety_recourse::on_metadata(self, notification);
                 }
             }

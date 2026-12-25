@@ -3176,6 +3176,69 @@ async fn stream_error_updates_status_indicator() {
     assert_eq!(status.details(), Some(details));
 }
 
+fn saycode_status(chat: &mut ChatWidget, turn: &str, status: serde_json::Value) {
+    chat.handle_server_notification(
+        ServerNotification::TurnModerationMetadata(
+            codex_app_server_protocol::TurnModerationMetadataNotification {
+                thread_id: chat.thread_id.map(|id| id.to_string()).unwrap_or_default(),
+                turn_id: turn.to_string(),
+                metadata: json!({"saycode": status}),
+            },
+        ),
+        /*replay_kind*/ None,
+    );
+}
+
+#[tokio::test]
+async fn saycode_status_is_shown_until_something_arrives() {
+    let (mut chat, mut rx, _op_rx) = make_chatwidget_manual(/*model_override*/ None).await;
+    chat.thread_id = Some(ThreadId::new());
+    handle_turn_started(&mut chat, "turn-1");
+    handle_agent_reasoning_delta(&mut chat, "**Analyzing**");
+    drain_insert_history(&mut rx);
+    let header = |chat: &ChatWidget| chat.status_state.current_status.header.clone();
+    assert_eq!(header(&chat), "Analyzing");
+
+    saycode_status(
+        &mut chat,
+        "turn-1",
+        json!({"state": "waiting", "seconds": 12}),
+    );
+    let height = chat.desired_height(/*width*/ 80);
+    let mut terminal =
+        ratatui::Terminal::new(TestBackend::new(80, height)).expect("create terminal");
+    terminal
+        .draw(|f| chat.render(f.area(), f.buffer_mut()))
+        .expect("draw");
+    let screen = normalized_backend_snapshot(terminal.backend());
+    assert!(screen.contains("Still thinking, 1"), "{screen}");
+
+    saycode_status(&mut chat, "turn-1", json!({"state": "switching"}));
+    assert_eq!(header(&chat), "Still no answer, trying another way");
+    saycode_status(
+        &mut chat,
+        "turn-1",
+        json!({"state": "writing", "lines": 120}),
+    );
+    assert_eq!(header(&chat), "Writing a large file, 120 lines so far");
+
+    // Too small to mention, unknown, or from another turn: the line is what it was before.
+    for (turn, status) in [
+        ("turn-1", json!({"state": "writing", "lines": 3})),
+        ("turn-1", json!({"state": "dreaming"})),
+        ("turn-1", json!("waiting")),
+        ("turn-0", json!({"state": "switching"})),
+    ] {
+        saycode_status(&mut chat, turn, status);
+        assert_eq!(header(&chat), "Analyzing");
+    }
+
+    saycode_status(&mut chat, "turn-1", json!({"state": "switching"}));
+    handle_agent_reasoning_delta(&mut chat, " more");
+    assert_eq!(header(&chat), "Analyzing");
+    assert!(drain_insert_history(&mut rx).is_empty());
+}
+
 #[tokio::test]
 async fn stream_error_restores_hidden_status_indicator() {
     let (mut chat, mut rx, _op_rx) = make_chatwidget_manual(/*model_override*/ None).await;
