@@ -26,7 +26,7 @@ pub(super) struct WindowsSandboxState {
     pub(super) prompt_after_trust: bool,
     /// SayCode (PATCHES.md #30): the fence was looked at since the start.
     #[cfg(target_os = "windows")]
-    saycode_fence_seen: bool,
+    pub(super) saycode_fence_seen: bool,
     #[cfg(any(target_os = "windows", test))]
     pub(super) pending_setup: Option<(
         WindowsSandboxEnableMode,
@@ -153,8 +153,9 @@ impl App {
             fence::Next::Say(line) => self.chat_widget.add_warning_message(line.to_string()),
             fence::Next::Ask => {
                 if let Some(preset) = fence::preset() {
-                    self.chat_widget
-                        .open_windows_sandbox_enable_prompt(preset, /*profile_selection*/ None);
+                    self.chat_widget.open_windows_sandbox_enable_prompt(
+                        preset, /*profile_selection*/ None,
+                    );
                 }
             }
         }

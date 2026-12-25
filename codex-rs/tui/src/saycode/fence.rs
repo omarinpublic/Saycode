@@ -19,8 +19,7 @@ pub(crate) const FENCE_ONLY: &str = "saycode-fence";
 
 pub(crate) const LIGHT: &str = "This computer has only the light fence, which holds commands back less. Type /setup-default-sandbox for the full one: Windows asks an administrator once.";
 pub(crate) const LIGHT_ONLY: &str = "This computer has only the light fence, which holds commands back less. The programs for the full one are missing: install SayCode again.";
-pub(crate) const FULL_READY: &str =
-    "The full fence is set up. Close SayCode and start it again: from then on it holds every command.";
+pub(crate) const FULL_READY: &str = "The full fence is set up. Close SayCode and start it again: from then on it holds every command.";
 pub(crate) const STAYS_LIGHT: &str = "SayCode keeps the light fence, which holds commands back less. /setup-default-sandbox sets up the full one later.";
 
 pub(crate) const FULL_FIRST: &str = "The full fence is on. Windows prepares it with the first command, which can take half a minute. After that commands start quickly.";

@@ -84,7 +84,7 @@ tool_timeout_sec = 900
 # SayCode's own tools never ask: an unanswered prompt read as "rejected" and Chrome never opened.
 default_tools_approval_mode = "approve"
 # The names the tools need to know which chat they serve (the engine starts them with almost no environment).
-env_vars = ["SAYCODE_PEERS_DIR", "SAYCODE_PEER_NAME", "SAYCODE_PEER_PARENT", "SAYCODE_AGENT_HOME"]
+env_vars = ["SAYCODE_PEERS_DIR", "SAYCODE_PEER_NAME", "SAYCODE_PEER_PARENT", "SAYCODE_AGENT_HOME", "SAYCODE_WORKSPACE"]
 
 # The Saywork sign-in saved by `saycode login` (OS credential store), read locally per refresh.
 [model_providers.saywork.auth]

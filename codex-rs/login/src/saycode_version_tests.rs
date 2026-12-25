@@ -11,7 +11,11 @@ fn installed(root: &Path, folder: &str, text: &str) -> PathBuf {
 #[test]
 fn saycode_version_comes_from_the_installers_file() {
     let root = tempfile::tempdir().expect("temp folder");
-    let program = installed(root.path(), "bin", r#"{"version":"3.0.0-beta.13","engine":"x"}"#);
+    let program = installed(
+        root.path(),
+        "bin",
+        r#"{"version":"3.0.0-beta.13","engine":"x"}"#,
+    );
     assert_eq!(version_beside(&program), Some("3.0.0-beta.13".to_string()));
     // Beside the program itself, too, and that one counts first.
     std::fs::write(root.path().join("bin").join(FILE), r#"{"version":"3.1.0"}"#).expect("file");

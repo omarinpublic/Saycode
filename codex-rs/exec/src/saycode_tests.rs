@@ -109,7 +109,11 @@ fn saycode_exec_says_when_only_the_light_fence_is_there() {
     assert!(light_fence(/*windows*/ true, light, &profile).is_some());
     assert_eq!(light_fence(/*windows*/ false, light, &profile), None);
     assert_eq!(
-        light_fence(/*windows*/ true, WindowsSandboxLevel::Elevated, &profile),
+        light_fence(
+            /*windows*/ true,
+            WindowsSandboxLevel::Elevated,
+            &profile
+        ),
         None
     );
     assert_eq!(

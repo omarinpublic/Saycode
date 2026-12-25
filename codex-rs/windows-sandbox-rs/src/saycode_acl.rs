@@ -98,7 +98,10 @@ pub(crate) unsafe fn close_folder(codex_home: &Path, folder: &Path, sid: &LocalS
 pub(crate) fn log_failure(codex_home: &Path, what: &str, folder: &Path, result: Result<()>) {
     if let Err(error) = result {
         log_note(
-            &format!("could not {what} {} for the fence: {error:#}", folder.display()),
+            &format!(
+                "could not {what} {} for the fence: {error:#}",
+                folder.display()
+            ),
             Some(&codex_home.join(".sandbox")),
         );
     }
@@ -165,7 +168,9 @@ pub(crate) unsafe fn set_and_spread(folder: &Path, dacl: *const ACL) -> Result<(
     }
     set = set
         && InitializeSecurityDescriptor(new, /*dwrevision*/ 1) != 0
-        && SetSecurityDescriptorDacl(new, /*bdaclpresent*/ 1, dacl, /*bdacldefaulted*/ 0) != 0
+        && SetSecurityDescriptorDacl(
+            new, /*bdaclpresent*/ 1, dacl, /*bdacldefaulted*/ 0,
+        ) != 0
         && SetSecurityDescriptorControl(new, marks, marks) != 0
         && SetKernelObjectSecurity(handle.as_raw_handle() as _, DACL_SECURITY_INFORMATION, new)
             != 0;
@@ -282,9 +287,8 @@ impl Permissions {
     fn stands_alone(&self) -> bool {
         let (mut control, mut revision) = (0, 0);
         self.dacl.is_null()
-            || unsafe {
-                GetSecurityDescriptorControl(self.descriptor, &mut control, &mut revision)
-            } == 0
+            || unsafe { GetSecurityDescriptorControl(self.descriptor, &mut control, &mut revision) }
+                == 0
             || control & SE_DACL_PROTECTED != 0
     }
 }
