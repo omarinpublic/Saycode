@@ -1,64 +1,52 @@
 ---
 source: tui/src/startup_draft_tests.rs
-assertion_line: 144
 expression: "snapshots.join(\"\\n---\\n\")"
 ---
 empty (48 columns):
+∿✓ SayCode  loading                      v<VERSION>
 
-  ∿✓ SayCode (v<VERSION>)
-     loading
-
-
+------------------------------------------------
 › Say what to build or fix, like “a landing pag
-
-  ? for shortcuts
+------------------------------------------------
+  / commands · @ files · ? keys
 ---
 configured (48 columns):
+∿✓ SayCode  workspace                    v<VERSION>
 
-  ∿✓ SayCode (v<VERSION>)
-     workspace
-
-
+------------------------------------------------
 › Say what to build or fix, like “a landing pag
-
-  ? for shortcuts
+------------------------------------------------
+  / commands · @ files · ? keys
 ---
 resuming (48 columns):
-
-  ∿✓ SayCode (v<VERSION>)
-     loading
+∿✓ SayCode  loading                      v<VERSION>
   Resuming session…
-
+------------------------------------------------
 › Say what to build or fix, like “a landing pag
-
-  ? for shortcuts
+------------------------------------------------
+  / commands · @ files · ? keys
 ---
 forking (48 columns):
-
-  ∿✓ SayCode (v<VERSION>)
-     loading
+∿✓ SayCode  loading                      v<VERSION>
   Forking session…
-
+------------------------------------------------
 › draft while loading
-
+------------------------------------------------
 ---
 multiline (48 columns):
+∿✓ SayCode  loading                      v<VERSION>
 
-  ∿✓ SayCode (v<VERSION>)
-     loading
-
-
+------------------------------------------------
 › first startup line
   second startup line
-
+------------------------------------------------
 ---
 narrow (18 columns):
+∿✓ SayCo…  v<VERSION>
 
-  ∿✓ SayCode (v0.…
-     loading
-
-
+------------------
 › first startup
   line
   second startup
   line
+------------------

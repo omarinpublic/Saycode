@@ -10,10 +10,10 @@ Transcript row 38
 Transcript row 39
 Transcript row 40
 
-
+--------------------------------------------------------------------------------
 › draft
-
-  gpt-test default · /tmp/project
+--------------------------------------------------------------------------------
+  Only reads
 
 
 Reading
@@ -24,10 +24,10 @@ Transcript row 33
 Transcript row 34
 Transcript row 35
                              ↓ Back to bottom · esc
-
+--------------------------------------------------------------------------------
 › draft
-
-  gpt-test default · /tmp/project
+--------------------------------------------------------------------------------
+  Only reads
   esc latest
 
 Resized multiline composer
@@ -36,19 +36,19 @@ Transcript row 31
 Transcript row 32
 Transcript row 33
          ↓ Back to bottom · esc
-
+----------------------------------------
 › draft
   second line
   third line
-
-  gpt-test default · /tmp/project
+----------------------------------------
+  Only reads
   esc latest
 
 Tiny terminal
-
+----------------------------------------
 › draft
-
-  gpt-test default · /tmp/project
+----------------------------------------
+  Only reads
   esc latest
 
 Detailed
@@ -59,7 +59,7 @@ Detailed
 
 
 
-
+--------------------------------------------------------------------------------
 › preserved draft
-
-  gpt-test default · /tmp/project
+--------------------------------------------------------------------------------
+  Only reads

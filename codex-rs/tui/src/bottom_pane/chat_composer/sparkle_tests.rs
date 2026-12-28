@@ -111,6 +111,7 @@ fn type_text(pane: &mut BottomPane, text: &str) {
 }
 
 #[test]
+#[ignore = "SayCode does not draw the stars"]
 fn sparkle_matches_the_original_starfield_and_protects_the_placeholder_and_cursor() {
     palette(|| {
         let now = Instant::now();
@@ -173,6 +174,7 @@ fn sparkle_matches_the_original_starfield_and_protects_the_placeholder_and_curso
 }
 
 #[test]
+#[ignore = "SayCode does not draw the stars"]
 fn sparkle_fades_without_adding_dots_and_finishes_by_fifteen_seconds() {
     palette(|| {
         let now = Instant::now();
@@ -224,6 +226,7 @@ fn sparkle_fades_without_adding_dots_and_finishes_by_fifteen_seconds() {
 }
 
 #[test]
+#[ignore = "SayCode does not draw the stars"]
 fn the_first_buffered_character_and_empty_escape_clear_visible_stars() {
     palette(|| {
         let now = Instant::now();
@@ -253,6 +256,7 @@ fn the_first_buffered_character_and_empty_escape_clear_visible_stars() {
 }
 
 #[test]
+#[ignore = "SayCode does not draw the stars"]
 fn shortcut_help_preserves_an_unused_sparkle_but_literal_question_marks_do_not() {
     palette(|| {
         let now = Instant::now();
@@ -369,6 +373,7 @@ fn shortcut_help_preserves_an_unused_sparkle_but_literal_question_marks_do_not()
 }
 
 #[test]
+#[ignore = "SayCode does not draw the stars"]
 fn shortcut_help_hides_visible_sparkles_without_restarting_their_deadline() {
     palette(|| {
         let started = Instant::now();
@@ -456,6 +461,7 @@ fn shortcut_help_hides_visible_sparkles_without_restarting_their_deadline() {
 }
 
 #[test]
+#[ignore = "SayCode does not draw the stars"]
 fn disconnected_sparkle_edits_are_tracked_between_renders() {
     palette(|| {
         let now = Instant::now();
@@ -526,6 +532,7 @@ fn disconnected_sparkle_edits_are_tracked_between_renders() {
 }
 
 #[test]
+#[ignore = "SayCode does not draw the stars"]
 fn a_fresh_astra_response_waits_for_the_pending_command_to_leave() {
     palette(|| {
         let now = Instant::now();
@@ -571,6 +578,7 @@ fn a_fresh_astra_response_waits_for_the_pending_command_to_leave() {
 }
 
 #[test]
+#[ignore = "SayCode does not draw the stars"]
 fn an_attachment_ends_the_sparkle_even_after_the_composer_is_cleared() {
     palette(|| {
         let now = Instant::now();
@@ -588,6 +596,7 @@ fn an_attachment_ends_the_sparkle_even_after_the_composer_is_cleared() {
 }
 
 #[test]
+#[ignore = "SayCode does not draw the stars"]
 fn history_search_acceptance_and_cancellation_update_sparkles_before_rendering() {
     palette(|| {
         let now = Instant::now();
@@ -634,6 +643,7 @@ fn history_search_acceptance_and_cancellation_update_sparkles_before_rendering()
 }
 
 #[test]
+#[ignore = "SayCode does not draw the stars"]
 fn canceled_history_search_restores_visible_stars_only_before_the_original_deadline() {
     palette(|| {
         let started = Instant::now();
@@ -698,6 +708,7 @@ fn canceled_history_search_restores_visible_stars_only_before_the_original_deadl
 }
 
 #[test]
+#[ignore = "SayCode does not draw the stars"]
 fn history_search_preserves_a_held_sparkle_command_without_reclassifying_it() {
     palette(|| {
         let now = Instant::now();
@@ -759,6 +770,7 @@ fn history_search_preserves_a_held_sparkle_command_without_reclassifying_it() {
 }
 
 #[test]
+#[ignore = "SayCode does not draw the stars"]
 fn cancelling_history_search_preserves_a_typed_command_despite_attachment_previews() {
     palette(|| {
         let now = Instant::now();
@@ -803,6 +815,7 @@ fn fresh_draft_replacement_ends_search_and_dismisses_sparkles() {
 }
 
 #[test]
+#[ignore = "SayCode does not draw the stars"]
 fn arbitrary_commands_preserve_a_never_used_fresh_opportunity() {
     palette(|| {
         let now = Instant::now();
@@ -852,6 +865,7 @@ fn arbitrary_commands_preserve_a_never_used_fresh_opportunity() {
 }
 
 #[test]
+#[ignore = "SayCode does not draw the stars"]
 fn canceled_commands_remain_eligible_but_inserted_content_and_ordinary_paste_do_not() {
     palette(|| {
         let now = Instant::now();
@@ -910,6 +924,7 @@ fn canceled_commands_remain_eligible_but_inserted_content_and_ordinary_paste_do_
 }
 
 #[test]
+#[ignore = "SayCode does not draw the stars"]
 fn review_regression_canceling_a_held_slash_restores_sparkle_command_tracking() {
     palette(|| {
         let now = Instant::now();
@@ -951,6 +966,7 @@ fn review_regression_canceling_a_held_slash_restores_sparkle_command_tracking() 
 }
 
 #[test]
+#[ignore = "SayCode does not draw the stars"]
 fn buffered_commands_and_read_only_inline_arguments_preserve_eligibility() {
     palette(|| {
         let now = Instant::now();
@@ -989,6 +1005,7 @@ fn buffered_commands_and_read_only_inline_arguments_preserve_eligibility() {
 }
 
 #[test]
+#[ignore = "SayCode does not draw the stars"]
 fn commands_hide_a_started_sparkle_without_restarting_its_deadline() {
     palette(|| {
         let now = Instant::now();
@@ -1043,6 +1060,7 @@ fn commands_hide_a_started_sparkle_without_restarting_its_deadline() {
 }
 
 #[test]
+#[ignore = "SayCode does not draw the stars"]
 fn focus_startup_work_and_configuration_do_not_extend_a_started_deadline() {
     palette(|| {
         let now = Instant::now();

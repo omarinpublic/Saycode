@@ -2,11 +2,9 @@
 source: tui/src/app/sidebar_agent_status_tests.rs
 expression: "crate::chatwidget::tests::helpers::normalize_agent_center_snapshot(screen.replace(&child.to_string(),\n\"[agent id]\"))"
 ---
-                                                                                                                       │ reviewer     ×                                          +
-  ∿✓ SayCode (v0.0.0)                                                                                                  │esc back to agents · Watch only
-     /tmp/project                                                                                                      │
-                                                                                                                       │  ∿✓ SayCode (v0.0.0)
-  To get started, describe a task or try one of these commands:                                                        │     /
+∿✓ SayCode  project                                                                                             v0.0.0 │ reviewer     ×                                          +
+                                                                                                                       │esc back to agents · Watch only
+  To get started, describe a task or try one of these commands:                                                        │∿✓ SayCode  /                                        v0.0.0
                                                                                                                        │
   /init - create an AGENTS.md file with instructions for SayCode                                                       │
   /status - show current session configuration                                                                         │› Review result
@@ -18,7 +16,9 @@ expression: "crate::chatwidget::tests::helpers::normalize_agent_center_snapshot(
                                                                                                                        │
                                                                                                                        │
                                                                                                                        │
+                                                                                                                       │
+                                                                                                                       │
 ›                                                                                                                      │
                                                                                                                        │
-  GPT-6.2-Sol default · /tmp/project                                                                                   │
+  Only reads                                                                                                           │
                                                                                                                        │↑/↓ read · f3 find · ⌃x [ select

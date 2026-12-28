@@ -22,8 +22,7 @@ pub(crate) fn is_startup_cell(cell: &dyn HistoryCell) -> bool {
             .as_any()
             .is::<history_cell::UpdateAvailableHistoryCell>()
         || cell.as_any().is::<history_cell::SessionNoticeCell>()
-        || cell
-            .as_any()
-            .downcast_ref::<history_cell::WarningHistoryCell>()
-            .is_some_and(|warning| warning.server_version_notice)
+        // SayCode: a warning at the start is counted beside the message box and says nothing in the
+        // conversation, so the opening screen stays (the light fence tells so at every start).
+        || cell.as_any().is::<history_cell::WarningHistoryCell>()
 }

@@ -4,62 +4,50 @@ expression: "snapshots.join(\"\\n---\\n\")"
 ---
 resume lookup fallback:
 before:
-
-  ∿✓ SayCode (v<VERSION>)
-     loading
+∿✓ SayCode  loading                      v<VERSION>
   Resuming session…
-
+------------------------------------------------
 › draft while loading
-
+------------------------------------------------
 after:
+∿✓ SayCode  loading                      v<VERSION>
 
-  ∿✓ SayCode (v<VERSION>)
-     loading
-
-
+------------------------------------------------
 › draft while loading
-
+------------------------------------------------
 ---
 fork lookup fallback:
 before:
-
-  ∿✓ SayCode (v<VERSION>)
-     loading
+∿✓ SayCode  loading                      v<VERSION>
   Forking session…
-
+------------------------------------------------
 › draft while loading
-
+------------------------------------------------
 after:
+∿✓ SayCode  loading                      v<VERSION>
 
-  ∿✓ SayCode (v<VERSION>)
-     loading
-
-
+------------------------------------------------
 › draft while loading
-
+------------------------------------------------
 ---
 resume picker cancellation:
 before:
 hidden while picker owns input
 after:
+∿✓ SayCode  loading                      v<VERSION>
 
-  ∿✓ SayCode (v<VERSION>)
-     loading
-
-
+------------------------------------------------
 › Say what to build or fix, like “a landing pag
-
-  ? for shortcuts
+------------------------------------------------
+  / commands · @ files · ? keys
 ---
 fork picker cancellation:
 before:
 hidden while picker owns input
 after:
+∿✓ SayCode  loading                      v<VERSION>
 
-  ∿✓ SayCode (v<VERSION>)
-     loading
-
-
+------------------------------------------------
 › Say what to build or fix, like “a landing pag
-
-  ? for shortcuts
+------------------------------------------------
+  / commands · @ files · ? keys

@@ -476,7 +476,7 @@ async fn status_permissions_non_default_workspace_write_uses_workspace_label() {
 
     assert_eq!(
         permissions_text_for(&config).as_deref(),
-        Some("Custom (workspace with network access, Ask for approval)")
+        Some("Custom (workspace with network access, Works freely)")
     );
 }
 
@@ -499,7 +499,7 @@ async fn status_permissions_named_read_only_profile_shows_builtin_label() {
 
     assert_eq!(
         permissions_text_for(&config).as_deref(),
-        Some("Read Only (Ask for approval)")
+        Some("Read Only (Works freely)")
     );
 }
 
@@ -529,7 +529,7 @@ async fn status_permissions_read_only_profile_shows_additional_writable_roots() 
 
     assert_eq!(
         permissions_text_for(&config).as_deref(),
-        Some("Read Only (Ask for approval)")
+        Some("Read Only (Works freely)")
     );
 }
 
@@ -552,7 +552,7 @@ async fn status_permissions_named_workspace_profile_shows_builtin_label() {
 
     assert_eq!(
         permissions_text_for(&config).as_deref(),
-        Some("Workspace (Ask for approval)")
+        Some("Workspace (Works freely)")
     );
 }
 
@@ -605,7 +605,7 @@ async fn status_permissions_named_profile_shows_additional_writable_roots() {
 
     assert_eq!(
         permissions_text_for(&config).as_deref(),
-        Some("Workspace (Ask for approval)")
+        Some("Workspace (Works freely)")
     );
 }
 
@@ -635,7 +635,7 @@ async fn status_permissions_workspace_roots_show_additional_directories() {
     assert_eq!(
         permissions_text_for(&config),
         Some(format!(
-            "Workspace [{}] (Ask for approval)",
+            "Workspace [{}] (Works freely)",
             extra_root.display()
         ))
     );
@@ -671,7 +671,7 @@ async fn status_permissions_workspace_roots_include_profile_defined_directories(
     assert_eq!(
         permissions_text_for(&config),
         Some(format!(
-            "Workspace [{}] (Ask for approval)",
+            "Workspace [{}] (Works freely)",
             profile_root.display()
         ))
     );
@@ -701,7 +701,7 @@ async fn status_permissions_broadened_workspace_profile_shows_builtin_label() {
 
     assert_eq!(
         permissions_text_for(&config).as_deref(),
-        Some("Workspace with network access (Ask for approval)")
+        Some("Workspace with network access (Works freely)")
     );
 }
 
@@ -719,7 +719,7 @@ async fn status_permissions_user_defined_profile_shows_name() {
 
     assert_eq!(
         permissions_text_for(&config).as_deref(),
-        Some("Profile locked (read-only, Ask for approval)")
+        Some("Profile locked (read-only, Works freely)")
     );
 }
 
@@ -945,7 +945,7 @@ async fn status_permissions_full_disk_managed_with_network_is_danger_full_access
 
     assert_eq!(
         permissions_text_for(&config).as_deref(),
-        Some("Custom (danger-full-access, Ask for approval)")
+        Some("Custom (danger-full-access, Works freely)")
     );
 }
 
@@ -968,7 +968,7 @@ async fn status_permissions_full_disk_managed_without_network_is_external_sandbo
 
     assert_eq!(
         permissions_text_for(&config).as_deref(),
-        Some("Custom (external-sandbox, Ask for approval)")
+        Some("Custom (external-sandbox, Works freely)")
     );
 }
 
@@ -2417,7 +2417,7 @@ async fn status_permissions_include_executor_profile_root() {
 
     assert_snapshot!(
         permissions_text_for_width(&config, /*width*/ 160).expect("permissions line"),
-        @r"Profile executor (workspace [\\server\share\foreign], Ask for approval)"
+        @r"Profile executor (workspace [\\server\share\foreign], Works freely)"
     );
 }
 

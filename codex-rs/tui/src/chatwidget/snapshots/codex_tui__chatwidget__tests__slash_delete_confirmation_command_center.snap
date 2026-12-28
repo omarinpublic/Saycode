@@ -2,10 +2,10 @@
 source: tui/src/chatwidget/tests/slash_commands.rs
 expression: popup
 ---
-      Delete this session?
+----  Delete this session?                                                  ----
 › Sa  Also deletes subagents and saved side chats. Cannot be undone.
-
-  GP
+----                                                                        ----
+  On
     › 1. No, keep this session                     Return to the current
                                                    session
       2. Yes, delete and return to command center  Permanently delete this

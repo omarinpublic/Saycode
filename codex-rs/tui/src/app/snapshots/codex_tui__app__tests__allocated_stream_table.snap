@@ -2,6 +2,7 @@
 source: tui/src/app/tests.rs
 expression: normalize_snapshot_paths(frame.as_str())
 ---
+
 history-33
 
 history-34
@@ -21,8 +22,7 @@ history-39
    one two three four    red blue green
    five six seven        white orange
 
-
+--------------------------------------------
 › Say what to build or fix, like “a landing
-
-  gpt-test default · /tmp/project
-  ? for shortcuts
+--------------------------------------------
+  / commands · @ files · ? keys

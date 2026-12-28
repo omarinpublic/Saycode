@@ -8,6 +8,7 @@ use pretty_assertions::assert_eq;
 use pretty_assertions::assert_ne;
 
 #[tokio::test]
+#[ignore = "SayCode does not draw the stars"]
 async fn ordinary_and_prepared_image_submissions_consume_the_sparkle_before_rendering() {
     let image = UserInput::Image {
         image: ImageReference::Inline {

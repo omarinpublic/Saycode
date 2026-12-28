@@ -1272,7 +1272,7 @@ pub(super) fn permissions_display(config: &Config) -> String {
         return words.to_string();
     }
     if permission_profile == PermissionProfile::Disabled {
-        return "Full Access".to_string();
+        return "Full access".to_string();
     }
 
     "Custom permissions".to_string()
@@ -1283,7 +1283,7 @@ fn approval_mode_display(config: &Config) -> String {
     if approval_policy == AskForApproval::OnRequest {
         return match config.approvals_reviewer {
             ApprovalsReviewer::AutoReview => "Approve for me".to_string(),
-            ApprovalsReviewer::User => "Ask for approval".to_string(),
+            ApprovalsReviewer::User => "Works freely".to_string(),
         };
     }
 

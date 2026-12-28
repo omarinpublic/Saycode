@@ -52,7 +52,7 @@ async fn clipped_full_access_confirmation_discloses_hidden_warning_text() {
         assert!(complete.contains("without your approval"));
         if specialty.is_some() {
             assert!(complete.contains("Cyber models carry a higher risk"));
-            assert!(complete.contains("Ask for approval"));
+            assert!(complete.contains("Works freely"));
         } else {
             assert!(complete.contains("risk of data loss"));
         }

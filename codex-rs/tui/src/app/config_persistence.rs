@@ -785,7 +785,7 @@ impl App {
                     ));
                     feature_config.approvals_reviewer = ApprovalsReviewer::User;
                     if previous_approvals_reviewer != ApprovalsReviewer::User {
-                        permissions_history_label = Some("Ask for approval");
+                        permissions_history_label = Some("Works freely");
                     }
                 }
                 approvals_reviewer_override = Some(feature_config.approvals_reviewer);

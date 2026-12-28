@@ -8,8 +8,8 @@ expression: "normalize_snapshot_paths(render_bottom_popup(&chat, 70))"
 › 1. Notify owner
 
   Press a number to choose
-
+----------------------------------------------------------------------
 › Say what to build or fix, like “a landing page for my bakery”
-
-  test-model-a default · /tmp/project
-  ? for shortcuts
+----------------------------------------------------------------------
+  Only reads
+  / commands · @ files · ? keys

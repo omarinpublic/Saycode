@@ -5,14 +5,14 @@ expression: "format!(\"{buf:?}\")"
 Buffer {
     area: Rect { x: 0, y: 0, width: 80, height: 10 },
     content: [
-        "  /model     choose what model and reasoning effort to use                      ",
+        "  /model     choose what does the work: SayCode, or your own plan or key        ",
         "› /memories  configure memory use and generation                                ",
         "  /mention   mention a file                                                     ",
         "  /mcp       list MCP tools; /mcp verbose or /mcp login <name> [--environment   ",
         "             <id>]                                                              ",
-        "                                                                                ",
+        "--------------------------------------------------------------------------------",
         "› /m                                                                            ",
-        "                                                                                ",
+        "--------------------------------------------------------------------------------",
         "  model · high · fast                                                           ",
         "                                                                                ",
     ],
@@ -21,7 +21,7 @@ Buffer {
         x: 3, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: BOLD,
         x: 4, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
         x: 13, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: DIM,
-        x: 58, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
+        x: 72, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
         x: 0, y: 1, fg: Reset, bg: Reset, underline: Reset, modifier: BOLD | REVERSED,
         x: 13, y: 1, fg: Reset, bg: Reset, underline: Reset, modifier: REVERSED,
         x: 48, y: 1, fg: Reset, bg: Reset, underline: Reset, modifier: BOLD | REVERSED,
@@ -36,7 +36,10 @@ Buffer {
         x: 77, y: 3, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
         x: 13, y: 4, fg: Reset, bg: Reset, underline: Reset, modifier: DIM,
         x: 18, y: 4, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
+        x: 0, y: 5, fg: Reset, bg: Reset, underline: Reset, modifier: DIM,
         x: 0, y: 6, fg: Reset, bg: Reset, underline: Reset, modifier: BOLD,
         x: 1, y: 6, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
+        x: 0, y: 7, fg: Reset, bg: Reset, underline: Reset, modifier: DIM,
+        x: 0, y: 8, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
     ]
 }

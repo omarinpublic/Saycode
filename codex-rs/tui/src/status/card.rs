@@ -700,7 +700,7 @@ fn status_permissions_label(
             if permission_profile == &PermissionProfile::Disabled =>
         {
             return if approval_policy == AskForApproval::Never {
-                "Full Access".to_string()
+                "Full access".to_string()
             } else {
                 format!("No Sandbox ({approval})")
             };
@@ -724,7 +724,7 @@ fn status_permissions_label(
     if approval_policy == AskForApproval::Never
         && permission_profile == &PermissionProfile::Disabled
     {
-        return "Full Access".to_string();
+        return "Full access".to_string();
     }
     let sandbox = decorate_workspace_sandbox_label(sandbox, workspace_root_suffix);
     format!("Custom ({sandbox}, {approval})")
@@ -745,7 +745,7 @@ fn status_approval_label(
     if approval_policy == AskForApproval::OnRequest {
         return match approvals_reviewer {
             ApprovalsReviewer::AutoReview => "Approve for me".to_string(),
-            ApprovalsReviewer::User => "Ask for approval".to_string(),
+            ApprovalsReviewer::User => "Works freely".to_string(),
         };
     }
 

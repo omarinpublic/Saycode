@@ -14,7 +14,8 @@ Before account change:
   enter select · esc back
 
 After account change:
+--------------------------------------------------------------------------------
 › Say what to build or fix, like “a landing page for my bakery”
-
-  GPT-5.6-Sol default · /tmp/project
-  ? for shortcuts
+--------------------------------------------------------------------------------
+  Only reads
+  / commands · @ files · ? keys

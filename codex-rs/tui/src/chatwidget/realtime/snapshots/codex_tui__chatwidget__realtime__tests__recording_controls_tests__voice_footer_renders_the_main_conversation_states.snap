@@ -3,54 +3,60 @@ source: tui/src/chatwidget/realtime/recording_controls_tests.rs
 expression: "states.join(\"\\n\\n\")"
 ---
 connecting:
+--------------------------------------------------------------------------------
  voice ◌ connecting                                                 /voice stop
 
 › Say what to build or fix, like “a landing page for my bakery”
-
+--------------------------------------------------------------------------------
   status line stays visible
-  ? for shortcuts
+  / commands · @ files · ? keys
 
 listening:
+--------------------------------------------------------------------------------
  voice ● listening                                      f9 mute     /voice stop
    mic ▁▁▁▁▁▁  saycode ▁▁▁▁▁▁
 
 › Say what to build or fix, like “a landing page for my bakery”
-
+--------------------------------------------------------------------------------
   status line stays visible
-  ? for shortcuts
+  / commands · @ files · ? keys
 
 speaking:
+--------------------------------------------------------------------------------
  voice ● speaking                                       f9 mute     /voice stop
    mic ▁▁▇▇▇▇  saycode ▁▁████
 
 › Say what to build or fix, like “a landing page for my bakery”
-
+--------------------------------------------------------------------------------
   status line stays visible
-  ? for shortcuts
+  / commands · @ files · ? keys
 
 muted:
+--------------------------------------------------------------------------------
  voice ◌ muted                                          f9 unmute   /voice stop
    mic ▁▁▁▁▁▁  saycode ▁▁▇▇▇▇
 
 › Say what to build or fix, like “a landing page for my bakery”
-
+--------------------------------------------------------------------------------
   status line stays visible
-  ? for shortcuts
+  / commands · @ files · ? keys
 
 transcript:
+--------------------------------------------------------------------------------
  voice ● speaking                                       f9 mute     /voice stop
    mic ▁▁▄▄▄▄  saycode ▁▁▄▄▄▄
 
 › Say what to build or fix, like “a landing page for my bakery”
-
+--------------------------------------------------------------------------------
   status line stays visible
-  ? for shortcuts
+  / commands · @ files · ? keys
 
 interrupted:
+--------------------------------------------------------------------------------
  voice ● heard                                          f9 mute     /voice stop
    mic ▁▁▄▄▄▄  saycode ▁▁▄▄▄▄
 
 › Say what to build or fix, like “a landing page for my bakery”
-
+--------------------------------------------------------------------------------
   status line stays visible
-  ? for shortcuts
+  / commands · @ files · ? keys

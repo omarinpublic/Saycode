@@ -2,12 +2,12 @@
 source: tui/src/chatwidget/tests/permissions.rs
 expression: popup
 ---
-  Set up the SayCode agent sandbox to protect your files and control network access. Learn more
+  SayCode keeps its commands inside your project. How strongly should Windows hold them there?
   <https://getsaywork.com/saycode>
 
 
-› 1. Set up default sandbox (requires Administrator permissions)
-  2. Use non-admin sandbox (higher risk if prompt injected)
+  1. Set up the full protection (Windows asks an administrator once)
+› 2. Keep the light protection (it holds commands back less)
   3. Quit
 
   enter select · esc back

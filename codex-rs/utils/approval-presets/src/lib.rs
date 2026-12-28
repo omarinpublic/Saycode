@@ -29,7 +29,7 @@ pub fn builtin_approval_presets() -> Vec<ApprovalPreset> {
     vec![
         ApprovalPreset {
             id: "read-only",
-            label: "Read Only",
+            label: "Only reads",
             description: "SayCode can read files in the current workspace. Approval is required to edit files or access the internet.",
             approval: AskForApproval::OnRequest,
             active_permission_profile: ActivePermissionProfile::new(
@@ -39,7 +39,7 @@ pub fn builtin_approval_presets() -> Vec<ApprovalPreset> {
         },
         ApprovalPreset {
             id: "auto",
-            label: "Default",
+            label: "Works freely",
             description: "SayCode can read and edit files in the current workspace, and run commands. Approval is required to access the internet or edit other files. (Identical to Agent mode)",
             approval: AskForApproval::OnRequest,
             active_permission_profile: ActivePermissionProfile::new(
@@ -49,7 +49,7 @@ pub fn builtin_approval_presets() -> Vec<ApprovalPreset> {
         },
         ApprovalPreset {
             id: "full-access",
-            label: "Full Access",
+            label: "Full access",
             description: "SayCode can edit files outside this workspace and access the internet without asking for approval. Exercise caution when using.",
             approval: AskForApproval::Never,
             active_permission_profile: ActivePermissionProfile::new(

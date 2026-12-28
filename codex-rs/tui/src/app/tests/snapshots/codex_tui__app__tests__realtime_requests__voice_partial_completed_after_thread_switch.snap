@@ -3,21 +3,21 @@ source: tui/src/app/tests/realtime_requests.rs
 expression: "normalize_voice_snapshot_directory(&format!(\"Other task:\\n{other_ui}\\nRestored owner:\\n{}\\n{rendered}\",\nrender_bottom_popup(&app.chat_widget, 80)), &app.config.cwd,)"
 ---
 Other task:
+--------------------------------------------------------------------------------
 › Say what to build or fix, like “a landing page for my bakery”
-
-  gpt-test default · /tmp/project
-  ? for shortcuts
+--------------------------------------------------------------------------------
+  Only reads
+  / commands · @ files · ? keys
 Restored owner:
+--------------------------------------------------------------------------------
  voice ● listening                                      f9 mute     /voice stop
    mic ▁▁▁▁▁▁  saycode ▁▁▁▁▁▁
 
 › Say what to build or fix, like “a landing page for my bakery”
-
-  gpt-test default · /tmp/project
-  ? for shortcuts
-
-  ∿✓ SayCode (v0.0.0)
-     /tmp/project
+--------------------------------------------------------------------------------
+  Only reads
+  / commands · @ files · ? keys
+∿✓ SayCode  project                                                      v0.0.0
 
   To get started, describe a task or try one of these commands:
 

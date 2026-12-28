@@ -2,10 +2,10 @@
 source: tui/src/app/tests/background_exit_tests.rs
 expression: "render_bottom_popup(&app.chat_widget, 90)"
 ---
-           Quit and stop running sessions?
+---------  Quit and stop running sessions?                                       ---------
 › Say wha  Quitting this TUI will stop its running sessions.
-
-  GPT-5.6
+---------                                                                        ---------
+  Only re
          › 1. Stay in SayCode
            2. Stop sessions and quit
 

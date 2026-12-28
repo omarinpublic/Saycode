@@ -5,11 +5,9 @@ expression: frames
 before onboarding: hidden (0x0 viewport)
 ---
 after onboarding:
+∿✓ SayCode  loading                                                      v<VERSION>
 
-  ∿✓ SayCode (v<VERSION>)
-     loading
-
-
+--------------------------------------------------------------------------------
 › Say what to build or fix, like “a landing page for my bakery”
-
-  ? for shortcuts
+--------------------------------------------------------------------------------
+  / commands · @ files · ? keys

@@ -339,11 +339,17 @@ impl ChatComposer {
             footer.wanted_hints = 1;
         }
         let mut footer = footer.allocate(available, wanted_status);
-        let beside_status =
-            (options.separate_status_line && footer.status == 1 && footer.hints == 1)
-                .then(|| self.hints_beside_status(width, options))
-                .flatten();
+        // One row is what this asks for when both sides fit in it, so one row must be drawn with both sides too.
+        let one_row = available == 1 && footer.status + footer.hints == 1;
+        let beside_status = (options.separate_status_line
+            && self.footer.status_line_enabled
+            && !options.is_dialog_backdrop
+            && !find_active
+            && (one_row || footer.status == 1 && footer.hints == 1))
+            .then(|| self.hints_beside_status(width, options))
+            .flatten();
         if beside_status.is_some() {
+            footer.status = 1;
             footer.hints = 0;
         }
         ComposerRows {

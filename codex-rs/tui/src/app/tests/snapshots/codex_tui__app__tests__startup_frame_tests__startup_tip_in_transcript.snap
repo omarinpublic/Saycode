@@ -3,9 +3,7 @@ source: tui/src/app/tests/startup_frame_tests.rs
 expression: "normalize_snapshot_paths(normalize_agent_center_snapshot(snapshots.join(\"\\n\\n\")))"
 ---
 80 columns
-
-  ∿✓ SayCode (v0.0.0)
-     /tmp/project
+∿✓ SayCode  project                                                      v0.0.0
 
 • Conversation continues here.
 
@@ -19,15 +17,15 @@ expression: "normalize_snapshot_paths(normalize_agent_center_snapshot(snapshots.
 
 
 
-› Say what to build or fix, like “a landing page for my bakery”
 
-  GPT-5.6-Sol default · /tmp/project
-  ? for shortcuts
+
+--------------------------------------------------------------------------------
+› Say what to build or fix, like “a landing page for my bakery”
+--------------------------------------------------------------------------------
+  / commands · @ files · ? keys
 
 32 columns
-
-  ∿✓ SayCode (v0.0.0)
-     /tmp/project
+∿✓ SayCode  project      v0.0.0
 
 • Conversation continues here.
 
@@ -40,8 +38,10 @@ expression: "normalize_snapshot_paths(normalize_agent_center_snapshot(snapshots.
 
 
 
-› Say what to build or fix, lik
 
+--------------------------------
+› Say what to build or fix, lik
+--------------------------------
   GPT-5.6-Sol default · /tmp/
   project
-  ? for shortcuts
+  / commands · @ files · ? keys

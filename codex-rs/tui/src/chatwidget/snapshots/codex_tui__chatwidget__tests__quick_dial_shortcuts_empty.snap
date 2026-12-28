@@ -8,8 +8,8 @@ expression: "render_bottom_popup(&chat, 100)"
 
   n · new   s · from settings   e · edit   d · delete   esc · close
 
-
+----------------------------------------------------------------------------------------------------
 › Say what to build or fix, like “a landing page for my bakery”
-
+----------------------------------------------------------------------------------------------------
   GPT-5.5 default · /tmp/project
-  ? for shortcuts
+  / commands · @ files · ? keys

@@ -2,7 +2,8 @@
 source: tui/src/chatwidget/tests/security_setup_tests.rs
 expression: rendered
 ---
+----------------------------------------------------------------------
 › Say what to build or fix, like “a landing page for my bakery”
-
-  test-model-a default · /tmp/project
-  ? for shortcuts
+----------------------------------------------------------------------
+  Only reads
+  / commands · @ files · ? keys

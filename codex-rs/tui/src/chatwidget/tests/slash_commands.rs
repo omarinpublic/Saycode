@@ -466,7 +466,7 @@ async fn queued_slash_menu_cancel_drains_next_input() {
     .await;
     assert_cancelled_queued_menu_drains_next_input(
         "/permissions   ",
-        "Update Model Permissions",
+        "What SayCode may do",
         KeyEvent::new(KeyCode::Char('c'), KeyModifiers::CONTROL),
     )
     .await;

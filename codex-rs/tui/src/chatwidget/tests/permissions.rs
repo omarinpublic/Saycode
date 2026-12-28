@@ -571,7 +571,7 @@ async fn profile_permissions_selection_emits_named_profile_event_only() {
                 approval_policy: Some(AskForApproval::OnRequest),
                 approvals_reviewer: Some(ApprovalsReviewer::User),
                 display_label,
-            }) if profile_id == ":workspace" && display_label == "Ask for approval"
+            }) if profile_id == ":workspace" && display_label == "Works freely"
         ));
     }
 }
@@ -782,7 +782,7 @@ async fn profile_permissions_full_access_always_opens_confirmation() {
             }),
         } if preset.id == "full-access"
             && profile_id == BUILT_IN_PERMISSION_PROFILE_DANGER_FULL_ACCESS
-            && display_label == "Full Access"
+            && display_label == "Full access"
     ));
 }
 
@@ -799,7 +799,7 @@ async fn approvals_selection_popup_snapshot_windows_degraded_sandbox() {
 
     let popup = render_bottom_popup(&chat, /*width*/ 80);
     assert!(
-        popup.contains("Ask for approval (non-admin sandbox)"),
+        popup.contains("Works freely (non-admin sandbox)"),
         "expected degraded sandbox label in approvals popup: {popup}"
     );
     assert!(
@@ -832,7 +832,7 @@ async fn preset_matching_accepts_workspace_write_with_extra_roots() {
             cwd.as_path(),
             &preset
         ),
-        "WorkspaceWrite with extra roots should still match the Ask for approval preset"
+        "WorkspaceWrite with extra roots should still match the Works freely preset"
     );
     assert!(
         !ChatWidget::preset_matches_current(
@@ -1377,7 +1377,7 @@ async fn approvals_popup_navigation_skips_disabled() {
     // Ensure the popup remains open and no selection actions were sent.
     let screen = render_bottom_popup(&chat, /*width*/ 80);
     assert!(
-        screen.contains("Update Model Permissions"),
+        screen.contains("What SayCode may do"),
         "popup should remain open after selecting a disabled entry"
     );
     assert!(
@@ -1742,7 +1742,7 @@ async fn permissions_selection_can_disable_auto_review() {
             event,
             AppEvent::UpdateApprovalsReviewer(ApprovalsReviewer::User)
         )),
-        "expected selecting Ask for approval from Approve for me to switch back to manual approval review: {events:?}"
+        "expected selecting Works freely from Approve for me to switch back to manual approval review: {events:?}"
     );
     assert!(
         !events
@@ -1786,7 +1786,7 @@ async fn permissions_selection_sends_approvals_reviewer_in_override_turn_context
         popup
             .lines()
             .any(|line| line.contains("Approve for me") && line.contains('›')),
-        "expected one Down from Ask for approval to select Approve for me: {popup}"
+        "expected one Down from Works freely to select Approve for me: {popup}"
     );
     chat.handle_key_event(KeyEvent::from(KeyCode::Enter));
 
@@ -1873,7 +1873,7 @@ async fn permissions_full_access_history_cell_emitted_only_after_confirmation() 
 
     let popup = render_bottom_popup(&chat, /*width*/ 80);
     assert!(
-        popup.contains("Enable full access?"),
+        popup.contains("Switch on Full access?"),
         "expected full access confirmation popup, got: {popup}"
     );
 
@@ -1890,7 +1890,7 @@ async fn permissions_full_access_history_cell_emitted_only_after_confirmation() 
         lines_to_single_string(&cells_after_confirmation[0])
     };
     assert!(
-        rendered.contains("Permissions updated to Full Access"),
+        rendered.contains("Permissions updated to Full access"),
         "expected full access update history message, got: {rendered}"
     );
 }

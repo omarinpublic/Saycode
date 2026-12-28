@@ -21,8 +21,8 @@ expression: normalize_snapshot_paths(buffer_text(buffer))
   │                                                                      │
   └──────────────────────────────────────────────────────────────────────┘
   /keymap customize
-
+--------------------------------------------------------------------------------
 › Say what to build or fix, like “a landing page for my bakery”
-
-  gpt-test default · /tmp/project
+--------------------------------------------------------------------------------
+  Only reads
   ? / esc close

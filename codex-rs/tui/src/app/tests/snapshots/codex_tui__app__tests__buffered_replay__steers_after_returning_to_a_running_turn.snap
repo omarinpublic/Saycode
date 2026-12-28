@@ -12,8 +12,8 @@ expression: "normalize_snapshot_paths(render_bottom_popup(&app.chat_widget, 80))
 • Queued follow-up inputs
   ↳ follow-up
     ⇧← edit last queued message
-
+--------------------------------------------------------------------------------
 › Say what to build or fix, like “a landing page for my bakery”
-
-  gpt-test default · /tmp/project
-  ? for shortcuts
+--------------------------------------------------------------------------------
+  Only reads
+  / commands · @ files · ? keys

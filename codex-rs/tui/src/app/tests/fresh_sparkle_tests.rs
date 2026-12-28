@@ -87,6 +87,7 @@ async fn choose_model(
 }
 
 #[tokio::test]
+#[ignore = "SayCode does not draw the stars"]
 async fn only_a_confirmed_empty_new_task_shows_the_sparkle() -> Result<()> {
     for scenario in [
         "fresh",
@@ -139,6 +140,7 @@ async fn only_a_confirmed_empty_new_task_shows_the_sparkle() -> Result<()> {
 }
 
 #[tokio::test]
+#[ignore = "SayCode does not draw the stars"]
 async fn disconnected_sparkle_input_routed_by_app_consumes_the_opportunity_without_drawing()
 -> Result<()> {
     for model in ["gpt-5.5", "gpt-6-astra"] {
@@ -187,6 +189,7 @@ async fn disconnected_sparkle_input_routed_by_app_consumes_the_opportunity_witho
 }
 
 #[tokio::test]
+#[ignore = "SayCode does not draw the stars"]
 async fn commands_can_precede_the_sparkle_but_inserted_or_typed_drafts_cannot() -> Result<()> {
     for earlier_input in [
         "",
@@ -281,6 +284,7 @@ async fn commands_can_precede_the_sparkle_but_inserted_or_typed_drafts_cannot() 
 }
 
 #[tokio::test]
+#[ignore = "SayCode does not draw the stars"]
 async fn overlays_shortcuts_and_key_chords_leave_the_main_sparkle_untouched() -> Result<()> {
     let (mut app, _events, _ops) = make_test_app_with_channels().await;
     app.local_settings.tui.animations = true;
@@ -345,6 +349,7 @@ async fn overlays_shortcuts_and_key_chords_leave_the_main_sparkle_untouched() ->
 }
 
 #[tokio::test]
+#[ignore = "SayCode does not draw the stars"]
 async fn a_command_pending_on_fresh_astra_start_can_finish_before_the_sparkle() -> Result<()> {
     for (command, visible_after) in [("/status", true), ("/mention", false)] {
         let (mut app, _events, _ops) = make_test_app_with_channels().await;
@@ -370,6 +375,7 @@ async fn a_command_pending_on_fresh_astra_start_can_finish_before_the_sparkle() 
 }
 
 #[tokio::test]
+#[ignore = "SayCode does not draw the stars"]
 async fn only_confirmed_picker_model_changes_can_arm_the_sparkle() -> Result<()> {
     for completion in [
         "esc",
@@ -477,6 +483,7 @@ async fn only_confirmed_picker_model_changes_can_arm_the_sparkle() -> Result<()>
 }
 
 #[tokio::test]
+#[ignore = "SayCode does not draw the stars"]
 async fn astra_picker_confirms_the_model_at_application_after_an_automatic_update() -> Result<()> {
     let mut snapshots = Vec::new();
     for (picker, key, switches_away) in [
@@ -649,6 +656,7 @@ fn astra_picker_xhigh_applies_on_a_bounded_stack() -> Result<()> {
 }
 
 #[tokio::test]
+#[ignore = "SayCode does not draw the stars"]
 async fn session_only_astra_picker_shows_stars_only_on_an_untouched_task() -> Result<()> {
     let (mut app, mut events, _ops) = make_test_app_with_channels().await;
     app.config.model = Some("gpt-5.5".into());
@@ -739,6 +747,7 @@ async fn session_only_astra_picker_shows_stars_only_on_an_untouched_task() -> Re
 }
 
 #[tokio::test]
+#[ignore = "SayCode does not draw the stars"]
 async fn a_read_only_command_can_return_to_active_stars_but_mention_ends_them() -> Result<()> {
     let (mut app, _events, _ops) = make_test_app_with_channels().await;
     app.local_settings.tui.animations = true;
@@ -768,6 +777,7 @@ async fn a_read_only_command_can_return_to_active_stars_but_mention_ends_them() 
 }
 
 #[tokio::test]
+#[ignore = "SayCode does not draw the stars"]
 async fn early_input_and_real_work_consume_the_sparkle() -> Result<()> {
     for scenario in ["untouched", "typed_then_erased", "paste", "turn", "review"] {
         let (mut app, _events, _ops) = make_test_app_with_channels().await;

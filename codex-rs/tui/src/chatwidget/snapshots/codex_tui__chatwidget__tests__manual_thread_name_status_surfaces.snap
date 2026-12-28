@@ -5,8 +5,9 @@ expression: "normalize_snapshot_paths(format!(\"transcript:\\n{transcript}\\nfoo
 transcript:
 
 footer:
+--------------------------------------------------------------------------------
 › Say what to build or fix, like “a landing page for my bakery”
-
-  GPT-5.6-Sol default · /tmp/project · review-fix
-  ? for shortcuts
+--------------------------------------------------------------------------------
+  Only reads · review-fix
+  / commands · @ files · ? keys
 title: review-fix | project

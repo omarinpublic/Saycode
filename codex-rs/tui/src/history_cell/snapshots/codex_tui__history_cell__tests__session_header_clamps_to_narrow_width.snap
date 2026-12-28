@@ -1,9 +1,6 @@
 ---
 source: tui/src/history_cell/tests.rs
-assertion_line: 1867
 expression: "render_lines(&lines).join(\"\\n\")"
 ---
-
-  ∿✓ SayCode (vtest)
-     project
+∿✓ SayCode  project                   vtest
   permissions: YOLO mode

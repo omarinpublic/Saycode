@@ -2,12 +2,12 @@
 source: tui/src/chatwidget/tests/permissions.rs
 expression: "render_bottom_popup(&chat, 120)"
 ---
-  Your organization requires the default SayCode agent sandbox to continue. Set it up to protect your files and
-  control network access.
+  Your organization asks for the full protection, which keeps SayCode's commands inside your project. Set it up to go
+  on.
   Learn more <https://getsaywork.com/saycode>
 
 
-› 1. Set up default sandbox (requires Administrator permissions)
+› 1. Set up the full protection (Windows asks an administrator once)
   2. Quit
 
   enter select · esc back

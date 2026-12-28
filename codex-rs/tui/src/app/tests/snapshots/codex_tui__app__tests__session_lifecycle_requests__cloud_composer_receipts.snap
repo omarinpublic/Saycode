@@ -9,18 +9,19 @@ expression: "rendered_receipts.join(\"\\n\\n\")"
 ■ Conversation interrupted - you can say what SayCode should do now
 • Working (0s • esc to interrupt)
 
-
+--------------------------------------------------------------------------------
 › Say what to build or fix, like “a landing page for my bakery”
-
-  gpt-test default · /tmp/project
-  ? for shortcuts
+--------------------------------------------------------------------------------
+  Only reads
+  / commands · @ files · ? keys
 
 ── Steered ──
 ■ Conversation interrupted - you can say what SayCode should do now
 ■ Conversation interrupted - you can say what SayCode should do now
+--------------------------------------------------------------------------------
 › follow up
-
-  gpt-test default · /tmp/project
+--------------------------------------------------------------------------------
+  Only reads
 
 ── Unconfirmed ──
 ■ Cloud submission could not be confirmed: cloud/submitUserMessage transport error: cloud backend dropped its response
@@ -28,20 +29,20 @@ expression: "rendered_receipts.join(\"\\n\\n\")"
 • Queued follow-up inputs
   ↳ follow up
     ⇧← edit last queued message
-
+--------------------------------------------------------------------------------
 › Say what to build or fix, like “a landing page for my bakery”
-
-  gpt-test default · /tmp/project
-  ? for shortcuts
+--------------------------------------------------------------------------------
+  Only reads
+  / commands · @ files · ? keys
 
 ── Rejected ──
 ■ reply stream closed before submission
 • Working (0s • esc to interrupt)
 
-
+--------------------------------------------------------------------------------
 › follow up
-
-  gpt-test default · /tmp/project
+--------------------------------------------------------------------------------
+  Only reads
   tab to queue message
 
 ── Duplicate ──
@@ -49,8 +50,8 @@ expression: "rendered_receipts.join(\"\\n\\n\")"
 • Queued follow-up inputs
   ↳ follow up
     ⇧← edit last queued message
-
+--------------------------------------------------------------------------------
 › Say what to build or fix, like “a landing page for my bakery”
-
-  gpt-test default · /tmp/project
-  ? for shortcuts
+--------------------------------------------------------------------------------
+  Only reads
+  / commands · @ files · ? keys

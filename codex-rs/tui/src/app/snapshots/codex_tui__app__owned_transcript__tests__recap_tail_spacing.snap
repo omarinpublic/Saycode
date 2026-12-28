@@ -3,42 +3,43 @@ source: tui/src/app/owned_transcript_tests.rs
 expression: "normalize_snapshot_paths(snapshots.join(\"\\n\\n\"))"
 ---
 80x10, Recap at tail
+History 19
 History 20
 
   ↳ Recap: The draft is ready.
 
 
-
+--------------------------------------------------------------------------------
 › Say what to build or fix, like “a landing page for my bakery”
-
-  gpt-test default · /tmp/project
-  ? for shortcuts
+--------------------------------------------------------------------------------
+  / commands · @ files · ? keys
 
 80x10, Message after recap
+History 20
 
   ↳ Recap: The draft is ready.
 
 • Follow-up response.
 
-
+--------------------------------------------------------------------------------
 › Say what to build or fix, like “a landing page for my bakery”
-
-  gpt-test default · /tmp/project
-  ? for shortcuts
+--------------------------------------------------------------------------------
+  / commands · @ files · ? keys
 
 80x10, Live message after recap
+History 20
 
   ↳ Recap: The draft is ready.
 
 • Streaming response.
 
-
+--------------------------------------------------------------------------------
 › Say what to build or fix, like “a landing page for my bakery”
-
-  gpt-test default · /tmp/project
-  ? for shortcuts
+--------------------------------------------------------------------------------
+  / commands · @ files · ? keys
 
 80x12, Recap at tail
+History 18
 History 19
 History 20
 
@@ -46,13 +47,13 @@ History 20
            Next: Review the changes.
 
 
-
+--------------------------------------------------------------------------------
 › Say what to build or fix, like “a landing page for my bakery”
-
-  gpt-test default · /tmp/project
-  ? for shortcuts
+--------------------------------------------------------------------------------
+  / commands · @ files · ? keys
 
 80x12, Message after recap
+History 19
 History 20
 
   ↳ Recap: The draft is ready.
@@ -60,13 +61,13 @@ History 20
 
 • Follow-up response.
 
-
+--------------------------------------------------------------------------------
 › Say what to build or fix, like “a landing page for my bakery”
-
-  gpt-test default · /tmp/project
-  ? for shortcuts
+--------------------------------------------------------------------------------
+  / commands · @ files · ? keys
 
 80x12, Live message after recap
+History 19
 History 20
 
   ↳ Recap: The draft is ready.
@@ -74,11 +75,10 @@ History 20
 
 • Streaming response.
 
-
+--------------------------------------------------------------------------------
 › Say what to build or fix, like “a landing page for my bakery”
-
-  gpt-test default · /tmp/project
-  ? for shortcuts
+--------------------------------------------------------------------------------
+  / commands · @ files · ? keys
 
 32x12, Recap at tail
 History 20
@@ -88,11 +88,11 @@ History 20
            changes.
 
 
-
+--------------------------------
 › Say what to build or fix, lik
-
-  gpt-test default · /tmp/proje…
-  ? for shortcuts
+--------------------------------
+  Only reads
+  / commands · @ files · ? keys
 
 32x12, Message after recap
 
@@ -102,11 +102,11 @@ History 20
 
 • Follow-up response.
 
-
+--------------------------------
 › Say what to build or fix, lik
-
-  gpt-test default · /tmp/proje…
-  ? for shortcuts
+--------------------------------
+  Only reads
+  / commands · @ files · ? keys
 
 32x12, Live message after recap
 
@@ -116,59 +116,59 @@ History 20
 
 • Streaming response.
 
-
+--------------------------------
 › Say what to build or fix, lik
-
-  gpt-test default · /tmp/proje…
-  ? for shortcuts
+--------------------------------
+  Only reads
+  / commands · @ files · ? keys
 
 80x7, Recap at tail
            Next: Review the changes.
 
 
+--------------------------------------------------------------------------------
 › Say what to build or fix, like “a landing page for my bakery”
-
-  gpt-test default · /tmp/project
-  ? for shortcuts
+--------------------------------------------------------------------------------
+  / commands · @ files · ? keys
 
 80x7, Message after recap
+
 • Follow-up response.
 
-
+--------------------------------------------------------------------------------
 › Say what to build or fix, like “a landing page for my bakery”
-
-  gpt-test default · /tmp/project
-  ? for shortcuts
+--------------------------------------------------------------------------------
+  / commands · @ files · ? keys
 
 80x7, Live message after recap
+
 • Streaming response.
 
-
+--------------------------------------------------------------------------------
 › Say what to build or fix, like “a landing page for my bakery”
-
-  gpt-test default · /tmp/project
-  ? for shortcuts
+--------------------------------------------------------------------------------
+  / commands · @ files · ? keys
 
 32x6, Recap at tail
 
-
+--------------------------------
 › Say what to build or fix, lik
-
-  gpt-test default · /tmp/proje…
-  ? for shortcuts
+--------------------------------
+  Only reads
+  / commands · @ files · ? keys
 
 32x6, Message after recap
 
-
+--------------------------------
 › Say what to build or fix, lik
-
-  gpt-test default · /tmp/proje…
-  ? for shortcuts
+--------------------------------
+  Only reads
+  / commands · @ files · ? keys
 
 32x6, Live message after recap
 
-
+--------------------------------
 › Say what to build or fix, lik
-
-  gpt-test default · /tmp/proje…
-  ? for shortcuts
+--------------------------------
+  Only reads
+  / commands · @ files · ? keys

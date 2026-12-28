@@ -1,8 +1,5 @@
 ---
 source: tui/src/app/tests.rs
-assertion_line: 5874
 expression: rendered
 ---
-
-  ∿✓ SayCode (v<VERSION>)
-     /tmp/project
+∿✓ SayCode  project                                                  v<VERSION>

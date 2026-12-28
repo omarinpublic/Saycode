@@ -7,11 +7,11 @@ activity:
 "                                                                                "
 "• Thinking (0s • esc to interrupt) · checking command policy                    "
 "                                                                                "
-"                                                                                "
+"--------------------------------------------------------------------------------"
 "› Say what to build or fix, like “a landing page for my bakery”                 "
-"                                                                                "
-"  GPT-5.6-Sol default · /tmp/project                                            "
-"  ? for shortcuts                                                               "
+"--------------------------------------------------------------------------------"
+"  Only reads                                                                    "
+"  / commands · @ files · ? keys                                                 "
 history:
 <empty>
 
@@ -20,11 +20,11 @@ activity:
 "                                                                                "
 "• Thinking (0s • esc to interrupt) · Running hooks                              "
 "                                                                                "
-"                                                                                "
+"--------------------------------------------------------------------------------"
 "› Say what to build or fix, like “a landing page for my bakery”                 "
-"                                                                                "
-"  GPT-5.6-Sol default · /tmp/project                                            "
-"  ? for shortcuts                                                               "
+"--------------------------------------------------------------------------------"
+"  Only reads                                                                    "
+"  / commands · @ files · ? keys                                                 "
 history:
 <empty>
 
@@ -33,11 +33,11 @@ activity:
 "                                                                                "
 "• Thinking (0s • esc to interrupt) · checking output policy                     "
 "                                                                                "
-"                                                                                "
+"--------------------------------------------------------------------------------"
 "› Say what to build or fix, like “a landing page for my bakery”                 "
-"                                                                                "
-"  GPT-5.6-Sol default · /tmp/project                                            "
-"  ? for shortcuts                                                               "
+"--------------------------------------------------------------------------------"
+"  Only reads                                                                    "
+"  / commands · @ files · ? keys                                                 "
 history:
 <empty>
 
@@ -46,10 +46,10 @@ activity:
 "                                                                                "
 "• Thinking (0s • esc to interrupt)                                              "
 "                                                                                "
-"                                                                                "
+"--------------------------------------------------------------------------------"
 "› Say what to build or fix, like “a landing page for my bakery”                 "
-"                                                                                "
-"  GPT-5.6-Sol default · /tmp/project                                            "
-"  ? for shortcuts                                                               "
+"--------------------------------------------------------------------------------"
+"  Only reads                                                                    "
+"  / commands · @ files · ? keys                                                 "
 history:
 <empty>

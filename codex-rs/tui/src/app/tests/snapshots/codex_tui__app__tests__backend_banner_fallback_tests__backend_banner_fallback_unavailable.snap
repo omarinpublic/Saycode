@@ -2,7 +2,8 @@
 source: tui/src/app/tests/backend_banner_fallback_tests.rs
 expression: normalize_snapshot_paths(rendered)
 ---
+------------------------------------------------------------------------
 › Say what to build or fix, like “a landing page for my bakery”
-
-  gpt-5.5 default · /tmp/project
-  ? for shortcuts
+------------------------------------------------------------------------
+  Only reads
+  / commands · @ files · ? keys

@@ -176,7 +176,7 @@ impl ChatWidget {
         self.bottom_pane.show_selection_view(SelectionViewParams {
             footer_note,
             items,
-            title: Some("Update Model Permissions".into()),
+            title: Some("What SayCode may do".into()),
             ..SelectionViewParams::picker()
         });
     }
@@ -436,12 +436,12 @@ impl ChatWidget {
                     && model.model_specialty.as_deref() == Some(MODEL_SPECIALTY_CYBER)
             })
         });
-        let title_line = Line::from("Enable full access?").bold();
+        let title_line = Line::from("Switch on Full access?").bold();
         let info_lines = if is_cyber_model {
             let recommendation = if auto_review_available(&self.config) {
                 "We strongly recommend selecting \"Approve for me\" instead, and customizing the reviewer policy for your use case."
             } else {
-                "We strongly recommend selecting \"Ask for approval\" instead."
+                "We strongly recommend selecting \"Works freely\" instead."
             };
             vec![
                 Line::default(),

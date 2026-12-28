@@ -3,8 +3,8 @@ source: tui/src/chatwidget/tests/status_and_layout.rs
 expression: normalized_backend_snapshot(terminal.backend())
 ---
 "                                                                                "
-"                                                                                "
+"--------------------------------------------------------------------------------"
 "› Say what to build or fix, like “a landing page for my bakery”                 "
-"                                                                                "
+"--------------------------------------------------------------------------------"
 "  GPT-5.5                                                                       "
-"  ? for shortcuts                                     Pursuing goal (40K / 50K) "
+"  / commands · @ files · ? keys                       Pursuing goal (40K / 50K) "

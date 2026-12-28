@@ -4,8 +4,8 @@ expression: "timer.replace_all(&normalize_snapshot_paths(render_bottom_popup(&ch
 ---
 • Working (<elapsed> • esc to interrupt)
 
-
+--------------------------------------------------------------------------------
 › Say what to build or fix, like “a landing page for my bakery”
-
-  GPT-5.6-Sol default · /tmp/project
-  ? for shortcuts
+--------------------------------------------------------------------------------
+  Only reads
+  / commands · @ files · ? keys

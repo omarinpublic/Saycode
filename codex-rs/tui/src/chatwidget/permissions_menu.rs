@@ -7,12 +7,12 @@ use codex_protocol::models::BUILT_IN_PERMISSION_PROFILE_WORKSPACE;
 
 pub(super) fn permission_preset_description(preset: &ApprovalPreset) -> &'static str {
     match preset.id {
-        "read-only" => "Read workspace files, with approval required for edits or internet access",
+        "read-only" => "Looks and answers. Asks before it changes a file or uses the internet.",
         "auto" => {
-            "Read and edit workspace files and run commands, with approval required for internet access or edits outside the workspace"
+            "Asks before it leaves this folder, deletes, spends, sends or puts something live."
         }
         "full-access" => {
-            "Use with caution: SayCode can edit files outside this workspace and access the internet without approval"
+            "Does everything on this computer without asking: commands, pushes, going live, sending. Only for work you fully trust."
         }
         _ => preset.description,
     }
@@ -245,7 +245,7 @@ impl ChatWidget {
         self.bottom_pane.show_selection_view(SelectionViewParams {
             view_id: Some(super::permission_discovery::VIEW_ID),
             items,
-            title: Some("Update Model Permissions".to_string()),
+            title: Some("What SayCode may do".to_string()),
             subtitle: discovery
                 .profiles
                 .is_empty()
