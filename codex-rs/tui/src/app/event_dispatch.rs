@@ -1670,6 +1670,11 @@ impl App {
                     .await?;
             }
             AppEvent::SaycodePage(step) => self.chat_widget.on_saycode_page(step),
+            AppEvent::SaycodeHome => crate::saycode::home::load(
+                app_server.request_handle(),
+                self.config.cwd.as_path(),
+                tui.frame_requester(),
+            ),
             AppEvent::DiffResult(cwd, text) => {
                 if &cwd != self.chat_widget.session_cwd() {
                     return Ok(AppRunControl::Continue);

@@ -371,6 +371,10 @@ impl ChatWidget {
                     .counter("codex.thread.rename", /*inc*/ 1, &[]);
                 self.show_rename_prompt();
             }
+            // On SayCode there is one model of its own; what a person can choose is who does the work.
+            SlashCommand::Model if self.config.model_provider_id != "openai" => {
+                self.open_saycode_page_with(SlashCommand::Powered.command(), "");
+            }
             SlashCommand::Model => {
                 self.open_model_popup();
                 self.defer_input_until_settings_applied();

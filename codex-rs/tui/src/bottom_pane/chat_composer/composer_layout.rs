@@ -339,9 +339,10 @@ impl ChatComposer {
             footer.wanted_hints = 1;
         }
         let mut footer = footer.allocate(available, wanted_status);
-        let beside_status = (options.separate_status_line && footer.status == 1 && footer.hints == 1)
-            .then(|| self.hints_beside_status(width, options))
-            .flatten();
+        let beside_status =
+            (options.separate_status_line && footer.status == 1 && footer.hints == 1)
+                .then(|| self.hints_beside_status(width, options))
+                .flatten();
         if beside_status.is_some() {
             footer.hints = 0;
         }
@@ -356,7 +357,8 @@ impl ChatComposer {
 
     /// The cells the hints need when they fit whole behind a status line of one row.
     fn hints_beside_status(&self, width: u16, options: ComposerRenderOptions<'_>) -> Option<u16> {
-        if !matches!(self.popups.active, ActivePopup::None) || self.shortcuts_above_composer(options)
+        if !matches!(self.popups.active, ActivePopup::None)
+            || self.shortcuts_above_composer(options)
         {
             return None;
         }

@@ -1793,11 +1793,7 @@ impl App {
                     .empty_state_animation
                     .borrow_mut()
                     .start_fresh();
-                crate::saycode::home::load(
-                    app_server.request_handle(),
-                    self.config.cwd.as_path(),
-                    tui.frame_requester(),
-                );
+                self.app_event_tx.send(AppEvent::SaycodeHome);
             }
         }
         self.chat_widget

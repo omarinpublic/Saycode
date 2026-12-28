@@ -33,7 +33,10 @@ fn saycode_home_shows_the_wordmark_what_to_do_and_the_last_chats() {
     assert!(drawn.iter().any(|row| row.contains(&format!("{DO}{THEN}"))));
     assert!(drawn.iter().any(|row| row.contains("████████  ████████")));
     assert!(drawn.iter().any(|row| row.contains('▀')));
-    let rows: Vec<_> = drawn.iter().skip_while(|row| !row.contains("Your jobs")).collect();
+    let rows: Vec<_> = drawn
+        .iter()
+        .skip_while(|row| !row.contains("Your jobs"))
+        .collect();
     assert_eq!(rows.len(), 3);
     assert!(rows[1].contains("Add Arabic to the menu page") && rows[1].contains("Working"));
     assert!(rows[1].trim_end().ends_with("now"));
@@ -55,7 +58,11 @@ fn saycode_home_stays_inside_every_window() {
         for width in 0..170 {
             for height in 0..40 {
                 let drawn = lines(&jobs, 1_000_000, width, height, &look);
-                assert!(drawn.len() <= height, "{width}x{height}: {} rows", drawn.len());
+                assert!(
+                    drawn.len() <= height,
+                    "{width}x{height}: {} rows",
+                    drawn.len()
+                );
                 for line in &drawn {
                     assert!(line.width() <= width, "{width}x{height}: {line}");
                 }

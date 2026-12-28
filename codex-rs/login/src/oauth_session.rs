@@ -479,9 +479,10 @@ impl OAuthSessionManager {
         let scope = self.state.config.scopes.join(" ");
         let authorization_url = build_authorization_url(AuthorizationRequest {
             endpoint: &self.state.config.authorization_url,
-            client_id: registration
-                .as_ref()
-                .map_or(self.state.config.client_id.as_str(), Registration::client_id),
+            client_id: registration.as_ref().map_or(
+                self.state.config.client_id.as_str(),
+                Registration::client_id,
+            ),
             redirect_uri: &redirect_uri,
             scope: (!scope.is_empty()).then_some(scope.as_str()),
             resource: self.state.config.resource.as_deref(),

@@ -26,10 +26,6 @@ fn a_yes_to_other_words_does_not_count() {
         ("", false),
     ] {
         std::fs::write(home.path().join(AGREED_FILE), text).unwrap();
-        assert_eq!(
-            has_agreed(home.path(), /*version*/ 1),
-            agreed,
-            "{text}"
-        );
+        assert_eq!(has_agreed(home.path(), /*version*/ 1), agreed, "{text}");
     }
 }

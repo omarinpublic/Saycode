@@ -39,10 +39,7 @@ impl Kind {
     }
 
     fn left(self) -> bool {
-        matches!(
-            self,
-            Commands | Files | Shortcuts | Action | Side | SideNav
-        )
+        matches!(self, Commands | Files | Shortcuts | Action | Side | SideNav)
     }
 
     fn row(self, two_rows: bool) -> usize {
@@ -329,10 +326,7 @@ impl ChatComposer {
             for (kind, key, action) in [(Commands, '/', " commands"), (Files, '@', " files")] {
                 hints.add(
                     kind,
-                    [shortcut(
-                        key_hint::plain(KeyCode::Char(key)).into(),
-                        action,
-                    )],
+                    [shortcut(key_hint::plain(KeyCode::Char(key)).into(), action)],
                 );
             }
             if let Some(key) = self.footer.toggle_shortcuts_key {

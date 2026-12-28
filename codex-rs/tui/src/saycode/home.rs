@@ -133,10 +133,7 @@ pub(crate) fn paint(area: Rect, buffer: &mut Buffer) {
     let now = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_or(0, |time| time.as_secs() as i64);
-    let jobs = JOBS
-        .lock()
-        .unwrap_or_else(PoisonError::into_inner)
-        .clone();
+    let jobs = JOBS.lock().unwrap_or_else(PoisonError::into_inner).clone();
     let area = area.intersection(buffer.area);
     let lines = lines(
         &jobs,
@@ -208,11 +205,7 @@ fn letters(width: usize, row: usize) -> (usize, String, String) {
     };
     let (say, code) = (stretch(SAY[row]), stretch(CODE[row]));
     let gap = if wide { 4 } else { 2 };
-    (
-        say.chars().count() + gap + code.chars().count(),
-        say,
-        code,
-    )
+    (say.chars().count() + gap + code.chars().count(), say, code)
 }
 
 fn field(width: usize, look: &Look) -> Vec<Line<'static>> {

@@ -1091,6 +1091,9 @@ pub(crate) enum AppEvent {
     /// SayCode (PATCHES.md #14): a page of the companion, asked for or answered.
     SaycodePage(crate::saycode::page::Step),
 
+    /// A new chat is open: read the last chats of its folder for the first screen.
+    SaycodeHome,
+
     /// Open the app link view in the bottom pane.
     OpenAppLink {
         app_id: String,

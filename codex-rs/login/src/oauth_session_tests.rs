@@ -683,13 +683,12 @@ async fn token_grants_reject_redirects_without_sending_credentials_to_the_target
 
 #[tokio::test]
 async fn ignores_mismatched_callback_state_even_for_provider_errors() {
-    let mut listener =
-        CallbackListener::new(
-            /*redirect_port*/ None,
-            "expected-state".to_string(),
-            "/callback",
-        )
-        .expect("callback listener");
+    let mut listener = CallbackListener::new(
+        /*redirect_port*/ None,
+        "expected-state".to_string(),
+        "/callback",
+    )
+    .expect("callback listener");
     let redirect_uri = listener.redirect_uri().to_string();
     let client = crate::auth::default_client::create_client_without_request_logging();
 

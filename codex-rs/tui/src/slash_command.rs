@@ -141,7 +141,7 @@ impl SlashCommand {
             SlashCommand::Stop => "stop all background terminals",
             SlashCommand::MemoryDrop => "DO NOT USE",
             SlashCommand::MemoryUpdate => "DO NOT USE",
-            SlashCommand::Model => "choose what model and reasoning effort to use",
+            SlashCommand::Model => "choose what does the work: SayCode, or your own plan or key",
             SlashCommand::Presets => "run or save reusable prompts and slash commands",
             SlashCommand::Daybreak => "turn Daybreak on or off",
             SlashCommand::Ide => {
@@ -167,7 +167,7 @@ impl SlashCommand {
             SlashCommand::Plugins => "browse plugins",
             SlashCommand::Logout => "log out of SayCode",
             SlashCommand::Rewind => "take back the files SayCode changed in a turn",
-            SlashCommand::Powered => "choose what does the work: SayCode, or your own plan or key",
+            SlashCommand::Powered => "the same as /model",
             SlashCommand::Day => "a list of jobs that SayCode works through by itself",
             SlashCommand::Proof => "what was asked, changed and checked in the last job",
             SlashCommand::Jobs => "all jobs of this project, and /jobs new to start one",
