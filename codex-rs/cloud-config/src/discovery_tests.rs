@@ -57,6 +57,7 @@ async fn applies_company_defaults_and_optional_device_endpoint() {
                 scopes: Vec::new(),
                 redirect_port: None,
                 credentials_store: Default::default(),
+                registration: None,
             })
         );
     }
@@ -114,6 +115,7 @@ async fn preserves_explicit_oauth_and_flag_off_without_discovery() {
         scopes: vec![String::from("existing-scope")],
         redirect_port: Some(1455),
         credentials_store: Default::default(),
+        registration: None,
     };
 
     for (discovery, oauth) in [

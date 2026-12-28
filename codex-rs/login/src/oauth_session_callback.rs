@@ -15,21 +15,32 @@ use url::Url;
 // Give users enough time to complete browser sign-in, including MFA when required.
 const BROWSER_TIMEOUT: Duration = Duration::from_secs(10 * 60);
 
+// SayCode (PATCHES.md #32): a first registration brings its number along with the code.
+pub(super) struct AuthorizationCallback {
+    pub code: String,
+    pub client_id: Option<String>,
+    pub issuer: Option<String>,
+}
+
 pub(super) struct CallbackListener {
     server: Arc<Server>,
-    receiver: oneshot::Receiver<io::Result<String>>,
+    receiver: oneshot::Receiver<io::Result<AuthorizationCallback>>,
     redirect_uri: String,
 }
 
 impl CallbackListener {
-    pub(super) fn new(redirect_port: Option<u16>, expected_state: String) -> io::Result<Self> {
+    pub(super) fn new(
+        redirect_port: Option<u16>,
+        expected_state: String,
+        callback_path: &'static str,
+    ) -> io::Result<Self> {
         let callback_address = format!("127.0.0.1:{}", redirect_port.unwrap_or_default());
         let server =
             Arc::new(Server::http(callback_address).map_err(|_| {
                 io::Error::other("failed to bind provider OAuth loopback callback")
             })?);
         let redirect_uri = match server.server_addr() {
-            tiny_http::ListenAddr::IP(address) => format!("http://{address}/callback"),
+            tiny_http::ListenAddr::IP(address) => format!("http://{address}{callback_path}"),
             #[cfg(not(target_os = "windows"))]
             _ => return Err(io::Error::other("invalid provider OAuth loopback address")),
         };
@@ -45,7 +56,7 @@ impl CallbackListener {
                     );
                     continue;
                 };
-                if callback.path() != "/callback" {
+                if callback.path() != callback_path {
                     let _ = request
                         .respond(Response::from_string("Not found").with_status_code(/*code*/ 404));
                     continue;
@@ -53,7 +64,11 @@ impl CallbackListener {
 
                 let params = CallbackParameters::from_url(&callback);
                 let result = match params.validate(&expected_state) {
-                    Ok(code) => Ok(code.to_string()),
+                    Ok(code) => Ok(AuthorizationCallback {
+                        code: code.to_string(),
+                        client_id: params.client_id.clone(),
+                        issuer: params.issuer.clone(),
+                    }),
                     Err(CallbackError::StateMismatch) => {
                         let _ = request.respond(
                             Response::from_string("OAuth callback state did not match")
@@ -101,7 +116,7 @@ impl CallbackListener {
         &self.redirect_uri
     }
 
-    pub(super) async fn wait(&mut self) -> io::Result<String> {
+    pub(super) async fn wait(&mut self) -> io::Result<AuthorizationCallback> {
         timeout(BROWSER_TIMEOUT, &mut self.receiver)
             .await
             .map_err(|_| io::Error::other("timed out waiting for provider OAuth sign-in"))?

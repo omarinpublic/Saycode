@@ -16,6 +16,7 @@ use super::live::Stage;
 use super::live::StageState;
 use super::look::Look;
 use super::look::Tone;
+use super::page;
 use super::proof;
 use super::question;
 use super::rewind;
@@ -302,6 +303,41 @@ fn a_proof_card_keeps_every_fact() {
         (bar.matches('#').count(), bar.matches('.').count()),
         (28, 32)
     );
+}
+
+#[test]
+fn a_card_with_open_wishes_never_says_not_finished() {
+    let card = "Not finished: the key is missing\nStill open: Arabic too; a sitemap\nOnly you can do: sign in to the shop\nLeft over: src/a.js:4\nSayCode followed up 2 times so you did not have to.\nNot tested: nothing that SayCode knows of.";
+    let shown = text(&proof::card(card, /*width*/ 80, &letters()).expect("a card"));
+    for fact in [
+        "o Still open",
+        "the key is missing",
+        "o Arabic too",
+        "o a sitemap",
+        "? Only you can do this: sign in to the shop",
+        "Left over  src/a.js:4",
+        "SayCode followed up 2 times so you did not have to.",
+    ] {
+        assert!(shown.contains(fact), "{fact} is missing in\n{shown}");
+    }
+    assert!(!shown.contains("Not finished"));
+}
+
+#[test]
+fn a_page_of_the_companion_is_read_row_by_row() {
+    let read = page::parse(
+        r#"{"title":"Powered by","note":"For this project","rows":[
+            {"name":"SayCode 1 Beta","text":"Your Saywork plan","now":true,"next":["powered","saycode1"]},
+            {"name":"Codex","off":"Not installed\nhere"},{"text":"npm test"},{}]}"#,
+    )
+    .expect("a page");
+    assert_eq!((read.title.as_str(), read.rows.len()), ("Powered by", 3));
+    assert!(read.rows[0].now);
+    assert_eq!(read.rows[0].next, ["powered", "saycode1"]);
+    assert_eq!(read.rows[1].off.as_deref(), Some("Not installed here"));
+    assert_eq!(read.rows[2].name, "npm test");
+    assert_eq!(page::parse("Unknown command: screen"), None);
+    assert_eq!(page::parse("{}"), None);
 }
 
 #[test]

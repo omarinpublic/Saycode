@@ -75,6 +75,7 @@ async fn discover_oauth(
         scopes: Vec::new(),
         redirect_port: None,
         credentials_store: Default::default(),
+        registration: None,
     }))
 }
 

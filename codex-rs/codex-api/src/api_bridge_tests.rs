@@ -995,3 +995,55 @@ fn runtime_auth_denials_stop_retries_without_losing_http_diagnostics() {
         }
     }
 }
+
+// SayCode (PATCHES.md #32): the person's own ChatGPT plan.
+#[test]
+fn saycode_does_not_ask_a_chatgpt_plan_again_that_said_no() {
+    for (status, code, limit) in [
+        (429, "subscription_sharing_usage_limit_exceeded", true),
+        (403, "subscription_sharing_user_not_eligible", false),
+        (400, "subscription_sharing_unsupported_capability", false),
+        (403, "subscription_sharing_route_not_supported", false),
+        (401, "subscription_sharing_invalid_user", false),
+        (403, "chatpass_v2_scope_not_authorized", false),
+        (403, "chatpass_v2_invalid_authorization_context", false),
+    ] {
+        let error = serde_json::json!({ "code": code, "message": "In their words." });
+        let in_the_stream = parse_terminal_provider_error(Some(&error), /*status*/ None)
+            .expect("the code is known");
+        let as_an_answer = ApiError::Transport(TransportError::Http {
+            retry_after: None,
+            status: http::StatusCode::from_u16(status).unwrap(),
+            url: None,
+            headers: None,
+            body: Some(serde_json::json!({ "error": error }).to_string()),
+        });
+        for error in [in_the_stream, as_an_answer] {
+            let error = map_api_error(error);
+            assert_eq!(
+                error.to_codex_protocol_error() == CodexErrorInfo::UsageLimitExceeded,
+                limit,
+                "{code}"
+            );
+            assert_eq!(error.retry_delay(/*retry_count*/ 1), None, "{code}");
+            assert_eq!(error.to_string().contains("In their words."), !limit);
+        }
+    }
+}
+
+#[test]
+fn saycode_asks_a_chatgpt_plan_again_that_was_not_reached() {
+    for code in [
+        "subscription_sharing_usage_unavailable",
+        "subscription_sharing_user_unavailable",
+    ] {
+        let error = map_api_error(ApiError::Transport(TransportError::Http {
+            retry_after: None,
+            status: http::StatusCode::SERVICE_UNAVAILABLE,
+            url: None,
+            headers: None,
+            body: Some(serde_json::json!({ "error": { "code": code } }).to_string()),
+        }));
+        assert!(error.retry_delay(/*retry_count*/ 1).is_some(), "{code}");
+    }
+}

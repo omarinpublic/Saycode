@@ -61,6 +61,7 @@ fn config(server: &MockServer) -> OAuthSessionConfig {
         scopes: vec!["openid".to_string(), "gateway.inference".to_string()],
         redirect_port: None,
         credentials_store: Default::default(),
+        registration: None,
     }
 }
 
@@ -88,6 +89,7 @@ fn loopback_config() -> OAuthSessionConfig {
         scopes: Vec::new(),
         redirect_port: None,
         credentials_store: Default::default(),
+        registration: None,
     }
 }
 
@@ -682,8 +684,12 @@ async fn token_grants_reject_redirects_without_sending_credentials_to_the_target
 #[tokio::test]
 async fn ignores_mismatched_callback_state_even_for_provider_errors() {
     let mut listener =
-        CallbackListener::new(/*redirect_port*/ None, "expected-state".to_string())
-            .expect("callback listener");
+        CallbackListener::new(
+            /*redirect_port*/ None,
+            "expected-state".to_string(),
+            "/callback",
+        )
+        .expect("callback listener");
     let redirect_uri = listener.redirect_uri().to_string();
     let client = crate::auth::default_client::create_client_without_request_logging();
 
@@ -709,7 +715,7 @@ async fn ignores_mismatched_callback_state_even_for_provider_errors() {
         .expect("valid callback response");
     assert_eq!(response.status().as_u16(), 200);
     assert_eq!(
-        listener.wait().await.expect("callback code"),
+        listener.wait().await.expect("callback code").code,
         "trusted-code"
     );
 }

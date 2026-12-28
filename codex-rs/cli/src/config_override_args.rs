@@ -11,6 +11,13 @@ pub(super) fn try_parse_from(
 ) -> Result<MultitoolCli, clap::Error> {
     let args: Vec<OsString> = args.into_iter().map(Into::into).collect();
     let mut command = MultitoolCli::command();
+    // SayCode patch (PATCHES.md #32): the list of its commands depends on what is open here.
+    if args
+        .iter()
+        .any(|arg| arg == "--help" || arg == "-h" || arg == "help")
+    {
+        command = command.after_help(crate::saycode_companion::help());
+    }
     let mut matches = command.try_get_matches_from_mut(&args)?;
     crate::queue_cmd::validate_options(&command, &matches)?;
     let mut cli = MultitoolCli::from_arg_matches_mut(&mut matches)

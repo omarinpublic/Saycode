@@ -54,6 +54,9 @@ pub(crate) struct CallbackParameters {
     pub state: Option<String>,
     pub error: Option<String>,
     pub error_description: Option<String>,
+    // SayCode (PATCHES.md #32): the number of a first registration, and who answers (RFC 9207).
+    pub client_id: Option<String>,
+    pub issuer: Option<String>,
 }
 
 pub(crate) enum CallbackError<'a> {
@@ -74,6 +77,8 @@ impl CallbackParameters {
                 "state" => params.state = Some(value.into_owned()),
                 "error" => params.error = Some(value.into_owned()),
                 "error_description" => params.error_description = Some(value.into_owned()),
+                "client_id" => params.client_id = Some(value.into_owned()),
+                "iss" => params.issuer = Some(value.into_owned()),
                 _ => {}
             }
         }

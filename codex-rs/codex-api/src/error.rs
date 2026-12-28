@@ -105,6 +105,21 @@ pub(crate) fn parse_terminal_provider_error(
     match (code, status) {
         ("insufficient_quota" | "credit_balance_exhausted", None) => Some(ApiError::QuotaExceeded),
         ("usage_not_included", None) => Some(ApiError::UsageNotIncluded),
+        // SayCode (PATCHES.md #32): the person's own ChatGPT plan. Asking again does not help.
+        ("subscription_sharing_usage_limit_exceeded", _) => Some(ApiError::QuotaExceeded),
+        (
+            "subscription_sharing_user_not_eligible"
+            | "subscription_sharing_unsupported_capability"
+            | "subscription_sharing_route_not_supported"
+            | "subscription_sharing_invalid_user"
+            | "chatpass_v2_scope_not_authorized"
+            | "chatpass_v2_invalid_authorization_context",
+            _,
+        ) => Some(ApiError::InvalidRequest {
+            message: message
+                .unwrap_or("ChatGPT does not allow this request.")
+                .to_owned(),
+        }),
         ("invalid_prompt", None) => Some(ApiError::InvalidPrompt {
             message: error
                 .get("message")

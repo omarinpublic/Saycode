@@ -78,6 +78,7 @@ mod remote_control_cmd;
 #[cfg(target_os = "windows")]
 mod sandbox_setup;
 mod sandbox_uninstall;
+mod saycode_chatgpt;
 mod saycode_companion;
 mod state_db_recovery;
 #[cfg(not(windows))]
@@ -574,12 +575,26 @@ struct LoginCommand {
 enum LoginSubcommand {
     /// Show login status.
     Status,
+
+    // SayCode patch (PATCHES.md #32). Not shown until it is open for everyone.
+    /// Use your ChatGPT plan in SayCode.
+    #[command(hide = true)]
+    Chatgpt,
 }
 
 #[derive(Debug, Parser)]
 struct LogoutCommand {
     #[clap(skip)]
     config_overrides: CliConfigOverrides,
+
+    // SayCode patch (PATCHES.md #32). Not shown until it is open for everyone.
+    /// Stop using your own plan (chatgpt).
+    #[arg(value_name = "PLAN", hide = true)]
+    plan: Option<String>,
+
+    /// Print the answer as JSON.
+    #[arg(long, requires = "plan", hide = true)]
+    json: bool,
 }
 
 #[derive(Debug, Parser)]
@@ -1727,11 +1742,16 @@ async fn dispatch_cli(
             }
         }
         // SayCode patch (PATCHES.md #5): sign-in is Saywork's, held by the Node companion.
-        Some(Subcommand::Login(login_cli)) if saycode_companion::find().is_some() => {
+        Some(Subcommand::Login(login_cli))
+            if !matches!(login_cli.action, Some(LoginSubcommand::Chatgpt))
+                && saycode_companion::find().is_some() =>
+        {
             let status = matches!(login_cli.action, Some(LoginSubcommand::Status));
             saycode_companion::run([if status { "status" } else { "login" }]).await;
         }
-        Some(Subcommand::Logout(_)) if saycode_companion::find().is_some() => {
+        Some(Subcommand::Logout(logout_cli))
+            if logout_cli.plan.is_none() && saycode_companion::find().is_some() =>
+        {
             println!("SayCode stays signed in to the Saywork account first used on this computer.");
         }
         Some(Subcommand::Login(mut login_cli)) => {
@@ -1747,6 +1767,9 @@ async fn dispatch_cli(
             match login_cli.action {
                 Some(LoginSubcommand::Status) => {
                     run_login_status(login_cli.config_overrides).await;
+                }
+                Some(LoginSubcommand::Chatgpt) => {
+                    saycode_chatgpt::login(login_cli.config_overrides).await?;
                 }
                 None => {
                     if login_cli.with_api_key && login_cli.with_access_token {
@@ -1788,7 +1811,11 @@ async fn dispatch_cli(
                 &mut logout_cli.config_overrides,
                 root_config_overrides.clone(),
             );
-            run_logout(logout_cli.config_overrides).await;
+            if let Some(plan) = &logout_cli.plan {
+                saycode_chatgpt::logout(plan, logout_cli.json, logout_cli.config_overrides).await?;
+            } else {
+                run_logout(logout_cli.config_overrides).await;
+            }
         }
         Some(Subcommand::Completion(completion_cli)) => {
             reject_remote_mode_for_subcommand(

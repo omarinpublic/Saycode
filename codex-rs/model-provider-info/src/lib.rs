@@ -37,6 +37,7 @@ use std::time::Duration;
 mod capabilities;
 mod gateway_oauth;
 mod oauth_session;
+mod saycode_registration;
 pub use capabilities::ModelProviderCapabilities;
 pub use capabilities::RemoteCompactionSupport;
 pub use gateway_oauth::GatewayOAuthConfig;
@@ -44,6 +45,9 @@ pub use gateway_oauth::GatewayOAuthDelivery;
 pub use gateway_oauth::GatewayOAuthSettings;
 pub use oauth_session::OAuthCredentialsStore;
 pub use oauth_session::OAuthSessionConfig;
+pub use saycode_registration::CHATGPT_PLAN_PROVIDER_ID;
+pub use saycode_registration::FIRST_REGISTRATION_CLIENT_ID;
+pub use saycode_registration::OAuthRegistration;
 
 pub const RESIDENCY_HEADER_NAME: &str = "x-openai-internal-codex-residency";
 
@@ -772,6 +776,8 @@ pub fn built_in_model_providers(
         (OPENAI_PROVIDER_ID, openai_provider),
         (AMAZON_BEDROCK_PROVIDER_ID, amazon_bedrock_provider),
         (GCP_PROVIDER_ID, gcp_provider),
+        // SayCode (PATCHES.md #32): the person's own ChatGPT plan.
+        (CHATGPT_PLAN_PROVIDER_ID, P::create_chatgpt_plan_provider()),
         (
             AMAZON_BEDROCK_RUNTIME_PROVIDER_ID,
             amazon_bedrock_runtime_provider,

@@ -83,6 +83,7 @@ impl ModelProviderSharedState {
             scopes: config.scopes.clone(),
             redirect_port: config.redirect_port,
             credentials_store: config.credentials_store,
+            registration: config.registration.clone(),
         };
         let mut managers = self
             .oauth_sessions

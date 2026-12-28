@@ -63,7 +63,7 @@ jobs:
       INSTA_UPDATE: new
       CRATES: -p codex-hooks -p codex-windows-sandbox -p codex-core -p codex-tui -p codex-cli
       # Mostly words changed in these.
-      WORDS: -p codex-protocol -p codex-api -p codex-config -p codex-exec -p codex-features -p codex-mcp -p codex-core-plugins -p codex-sandboxing -p codex-login -p codex-app-server
+      WORDS: -p codex-protocol -p codex-api -p codex-config -p codex-exec -p codex-features -p codex-mcp -p codex-core-plugins -p codex-sandboxing -p codex-login -p codex-app-server -p codex-model-provider-info -p codex-model-provider -p codex-cloud-config
     steps:
       - uses: actions/checkout@v4
         with:
@@ -140,7 +140,7 @@ jobs:
           SAYCODE_FRAMES: ${{ github.workspace }}/frames
         run: |
           mkdir -p "$SAYCODE_FRAMES"
-          cargo nextest run --target ${{ matrix.target }} --no-fail-fast $CRATES -p codex-config -p codex-protocol -p codex-api -p codex-mcp -p codex-login -p codex-exec --lib --bins --test clients -E 'test(saycode) | test(a_folder_has_one_sid)'
+          cargo nextest run --target ${{ matrix.target }} --no-fail-fast $CRATES -p codex-config -p codex-protocol -p codex-api -p codex-mcp -p codex-login -p codex-exec -p codex-model-provider-info -p codex-model-provider --lib --bins --test clients --test saycode_chatgpt -E 'test(saycode) | test(a_folder_has_one_sid) | binary(saycode_chatgpt)'
 
       # Small programs that some tests start and that a test run does not build by itself.
       - name: Programs the tests start
@@ -182,6 +182,16 @@ jobs:
         run: |
           cargo nextest run --target ${{ matrix.target }} --no-fail-fast -p codex-protocol -p codex-api -p codex-exec -p codex-exec-server-cli || failed=1
           cargo nextest run --target ${{ matrix.target }} --no-fail-fast -p codex-core --test all -E 'test(saycode_interrupt) | test(saycode_status) | test(saycode_too_long) | test(pre_turn_compaction) | test(manual_compact_retries) | test(managed_one_shot_command_is_terminated) | test(connection_failure_pauses) | test(failed_compaction_preserves) | test(subagent_notifications) | test(turn_error_details) | test(runtime_auth_denials)' || failed=1
+          test -z "$failed"
+
+      # The sign-in to the person's own ChatGPT plan is built into upstream's sign-in for a provider.
+      - name: Tests of the sign-in to a provider
+        if: ${{ !cancelled() && steps.ours.outcome != 'skipped' && runner.os == 'Linux' }}
+        shell: bash
+        working-directory: codex-rs
+        run: |
+          cargo nextest run --target ${{ matrix.target }} --no-fail-fast -p codex-model-provider-info -p codex-model-provider -p codex-login -p codex-cloud-config --lib || failed=1
+          cargo nextest run --target ${{ matrix.target }} --no-fail-fast -p codex-app-server --test all -E 'test(gateway_oauth)' || failed=1
           test -z "$failed"
 
       # The rest of codex-core talks to test servers for an hour and has nothing of ours in it.

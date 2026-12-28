@@ -1,4 +1,5 @@
-//! SayCode's small additions to the chat (PATCHES.md #14, #31): saying what a long wait is for, and `/rewind`.
+//! SayCode's small additions to the chat (PATCHES.md #14, #31): saying what a long wait is for, `/rewind`, and the
+//! companion's pages.
 
 use std::time::Duration;
 use std::time::Instant;
@@ -10,11 +11,13 @@ use codex_app_server_protocol::PatchChangeKind;
 use codex_app_server_protocol::TurnModerationMetadataNotification;
 
 use super::*;
+use crate::saycode::page;
 use crate::saycode::rewind;
 use crate::status_indicator_widget::WRITING;
 
 const LARGE_FILE: usize = 40;
 const SWITCHING: &str = "Still no answer, trying another way";
+const PAGE: &str = "saycode-page";
 
 impl ChatWidget {
     /// Something arrived from the engine.
@@ -111,6 +114,51 @@ impl ChatWidget {
         }
     }
 
+    /// `/day new ...`: the words behind the command go to the companion as they are.
+    pub(super) fn open_saycode_page_with(&mut self, page: &str, given: &str) {
+        self.open_saycode_page(
+            std::iter::once(page)
+                .chain(given.split_whitespace())
+                .map(str::to_string)
+                .collect(),
+        );
+    }
+
+    pub(super) fn open_saycode_page(&mut self, words: Vec<String>) {
+        let ask = page::new_ask();
+        if !self
+            .bottom_pane
+            .replace_selection_view_if_active(PAGE, page_view(page::waiting()))
+        {
+            self.bottom_pane
+                .show_selection_view(page_view(page::waiting()));
+        }
+        self.request_redraw();
+        let project = self.config.cwd.as_path().to_path_buf();
+        let chat = self.thread_id.map(|id| id.to_string()).unwrap_or_default();
+        let tx = self.app_event_tx.clone();
+        tokio::spawn(async move {
+            let page = page::read(words, project, chat).await;
+            tx.send(AppEvent::SaycodePage(page::Step::Show { ask, page }));
+        });
+    }
+
+    pub(crate) fn on_saycode_page(&mut self, step: page::Step) {
+        match step {
+            page::Step::Ask(words) => self.open_saycode_page(words),
+            // A page that was closed meanwhile, or asked again, does not come back by itself.
+            page::Step::Show { ask, page } => {
+                if page::is_newest(ask)
+                    && self
+                        .bottom_pane
+                        .replace_selection_view_if_active(PAGE, page_view(page))
+                {
+                    self.request_redraw();
+                }
+            }
+        }
+    }
+
     pub(super) fn open_rewind(&mut self) {
         let thread = self.thread_id.map(|id| id.to_string()).unwrap_or_default();
         let turns = rewind::turns(self.config.cwd.as_path(), &thread);
@@ -164,5 +212,38 @@ impl ChatWidget {
             ..Default::default()
         });
         self.request_redraw();
+    }
+}
+
+fn page_view(page: page::Page) -> SelectionViewParams {
+    let items = page
+        .rows
+        .into_iter()
+        .map(|row| {
+            let next = row.next;
+            SelectionItem {
+                search_value: Some(format!("{} {}", row.name, row.text)),
+                name: row.name,
+                description: Some(row.text).filter(|text| !text.is_empty()),
+                is_current: row.now,
+                // A row that only says something cannot be chosen.
+                is_disabled: next.is_empty(),
+                disabled_reason: row.off,
+                actions: vec![Box::new(move |tx| {
+                    tx.send(AppEvent::SaycodePage(page::Step::Ask(next.clone())));
+                })],
+                ..Default::default()
+            }
+        })
+        .collect::<Vec<_>>();
+    SelectionViewParams {
+        view_id: Some(PAGE),
+        title: Some(page.title),
+        subtitle: Some(page.note).filter(|note| !note.is_empty()),
+        footer_hint: Some(standard_popup_hint_line()),
+        // Long lists, such as models, are searched by typing.
+        is_searchable: items.len() > 12,
+        items,
+        ..Default::default()
     }
 }

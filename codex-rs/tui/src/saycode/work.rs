@@ -8,6 +8,7 @@ use ratatui::text::Line;
 use ratatui::text::Span;
 
 use super::StatusIndicatorWidget;
+use crate::line_truncation::truncate_line_with_ellipsis_if_overflow;
 use crate::motion::MotionMode;
 use crate::saycode::light::Light;
 use crate::saycode::light::strip;
@@ -16,6 +17,7 @@ use crate::saycode::live::StageState;
 use crate::saycode::live::job_in_turn;
 use crate::saycode::look::Look;
 use crate::saycode::look::Tone;
+use crate::saycode::track::NARROWEST;
 use crate::saycode::track::track;
 use crate::text_formatting::capitalize_first;
 
@@ -25,6 +27,8 @@ pub(super) const QUIET: Duration = Duration::from_secs(5);
 const READY: Duration = Duration::from_secs(2);
 /// Upstream's word for "nothing special to say".
 const NOTHING_TO_SAY: &str = "Working";
+/// So many open wishes are shown below the working line. The others are counted.
+const MOST_OPEN: usize = 4;
 
 pub(super) struct Work {
     pub(super) light: Option<Vec<Span<'static>>>,
@@ -64,7 +68,7 @@ impl Work {
             .filter(|quiet| *quiet >= QUIET);
         let header = if row.header != NOTHING_TO_SAY {
             None
-        } else if let Some(job) = job.as_ref().filter(|job| !job.doing.is_empty()) {
+        } else if let Some(job) = job.as_ref().filter(|job| says_something(&job.doing)) {
             Some(capitalize_first(&job.doing))
         } else {
             quiet.map(|quiet| format!("Still thinking, {} s", quiet.as_secs()))
@@ -97,11 +101,31 @@ impl Work {
         }
     }
 
+    /// The stages, what is still open of what the person asked for, and what SayCode did about it by itself.
     pub(super) fn stages(&self, width: usize) -> Vec<Line<'static>> {
-        let Some(job) = &self.job else {
+        let Some(job) = self.job.as_ref().filter(|_| width >= NARROWEST) else {
             return Vec::new();
         };
         let mut lines = track(&job.stages, self.running, width, &self.look);
+        let sign = format!("{} ", self.look.open());
+        for wish in job.open.iter().take(MOST_OPEN) {
+            lines.push(truncate_line_with_ellipsis_if_overflow(
+                Line::from(vec![
+                    self.look.span(sign.clone(), Tone::Faint),
+                    self.look.span(wish.clone(), Tone::Quiet),
+                ]),
+                width,
+            ));
+        }
+        let quiet = |text: String| Line::from(self.look.span(text, Tone::Quiet));
+        if job.open.len() > MOST_OPEN {
+            lines.push(quiet(format!("{} more", job.open.len() - MOST_OPEN)));
+        }
+        match job.followed {
+            0 => {}
+            1 => lines.push(quiet("Followed up once".to_string())),
+            times => lines.push(quiet(format!("Followed up {times} times"))),
+        }
         if lines.is_empty() {
             return lines;
         }
@@ -115,6 +139,11 @@ impl Work {
         }
         lines
     }
+}
+
+/// "working" is what the line says anyway, and it would hide how long nothing has come.
+fn says_something(doing: &str) -> bool {
+    !doing.is_empty() && !doing.eq_ignore_ascii_case(NOTHING_TO_SAY)
 }
 
 pub(crate) const WRITING: &str = "Writing a large file";

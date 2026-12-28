@@ -1088,6 +1088,9 @@ pub(crate) enum AppEvent {
     /// Result of computing a `/diff` command.
     DiffResult(PathUri, String),
 
+    /// SayCode (PATCHES.md #14): a page of the companion, asked for or answered.
+    SaycodePage(crate::saycode::page::Step),
+
     /// Open the app link view in the bottom pane.
     OpenAppLink {
         app_id: String,

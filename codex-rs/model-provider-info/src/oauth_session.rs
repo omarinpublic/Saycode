@@ -5,6 +5,8 @@ use serde::Deserialize;
 use serde::Serialize;
 use std::fmt;
 
+use crate::OAuthRegistration;
+
 /// Settings identifying a configured OAuth grant, independent of token delivery.
 #[derive(Clone, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -21,6 +23,9 @@ pub struct OAuthSessionConfig {
     /// Selected by a gateway provider. Managed config-server OAuth uses the default store.
     #[serde(skip)]
     pub credentials_store: OAuthCredentialsStore,
+    /// SayCode (PATCHES.md #32). Selected by a gateway provider, never by managed configuration.
+    #[serde(skip)]
+    pub registration: Option<OAuthRegistration>,
 }
 
 #[derive(Clone, Copy, Debug, Default, Deserialize, Serialize, PartialEq, Eq, JsonSchema)]

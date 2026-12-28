@@ -12,6 +12,7 @@ use serde::Serialize;
 use crate::CredentialExportConfig;
 use crate::ModelProviderInfo;
 use crate::OAuthCredentialsStore;
+use crate::OAuthRegistration;
 
 // Reserve authentication, routing/framing, and internal protocol headers.
 const RESERVED_GATEWAY_OAUTH_HEADERS: &[&str] = &[
@@ -63,6 +64,10 @@ pub struct GatewayOAuthSettings {
     /// Omit to send the gateway token via the Authorization header
     #[serde(default)]
     pub delivery: GatewayOAuthDelivery,
+    /// SayCode (PATCHES.md #32): the program registers itself under a name at the first sign-in.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schemars(skip)]
+    pub registration: Option<OAuthRegistration>,
 }
 
 // Preserve the serialized provider and model cache identity for the default store.
@@ -182,6 +187,9 @@ impl GatewayOAuthConfig {
                         "gateway_oauth requires a nonempty client_id and a nonzero redirect_port"
                             .into(),
                     );
+                }
+                if let Some(registration) = &settings.registration {
+                    registration.validate(settings)?;
                 }
             }
         }

@@ -33,7 +33,7 @@
       "model_specialty": null,
       "context_window": 190000,
       "max_context_window": 190000,
-      "auto_compact_token_limit": 140000,
+      "auto_compact_token_limit": 130000,
       "comp_hash": "2911",
       "default_reasoning_summary": "none",
       "display_name": "SayCode",

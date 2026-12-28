@@ -37,6 +37,9 @@ mod callback;
 mod login;
 #[path = "oauth_session_request.rs"]
 mod request;
+// SayCode (PATCHES.md #32)
+#[path = "saycode_registration.rs"]
+mod saycode_registration;
 #[path = "oauth_session_storage.rs"]
 mod storage;
 #[path = "oauth_session_token.rs"]
@@ -53,6 +56,7 @@ pub use request::OAuthRequestCredentials;
 pub use request::OAuthSessionRequest;
 
 use callback::CallbackListener;
+use saycode_registration::Registration;
 use storage::OAuthSessionStorage;
 use token::StoredToken;
 use token::TokenResponse;
@@ -171,7 +175,9 @@ impl OAuthSessionManager {
     }
 
     fn interactive_login_allowed(&self) -> bool {
-        self.allow_interactive_login
+        // SayCode (PATCHES.md #32): the person's own plan is only signed in to when they ask for it.
+        self.state.config.registration.is_none()
+            && self.allow_interactive_login
             && !self
                 .control
                 .explicit_login
@@ -347,8 +353,11 @@ impl OAuthSessionManager {
             else {
                 break;
             };
+            let Some(client_id) = self.registered_client_id()? else {
+                break;
+            };
             match self
-                .oauth()
+                .oauth(&client_id)
                 .refresh::<TokenResponse>(RefreshTokenGrant {
                     refresh_token,
                     resource: self.state.config.resource.as_deref(),
@@ -357,6 +366,9 @@ impl OAuthSessionManager {
                 .await
             {
                 Ok(response) => {
+                    if !self.still_allowed(&response) {
+                        break;
+                    }
                     cached.pending = Some(response.into_stored(cached.token.as_ref())?);
                     return self
                         .persist_pending(cached, &credential_lock)
@@ -364,13 +376,16 @@ impl OAuthSessionManager {
                         .map(RefreshOutcome::Credentials);
                 }
                 Err(OAuthError::Rejected(rejection))
-                    if rejection.status == StatusCode::BAD_REQUEST
-                        && matches!(
-                            rejection.detail.error_code(),
-                            Some(
-                                "invalid_grant" | "unauthorized_client" | "unsupported_grant_type"
-                            )
-                        ) =>
+                    if self.session_ended(&rejection)
+                        || rejection.status == StatusCode::BAD_REQUEST
+                            && matches!(
+                                rejection.detail.error_code(),
+                                Some(
+                                    "invalid_grant"
+                                        | "unauthorized_client"
+                                        | "unsupported_grant_type"
+                                )
+                            ) =>
                 {
                     // Some public clients receive refresh tokens despite being unable to use
                     // that grant. Require browser login after rejection without disabling refresh.
@@ -444,27 +459,49 @@ impl OAuthSessionManager {
         cached: &mut OAuthSessionCache,
         open_browser: impl FnOnce(&Url),
     ) -> io::Result<StoredToken> {
+        let registration = Registration::begin(self).await?;
+        let extra_parameters = registration
+            .as_ref()
+            .map(Registration::parameters)
+            .unwrap_or_default();
         let pkce = generate_pkce();
         let state = generate_state();
-        let mut listener = CallbackListener::new(self.state.config.redirect_port, state.clone())?;
+        let mut listener = CallbackListener::new(
+            self.state.config.redirect_port,
+            state.clone(),
+            if registration.is_some() {
+                "/auth/callback"
+            } else {
+                "/callback"
+            },
+        )?;
         let redirect_uri = listener.redirect_uri().to_string();
         let scope = self.state.config.scopes.join(" ");
         let authorization_url = build_authorization_url(AuthorizationRequest {
             endpoint: &self.state.config.authorization_url,
-            client_id: &self.state.config.client_id,
+            client_id: registration
+                .as_ref()
+                .map_or(self.state.config.client_id.as_str(), Registration::client_id),
             redirect_uri: &redirect_uri,
             scope: (!scope.is_empty()).then_some(scope.as_str()),
             resource: self.state.config.resource.as_deref(),
             pkce: &pkce,
             state: &state,
-            extra_parameters: &[],
+            extra_parameters: &extra_parameters,
         })
         .map_err(|_| io::Error::other("invalid provider OAuth authorization endpoint"))?;
 
         open_browser(&authorization_url);
 
-        let code = listener.wait().await?;
+        let callback = listener.wait().await?;
         drop(listener);
+        let (client_id, published_keys) = match &registration {
+            Some(registration) => (
+                registration.issued_client_id(&callback)?,
+                registration.published_keys(&self.state.http_client).await?,
+            ),
+            None => (self.state.config.client_id.clone(), Vec::new()),
+        };
 
         // Wait for user interaction without the store lock, then serialize issuance and
         // persistence with refreshes. Use the current stored token as the failed-save baseline.
@@ -475,34 +512,40 @@ impl OAuthSessionManager {
             cached.pending = None;
         }
         let response = self
-            .oauth()
+            .oauth(&client_id)
             .exchange_code::<TokenResponse>(AuthorizationCodeGrant {
-                code: &code,
+                code: &callback.code,
                 redirect_uri: &redirect_uri,
                 pkce: &pkce,
                 resource: self.state.config.resource.as_deref(),
             })
-            .await
-            .map_err(|error| {
-                token::endpoint_error(
-                    error,
-                    &self.state.config,
-                    "authorization_code",
-                    Some(&redirect_uri),
-                )
-            })?;
+            .await;
+        if let (Some(registration), Err(error)) = (&registration, &response) {
+            registration.exchange_failed(error)?;
+        }
+        let response = response.map_err(|error| {
+            token::endpoint_error(
+                error,
+                &self.state.config,
+                "authorization_code",
+                Some(&redirect_uri),
+            )
+        })?;
+        if let Some(registration) = &registration {
+            registration.accept(&client_id, &published_keys, &response)?;
+        }
         cached.pending = Some(response.into_stored(/*previous_token*/ None)?);
         let token = self.persist_pending(cached, &credential_lock).await?;
         self.publish_status(OAuthSessionStatus::Succeeded, Some(&token));
         Ok(token)
     }
 
-    fn oauth(&self) -> OAuthClient<'_> {
+    fn oauth<'a>(&'a self, client_id: &'a str) -> OAuthClient<'a> {
         OAuthClient::new(
             &self.state.http_client,
             TokenEndpoint {
                 url: &self.state.config.token_url,
-                client_id: &self.state.config.client_id,
+                client_id,
                 encoding: TokenEncoding::Form,
                 timeout: Some(HTTP_TIMEOUT),
                 error_body_limit: ErrorBodyLimit::Bytes(8 * 1024),

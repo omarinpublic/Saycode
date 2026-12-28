@@ -1421,42 +1421,41 @@ async fn usage_error_slash_command_is_available_from_local_recall() {
     assert_eq!(recall_latest_after_clearing(&mut chat), "/raw maybe");
 }
 
+/// SayCode (PATCHES.md #14): without upstream's account these are pages of the companion.
 #[tokio::test]
-async fn signed_out_usage_command_reports_chatgpt_login_requirement() {
-    let (mut chat, mut rx, _op_rx) = make_chatwidget_manual(/*model_override*/ None).await;
+async fn saycode_pages_open_at_once_and_a_closed_page_stays_closed() {
+    use crate::saycode::page;
+    for command in [
+        "/usage",
+        "/usage week",
+        "/powered",
+        "/day",
+        "/day new Fix the menu; add a map",
+        "/proof",
+        "/jobs",
+        "/jobs new Fix the menu",
+    ] {
+        let (mut chat, mut rx, _op_rx) = make_chatwidget_manual(/*model_override*/ None).await;
+        submit_composer_text(&mut chat, command);
+        assert!(drain_insert_history(&mut rx).is_empty(), "{command}");
+        let shown = render_bottom_popup(&chat, /*width*/ 80);
+        assert!(shown.contains("One moment"), "{command}: {shown}");
 
-    submit_composer_text(&mut chat, "/usage");
-
-    let cells = drain_insert_history(&mut rx);
-    let rendered = cells
-        .iter()
-        .map(|cell| lines_to_single_string(cell))
-        .collect::<Vec<_>>()
-        .join("\n");
-    assert_chatwidget_snapshot!(
-        "signed_out_usage_command_reports_chatgpt_login_requirement",
-        rendered
-    );
-    assert_eq!(recall_latest_after_clearing(&mut chat), "/usage");
-}
-
-#[tokio::test]
-async fn signed_out_usage_command_with_args_reports_chatgpt_login_requirement() {
-    let (mut chat, mut rx, _op_rx) = make_chatwidget_manual(/*model_override*/ None).await;
-
-    submit_composer_text(&mut chat, "/usage weekly");
-
-    let cells = drain_insert_history(&mut rx);
-    let rendered = cells
-        .iter()
-        .map(|cell| lines_to_single_string(cell))
-        .collect::<Vec<_>>()
-        .join("\n");
-    assert!(
-        rendered.contains("Sign in with ChatGPT to use /usage."),
-        "expected ChatGPT login requirement, got: {rendered:?}"
-    );
-    assert_eq!(recall_latest_after_clearing(&mut chat), "/usage weekly");
+        let page = page::Page {
+            title: "Powered by".to_string(),
+            ..page::waiting()
+        };
+        // An answer to an older question is not shown.
+        chat.on_saycode_page(page::Step::Show {
+            ask: 0,
+            page: page.clone(),
+        });
+        assert!(render_bottom_popup(&chat, /*width*/ 80).contains("One moment"));
+        chat.handle_key_event(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));
+        let ask = page::new_ask();
+        chat.on_saycode_page(page::Step::Show { ask, page });
+        assert!(!render_bottom_popup(&chat, /*width*/ 80).contains("Powered by"));
+    }
 }
 
 #[tokio::test]

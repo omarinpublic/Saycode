@@ -45,6 +45,7 @@ use crate::auth::uses_fedramp_api_key;
 use crate::combined_auth::compose_auth;
 use crate::provider::resolve_api_provider;
 use crate::request_setup::resolve_request_auth;
+use crate::saycode_models::decode_short_catalog;
 
 const MODELS_REFRESH_TIMEOUT: Duration = Duration::from_secs(5);
 const MODELS_ENDPOINT: &str = "/models";
@@ -242,30 +243,45 @@ impl OpenAiModelsEndpoint {
                 .await?;
             let client = ModelsClient::new(transport, api_provider, api_auth)
                 .with_telemetry(Some(request_telemetry));
-            client
-                .list_models(
-                    request_url,
-                    HeaderMap::new(),
-                    /*response_body_limit_bytes*/ None,
-                )
-                .await
-                .map_err(|mut error| {
-                    if self.provider_info.model_catalog_url.is_some()
-                        && let codex_api::ApiError::Transport(TransportError::Http {
-                            url,
-                            headers,
-                            body,
-                            ..
-                        }) = &mut error
-                    {
-                        // Provider diagnostics may echo URL credentials or other secrets.
-                        *url = None;
-                        *headers = None;
-                        *body = None;
-                    }
-                    map_api_error(error)
-                })
+            // SayCode (PATCHES.md #32): OpenAI's list for other programs names only a few fields.
+            let short_catalog = self.provider_info.oauth_registration().is_some();
+            let listed = if short_catalog {
+                client
+                    .list_models_raw(
+                        request_url,
+                        HeaderMap::new(),
+                        /*response_body_limit_bytes*/ None,
+                    )
+                    .await
+                    .map(|(body, etag)| (decode_short_catalog(&body), etag))
+            } else {
+                client
+                    .list_models(
+                        request_url,
+                        HeaderMap::new(),
+                        /*response_body_limit_bytes*/ None,
+                    )
+                    .await
+                    .map(|(models, etag)| (Ok(models), etag))
+            };
+            listed.map_err(|mut error| {
+                if self.provider_info.model_catalog_url.is_some()
+                    && let codex_api::ApiError::Transport(TransportError::Http {
+                        url,
+                        headers,
+                        body,
+                        ..
+                    }) = &mut error
+                {
+                    // Provider diagnostics may echo URL credentials or other secrets.
+                    *url = None;
+                    *headers = None;
+                    *body = None;
+                }
+                map_api_error(error)
+            })
         }?;
+        let models = models?;
         if self.provider_info.model_catalog_url.is_some() {
             let mut slugs = HashSet::new();
             if models

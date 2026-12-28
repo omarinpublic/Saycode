@@ -77,6 +77,45 @@ fn a_running_job_says_what_it_does_and_shows_its_stages_and_limit() {
 }
 
 #[test]
+fn a_running_job_shows_what_is_still_open_and_that_it_was_followed_up() {
+    let job = r#"{"started":1,"doing":"working","follow":[{"n":1},{"n":2}],"wishes":[
+        {"n":1,"text":"A pricing page","state":"done"},{"n":2,"text":"Arabic too","state":"open"},
+        {"n":3,"text":"The key","state":"needs you"},{"n":4,"text":"b","state":"open"},{"n":5,"text":"c","state":"open"},
+        {"n":6,"text":"d","state":"open"},{"n":7,"text":"e","state":"open"}]}"#;
+    // "working" says nothing, so a silence still shows how long it is.
+    assert_eq!(
+        header("Working", Some(12), Some(job)).as_deref(),
+        Some("Still thinking, 12 s")
+    );
+    let now = Instant::now();
+    let work = Work::of(
+        &row("Working", None, now),
+        parse(job),
+        now,
+        /*running*/ None,
+        plain(),
+    );
+    let shown: Vec<String> = work
+        .stages(/*width*/ 80)
+        .iter()
+        .map(ToString::to_string)
+        .collect();
+    assert_eq!(
+        shown,
+        [
+            "",
+            "o Arabic too",
+            "o b",
+            "o c",
+            "o d",
+            "1 more",
+            "Followed up 2 times"
+        ]
+    );
+    assert!(work.stages(/*width*/ 30).is_empty());
+}
+
+#[test]
 fn the_light_gathers_first_then_shows_thinking_then_what_is_done() {
     let look = Look {
         light: Some(false),

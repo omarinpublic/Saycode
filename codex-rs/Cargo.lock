@@ -4164,6 +4164,7 @@ dependencies = [
  "tracing-subscriber",
  "url",
  "urlencoding",
+ "uuid",
  "webbrowser",
  "windows-sys 0.61.2",
  "wiremock",

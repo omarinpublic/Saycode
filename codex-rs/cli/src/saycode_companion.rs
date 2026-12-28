@@ -15,11 +15,32 @@ pub(crate) const HELP: &str = "SayCode commands:
   approvals [watch]        Answer yes or no to what SayCode is waiting for (watch keeps listening)
   deploy --site <site>     Check this project, ask for your yes and put it live (--undo takes it back)
   cloud <job>              Run a job on Saywork's computers, and bring the result back
+  run <job>                Do one job in this window: checked and sent on until it is done
+  repeat add <job>         Save a job that comes back (--every 7d); repeat alone shows what is ready
+  powered [name]           What does the AI work: SayCode 1 Beta, your own plan or your own key
   status, usage            Your Saywork account and what is left of your plan
   update                   Update SayCode now (it also updates itself)
   --worktree <name>        Open the chat in its own copy of this project, on its own branch";
 
-const COMMANDS: [&str; 6] = ["approvals", "deploy", "cloud", "status", "usage", "update"];
+/// Shown under them where Saywork has opened work on a ChatGPT plan (PATCHES.md #32).
+const CHATGPT_HELP: &str = "
+  login chatgpt            Use your ChatGPT plan in SayCode
+  logout chatgpt           Stop using it";
+
+/// The largest answer of the server that the companion reads.
+const MOST_BRAIN: u64 = 2_000_000;
+
+const COMMANDS: [&str; 9] = [
+    "approvals",
+    "deploy",
+    "cloud",
+    "run",
+    "repeat",
+    "powered",
+    "status",
+    "usage",
+    "update",
+];
 const MISSING: &str =
     "The SayCode companion is not installed. Reinstall SayCode from getsaywork.com.";
 
@@ -84,13 +105,56 @@ fn read(args: &[OsString]) -> Ours {
     Ours::Run(vec![OsString::from("--worktree"), name])
 }
 
+/// The command list as it is on this computer.
+pub(crate) fn help() -> String {
+    let env = |name: &str| std::env::var(name).unwrap_or_default();
+    let off = matches!(
+        env("SAYCODE_SERVER_SETTINGS").to_lowercase().as_str(),
+        "off" | "0" | "false" | "no"
+    );
+    let open = !off
+        && codex_core::config::find_codex_home()
+            .is_ok_and(|home| chatgpt_is_open(home.as_path(), &env("SAYCODE_WORKSPACE")));
+    if open {
+        format!("{HELP}{CHATGPT_HELP}")
+    } else {
+        HELP.to_string()
+    }
+}
+
+/// What the companion keeps of the server's last answer says so (`featureOn` in its `lib/brain.mjs`).
+fn chatgpt_is_open(home: &Path, workspace: &str) -> bool {
+    let plain = |letter: char| letter.is_ascii_alphanumeric() || letter == '_' || letter == '-';
+    let mut file = home.join(format!("brain.{workspace}.json"));
+    if workspace.is_empty()
+        || workspace.len() > 80
+        || !workspace.chars().all(plain)
+        || !file.exists()
+    {
+        file = home.join("brain.json");
+    }
+    if !std::fs::metadata(&file).is_ok_and(|about| about.len() <= MOST_BRAIN) {
+        return false;
+    }
+    std::fs::read(&file)
+        .ok()
+        .and_then(|text| serde_json::from_slice::<serde_json::Value>(&text).ok())
+        .and_then(|kept| {
+            let on = kept.pointer("/brain/flags/features/on")?.as_array()?;
+            Some(on.iter().any(|name| name == "driver.chatgpt"))
+        })
+        .unwrap_or(false)
+}
+
 /// Runs a SayCode command and ends the program, or returns when the words are not ours.
 pub(crate) async fn run_if_ours(args: impl IntoIterator<Item = OsString>) {
     let args: Vec<OsString> = args.into_iter().skip(1).collect();
     match read(&args) {
         Ours::No => mend_home().await,
         Ours::Say(text, code) => {
-            if code == 0 {
+            if text == HELP {
+                println!("{}", help());
+            } else if code == 0 {
                 println!("{text}");
             } else {
                 eprintln!("{text}");
@@ -132,27 +196,9 @@ fn is_damaged(home: &Path) -> bool {
     config || models
 }
 
-/// The companion's `bin/saycode.mjs`. `SAYCODE_COMPANION` names it; otherwise the installer's place under
-/// `%LOCALAPPDATA%\SayCode` (or `~/.local/share/SayCode`).
+/// The companion's `bin/saycode.mjs`.
 pub(crate) fn find() -> Option<PathBuf> {
-    if let Some(path) = std::env::var_os("SAYCODE_COMPANION").filter(|value| !value.is_empty()) {
-        let path = PathBuf::from(path);
-        return path.is_file().then_some(path);
-    }
-    let base = std::env::var_os("LOCALAPPDATA")
-        .map(PathBuf::from)
-        .or_else(|| {
-            std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".local").join("share"))
-        })?;
-    let path = base
-        .join("SayCode")
-        .join("companion")
-        .join("node_modules")
-        .join("@saywork")
-        .join("saycode")
-        .join("bin")
-        .join("saycode.mjs");
-    path.is_file().then_some(path)
+    codex_tui::saycode_companion()
 }
 
 /// Hands this terminal to the companion and ends with its exit code.

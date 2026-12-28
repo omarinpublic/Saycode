@@ -77,7 +77,7 @@ const saycode = {
   // across a summary (09 item 5). The same numbers as config.toml and saycode-cli/lib/engine-defaults.json.
   context_window: 190000,
   max_context_window: 190000,
-  auto_compact_token_limit: 140000,
+  auto_compact_token_limit: 130000,
   // Tool results are cut at about 6k tokens in the history instead of 10k.
   truncation_policy: { mode: 'tokens', limit: 6000 },
   input_modalities: ['text', 'image'],

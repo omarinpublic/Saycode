@@ -8,6 +8,7 @@ pub(crate) mod fence;
 pub(crate) mod light;
 pub(crate) mod live;
 pub(crate) mod look;
+pub(crate) mod page;
 pub(crate) mod proof;
 pub(crate) mod question;
 pub(crate) mod rewind;

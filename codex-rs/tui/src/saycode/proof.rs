@@ -11,16 +11,22 @@ use super::look::Look;
 use super::look::Tone;
 use super::look::rows;
 
-const TITLES: [(&str, Light); 5] = [
-    ("Done", Light::Done),
-    ("Stopped", Light::Stopped),
-    ("Did not work", Light::Failed),
-    ("Not finished", Light::Failed),
-    ("Changed, not proven", Light::Waiting),
+/// The card's word, the word a person reads and its light. The work goes on by itself, so nobody reads "Not finished".
+const TITLES: [(&str, &str, Light); 6] = [
+    ("Done", "Done", Light::Done),
+    ("Stopped", "Stopped", Light::Stopped),
+    ("Did not work", "Did not work", Light::Failed),
+    ("Not finished", "Still open", Light::Waiting),
+    ("Still open", "Still open", Light::Waiting),
+    ("Changed, not proven", "Changed, not proven", Light::Waiting),
 ];
-const LABELS: [&str; 11] = [
+const LABELS: [&str; 15] = [
     "Changed",
     "Checked",
+    "Still open",
+    "Only you can do",
+    "Left over",
+    "Worked out again from the request",
     "Failing",
     "Pictures",
     "Changed in other apps",
@@ -32,6 +38,8 @@ const LABELS: [&str; 11] = [
     "Used",
 ];
 const NOTHING_LEFT: &str = "nothing that SayCode knows of.";
+/// The one line without a label: how often SayCode sent the agent back to work.
+const FOLLOWED: &str = "SayCode followed up ";
 
 /// Rows for a message that holds a card, or None when it holds none.
 pub(crate) fn card(message: &str, width: usize, look: &Look) -> Option<Vec<Line<'static>>> {
@@ -64,11 +72,14 @@ struct Card<'a> {
 fn read_card(text: &str) -> Option<Card<'_>> {
     let mut lines = text.lines();
     let first = lines.next()?;
-    let (title, light) = TITLES
+    let (word, title, light) = TITLES
         .into_iter()
-        .find(|(title, _)| first == *title || first.starts_with(&format!("{title}: ")))?;
+        .find(|(word, _, _)| first == *word || first.starts_with(&format!("{word}: ")))?;
     let facts: Vec<_> = lines
         .map(|line| {
+            if line.starts_with(FOLLOWED) {
+                return Some((FOLLOWED, line));
+            }
             let (label, fact) = line.split_once(": ")?;
             let label = LABELS.into_iter().find(|known| *known == label)?;
             Some((label, fact))
@@ -81,7 +92,7 @@ fn read_card(text: &str) -> Option<Card<'_>> {
     Some(Card {
         title,
         light,
-        why: first[title.len()..].trim_start_matches(": "),
+        why: first[word.len()..].trim_start_matches(": "),
         facts,
     })
 }
@@ -113,6 +124,16 @@ fn draw(card: &Card<'_>, width: usize, look: &Look, out: &mut Vec<Line<'static>>
             "Changed" => {
                 for file in fact.split("), ") {
                     out.push(changed_file(file, width, look));
+                }
+            }
+            "Still open" | "Only you can do" => {
+                let (start, before) = if *label == "Still open" {
+                    (sign(look.open(), Tone::Care), "")
+                } else {
+                    (sign("?", Tone::Accent), "Only you can do this: ")
+                };
+                for wish in fact.split("; ") {
+                    out.extend(rows(start.clone(), format!("{before}{wish}").into(), width));
                 }
             }
             "Changed in other apps" => {
@@ -156,6 +177,7 @@ fn draw(card: &Card<'_>, width: usize, look: &Look, out: &mut Vec<Line<'static>>
                     width,
                 ));
             }
+            FOLLOWED => out.extend(rows(vec!["  ".into()], quiet(fact), width)),
             "Used" => receipt(fact, width, look, out),
             _ => out.extend(rows(
                 vec!["  ".into(), look.span(format!("{label}  "), Tone::Faint)],

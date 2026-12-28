@@ -2646,6 +2646,7 @@ async fn realtime_auth_uses_request_scope_on_reconnect(mode: RuntimeAuthMode, ga
                 scopes: vec![],
                 redirect_port: None,
                 credentials_store: Default::default(),
+                registration: None,
                 delivery: codex_model_provider_info::GatewayOAuthDelivery::Header {
                     name: "x-gateway-auth".into(),
                     scheme: "Bearer".into(),

@@ -1,0 +1,14 @@
+{
+  "v": 1,
+  "title": "Use your ChatGPT plan in SayCode",
+  "lines": [
+    "SayCode sends its AI requests with your ChatGPT plan, from this computer only.",
+    "SayCode works by itself. After your message it checks its own work and goes on in the background until the job is done. All of that uses your plan too.",
+    "Your sign-in stays in the safe store of this computer. Saywork never gets it, and you pay Saywork nothing for this.",
+    "You can set a limit or switch it off at any time in ChatGPT, under Settings, Usage."
+  ],
+  "yes": "Continue with ChatGPT",
+  "no": "Not now",
+  "done": "You're using your ChatGPT plan",
+  "manage": "https://chatgpt.com/settings/usage"
+}

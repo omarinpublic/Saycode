@@ -38,7 +38,6 @@ const SIDE_SLASH_COMMAND_UNAVAILABLE_HINT: &str =
     "Press Ctrl+C to return to the main thread first.";
 const GOAL_USAGE_HINT: &str = "Example: /goal improve benchmark coverage";
 const RAW_USAGE: &str = "Usage: /raw [on|off]";
-const USAGE_CHATGPT_LOGIN_REQUIRED: &str = "Sign in with ChatGPT to use /usage.";
 
 impl ChatWidget {
     /// Dispatch a bare slash command and record its staged local-history entry.
@@ -487,6 +486,12 @@ impl ChatWidget {
             }
             SlashCommand::Tui => self.show_tui_mode_picker(),
             SlashCommand::Rewind => self.open_rewind(),
+            SlashCommand::Powered
+            | SlashCommand::Day
+            | SlashCommand::Proof
+            | SlashCommand::Jobs => {
+                self.open_saycode_page(vec![cmd.command().to_string()]);
+            }
             SlashCommand::Diff => {
                 self.add_diff_in_progress();
                 let tx = self.app_event_tx.clone();
@@ -558,8 +563,10 @@ impl ChatWidget {
                 );
             }
             SlashCommand::Usage => {
-                if self.ensure_usage_command_available() {
+                if self.has_codex_backend_auth {
                     self.open_usage_menu();
+                } else {
+                    self.open_saycode_page(vec![cmd.command().to_string()]);
                 }
             }
             SlashCommand::Ide => {
@@ -835,8 +842,14 @@ impl ChatWidget {
             SlashCommand::Pwd => {
                 self.add_error_message("Usage: /pwd".to_string());
             }
+            SlashCommand::Powered
+            | SlashCommand::Day
+            | SlashCommand::Proof
+            | SlashCommand::Jobs => self.open_saycode_page_with(cmd.command(), trimmed),
             SlashCommand::Usage => {
-                if self.ensure_usage_command_available() {
+                if !self.has_codex_backend_auth {
+                    self.open_saycode_page_with(cmd.command(), trimmed);
+                } else {
                     match crate::analytics::TokenActivityView::parse(trimmed) {
                         Some(view) => self
                             .app_event_tx
@@ -1294,7 +1307,8 @@ impl ChatWidget {
             collaboration_modes_enabled: self.collaboration_modes_enabled(),
             connectors_enabled: self.connectors_enabled(),
             plugins_command_enabled: self.config.features.enabled(Feature::Plugins),
-            token_activity_command_enabled: self.has_codex_backend_auth,
+            // SayCode (PATCHES.md #14): without upstream's account `/usage` is SayCode's own page.
+            token_activity_command_enabled: true,
             goal_command_enabled: self.config.features.enabled(Feature::Goals),
             service_tier_commands_enabled: !self.current_model_service_tier_commands().is_empty(),
             daybreak_command_description: self.daybreak_command_description(),
@@ -1303,14 +1317,6 @@ impl ChatWidget {
             allow_elevate_sandbox,
             side_conversation_active: self.active_side_conversation,
         }
-    }
-
-    fn ensure_usage_command_available(&mut self) -> bool {
-        if self.has_codex_backend_auth {
-            return true;
-        }
-        self.add_error_message(USAGE_CHATGPT_LOGIN_REQUIRED.to_string());
-        false
     }
 
     fn queued_command_drain_result(&self, cmd: SlashCommand) -> QueueDrain {
@@ -1393,6 +1399,10 @@ impl ChatWidget {
             | SlashCommand::Theme
             | SlashCommand::Tui
             | SlashCommand::Rewind
+            | SlashCommand::Powered
+            | SlashCommand::Day
+            | SlashCommand::Proof
+            | SlashCommand::Jobs
             | SlashCommand::Pets => QueueDrain::Stop,
         }
     }

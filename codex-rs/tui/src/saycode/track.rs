@@ -13,7 +13,7 @@ use super::look::Tone;
 
 const GAP: usize = 2;
 /// Below this the window shows only the chat and the box.
-const NARROWEST: usize = 40;
+pub(crate) const NARROWEST: usize = 40;
 
 pub(crate) fn track(
     stages: &[Stage],

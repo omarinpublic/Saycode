@@ -9,6 +9,8 @@ load("//bazel/rules:runtime_package.bzl", "release_binary")
 codex_rust_crate(
     name = "cli",
     binaries_with_build_commit = ["codex"],
+    # SayCode (PATCHES.md #32)
+    binary_compile_data_extra = {"codex": ["src/saycode_chatgpt_words.json"]},
     crate_name = "codex_cli",
     extra_binaries = [
         "//codex-rs/bwrap:bwrap",

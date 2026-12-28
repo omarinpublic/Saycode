@@ -34,6 +34,11 @@ pub(super) struct TokenResponse {
     refresh_token: Option<String>,
     #[serde(default)]
     expires_in: Option<u64>,
+    // SayCode (PATCHES.md #32): who signed in, and what they allowed.
+    #[serde(default)]
+    pub(super) id_token: Option<String>,
+    #[serde(default)]
+    pub(super) scope: Option<String>,
 }
 
 impl From<oauth2::basic::BasicTokenResponse> for TokenResponse {
@@ -43,6 +48,8 @@ impl From<oauth2::basic::BasicTokenResponse> for TokenResponse {
             token_type: Some(response.token_type().as_ref().to_owned()),
             refresh_token: response.refresh_token().map(|token| token.secret().clone()),
             expires_in: response.expires_in().map(|duration| duration.as_secs()),
+            id_token: None,
+            scope: None,
         }
     }
 }

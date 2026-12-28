@@ -90,6 +90,10 @@ pub enum SlashCommand {
     MemoryUpdate,
     /// SayCode (PATCHES.md #14).
     Rewind,
+    Powered,
+    Day,
+    Proof,
+    Jobs,
 }
 
 impl SlashCommand {
@@ -127,7 +131,7 @@ impl SlashCommand {
             SlashCommand::Status => "show current session configuration and token usage",
             SlashCommand::Cd => "change the current working directory",
             SlashCommand::Pwd => "show the current working directory",
-            SlashCommand::Usage => "view account usage or use a usage limit reset",
+            SlashCommand::Usage => "what your jobs used, by day and by agent",
             SlashCommand::DebugConfig => "show config layers and requirement sources for debugging",
             SlashCommand::Title => "configure which items appear in the terminal title",
             SlashCommand::Statusline => "configure which items appear in the status line",
@@ -163,6 +167,10 @@ impl SlashCommand {
             SlashCommand::Plugins => "browse plugins",
             SlashCommand::Logout => "log out of SayCode",
             SlashCommand::Rewind => "take back the files SayCode changed in a turn",
+            SlashCommand::Powered => "choose what does the work: SayCode, or your own plan or key",
+            SlashCommand::Day => "a list of jobs that SayCode works through by itself",
+            SlashCommand::Proof => "what was asked, changed and checked in the last job",
+            SlashCommand::Jobs => "all jobs of this project, and /jobs new to start one",
             SlashCommand::Rollout => "print the rollout file path",
             SlashCommand::TestApproval => "test approval request",
         }
@@ -198,6 +206,10 @@ impl SlashCommand {
                 | SlashCommand::Cd
                 | SlashCommand::Pwd
                 | SlashCommand::Usage
+                | SlashCommand::Powered
+                | SlashCommand::Day
+                | SlashCommand::Proof
+                | SlashCommand::Jobs
                 | SlashCommand::Pets
                 | SlashCommand::Side
                 | SlashCommand::Btw
@@ -300,6 +312,10 @@ impl SlashCommand {
             | SlashCommand::Warnings
             | SlashCommand::Pwd
             | SlashCommand::Usage
+            | SlashCommand::Powered
+            | SlashCommand::Day
+            | SlashCommand::Proof
+            | SlashCommand::Jobs
             | SlashCommand::DebugConfig
             | SlashCommand::Ps
             | SlashCommand::Stop

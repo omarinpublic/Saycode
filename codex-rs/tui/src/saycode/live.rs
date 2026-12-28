@@ -38,6 +38,10 @@ pub(crate) struct LiveJob {
     /// The most credits the job may use, when the person or the plan set it.
     pub(crate) limit: Option<u64>,
     pub(crate) stages: Vec<Stage>,
+    /// What the person asked for that has no proof yet.
+    pub(crate) open: Vec<String>,
+    /// How often SayCode sent the agent back to work by itself.
+    pub(crate) followed: usize,
 }
 
 struct Shared {
@@ -151,6 +155,18 @@ pub(crate) fn parse(text: &str) -> Option<LiveJob> {
         Some(Stage { name, state })
     })
     .collect();
+    let list = |name: &str| {
+        file.get(name)
+            .and_then(Value::as_array)
+            .map(Vec::as_slice)
+            .unwrap_or_default()
+    };
+    let open = list("wishes")
+        .iter()
+        .filter(|wish| wish.get("state").and_then(Value::as_str) == Some("open"))
+        .filter_map(|wish| Some(one_line(wish.get("text")?.as_str()?)))
+        .collect();
+    let followed = list("follow").len();
     Some(LiveJob {
         started_ms,
         doing: one_line(
@@ -164,6 +180,8 @@ pub(crate) fn parse(text: &str) -> Option<LiveJob> {
             .and_then(Value::as_f64)
             .map(|limit| limit.max(0.0).round() as u64),
         stages: if runs.is_empty() { Vec::new() } else { stages },
+        open,
+        followed,
     })
 }
 

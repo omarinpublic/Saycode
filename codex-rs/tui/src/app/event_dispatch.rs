@@ -1669,6 +1669,7 @@ impl App {
                 self.enqueue_thread_history_entry_response(thread_id, event)
                     .await?;
             }
+            AppEvent::SaycodePage(step) => self.chat_widget.on_saycode_page(step),
             AppEvent::DiffResult(cwd, text) => {
                 if &cwd != self.chat_widget.session_cwd() {
                     return Ok(AppRunControl::Continue);

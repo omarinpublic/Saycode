@@ -145,6 +145,7 @@ mod permission_discovery;
 mod pets;
 mod realtime_call;
 mod saycode;
+pub use saycode::page::companion as saycode_companion;
 mod security_setup;
 mod worktree_browser;
 pub use custom_terminal::Terminal;

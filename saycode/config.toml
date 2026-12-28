@@ -17,9 +17,9 @@ model_reasoning_effort = "none"
 # Safe for the smallest model that may answer (196,608 tokens for the question and the answer together). A bigger
 # number was refused for its size once and retried without end (19 December). Set in lib/engine-defaults.json.
 model_context_window = 190000
-model_auto_compact_token_limit = 140000
+model_auto_compact_token_limit = 130000
 # A tool result is cut to about 6k tokens in the history (a build log, a big file listing).
-tool_output_token_limit = 6000
+tool_output_token_limit = 11000
 
 # Commands run without the person's shell profile: faster, and a profile that cannot load inside the
 # sandbox printed an error into every command's output.
@@ -68,6 +68,8 @@ name = "Saywork"
 base_url = "https://api.getsaywork.com/api/saycode/v1"
 wire_api = "responses"
 http_headers = { "x-saycode-mode" = "normal", "x-saycode-version" = "3.0.0" }
+# The company a project was given to, if any. Not set: the header is left out.
+env_http_headers = { "x-saycode-workspace" = "SAYCODE_WORKSPACE" }
 # Three tries in all, 75 seconds of silence each: under 4 minutes for one step. Saywork's own servers change models
 # after 45 seconds, so they always act first, and they do the retrying (docs: CONTRACTS.md, limits).
 request_max_retries = 0

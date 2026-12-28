@@ -80,6 +80,7 @@ pub fn seed_gateway_auth(
         scopes: config.scopes,
         redirect_port: config.redirect_port,
         credentials_store: config.credentials_store,
+        registration: config.registration.clone(),
     };
     // Repeated fixtures sharing a Codex home must use the same encryption key.
     let keyring = Arc::new(TestKeyring(Mutex::new(Some(

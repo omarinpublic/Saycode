@@ -12,6 +12,9 @@ fn saycode_commands_go_to_the_companion_word_for_word() {
         &["approvals", "watch"],
         &["deploy", "--site", "bakery", "index.html"],
         &["deploy", "--undo", "--site", "bakery"],
+        &["run", "fix the header"],
+        &["repeat", "add", "look for old packages", "--every", "7d"],
+        &["powered", "key", "openrouter"],
         &["--worktree", "new-header"],
     ] {
         assert_eq!(read(&words(line)), Ours::Run(words(line)));
@@ -51,6 +54,26 @@ fn a_copy_needs_a_name_and_nothing_else() {
         read(&words(&["deploy", "--help"])),
         Ours::Say(HELP, /*exit code*/ 0)
     );
+}
+
+#[test]
+fn the_chatgpt_lines_show_only_where_the_server_opened_it() {
+    let home = tempfile::tempdir().expect("home");
+    let put = |name: &str, text: &str| std::fs::write(home.path().join(name), text).expect(name);
+    let open = r#"{"brain":{"flags":{"features":{"on":["day","driver.chatgpt"]}}},"etag":"a"}"#;
+    let closed = r#"{"brain":{"flags":{"features":{"on":["day"]}}},"etag":"b"}"#;
+    assert!(!chatgpt_is_open(home.path(), ""), "nothing kept yet");
+    put("brain.json", closed);
+    assert!(!chatgpt_is_open(home.path(), ""));
+    put("brain.json", "{\"brain\":");
+    assert!(!chatgpt_is_open(home.path(), ""), "a write cut short");
+    put("brain.json", open);
+    assert!(chatgpt_is_open(home.path(), ""));
+    // A company has an answer of its own; until it is asked, the general one counts.
+    assert!(chatgpt_is_open(home.path(), "bakery"));
+    put("brain.bakery.json", closed);
+    assert!(!chatgpt_is_open(home.path(), "bakery"));
+    assert!(chatgpt_is_open(home.path(), "../bakery"), "no name");
 }
 
 #[cfg(unix)]

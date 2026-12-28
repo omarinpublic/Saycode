@@ -48,6 +48,7 @@ fn oauth_config(base_url: &str) -> OAuthSessionConfig {
         scopes: vec![],
         redirect_port: None,
         credentials_store: Default::default(),
+        registration: None,
     }
 }
 
