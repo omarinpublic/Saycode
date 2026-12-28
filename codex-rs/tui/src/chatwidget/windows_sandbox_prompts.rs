@@ -35,11 +35,11 @@ impl ChatWidget {
         header.push(*Box::new(
             crate::terminal_hyperlinks::HyperlinkText::new(if allow_unelevated {
                 vec![
-                    line!["Set up the SayCode agent sandbox to protect your files and control network access. Learn more <https://getsaywork.com/saycode>"],
+                    line!["SayCode keeps its commands inside your project. How strongly should Windows hold them there? <https://getsaywork.com/saycode>"],
                 ]
             } else {
                 vec![
-                    line!["Your organization requires the default SayCode agent sandbox to continue. Set it up to protect your files and control network access."],
+                    line!["Your organization asks for the full protection, which keeps SayCode's commands inside your project. Set it up to go on."],
                     line!["Learn more <https://getsaywork.com/saycode>"],
                 ]
             }),
@@ -53,7 +53,7 @@ impl ChatWidget {
         let retry_preset = preset.clone();
         let retry_profile_selection = profile_selection.clone();
         let elevated_item = SelectionItem {
-            name: "Set up default sandbox (requires Administrator permissions)".to_string(),
+            name: "Set up the full protection (Windows asks an administrator once)".to_string(),
             description: None,
             actions: vec![Box::new(move |tx| {
                 accept_otel.counter(
@@ -67,6 +67,8 @@ impl ChatWidget {
                 });
             })],
             dismiss_on_select: true,
+            // A piece of a terminal's own answer must never start a setup that needs an administrator.
+            require_explicit_confirmation: true,
             ..Default::default()
         };
         let mut items = if self
@@ -77,9 +79,12 @@ impl ChatWidget {
         } else {
             Vec::new()
         };
+        // Enter alone keeps what is there. The administrator is asked only when the person chooses it.
+        let initial_selected_idx =
+            (allow_unelevated && !setup_choice_is_required).then_some(items.len());
         if allow_unelevated {
             items.push(SelectionItem {
-                name: "Use non-admin sandbox (higher risk if prompt injected)".to_string(),
+                name: "Keep the light protection (it holds commands back less)".to_string(),
                 description: None,
                 actions: vec![Box::new(move |tx| {
                     legacy_otel.counter(
@@ -117,6 +122,7 @@ impl ChatWidget {
             footer_hint: Some(standard_popup_hint_line()),
             items,
             header: Box::new(header),
+            initial_selected_idx,
             on_cancel: setup_choice_is_required.then(|| {
                 Box::new(move |tx: &AppEventSender| {
                     tx.send(AppEvent::OpenWindowsSandboxEnablePrompt {

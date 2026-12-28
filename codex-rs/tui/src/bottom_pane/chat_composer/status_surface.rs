@@ -157,7 +157,7 @@ impl ChatComposer {
 }
 
 impl ComposerRenderOptions<'_> {
-    fn status_line_focus(self) -> StatusLineFocus {
+    pub(super) fn status_line_focus(self) -> StatusLineFocus {
         if self.unfocused {
             StatusLineFocus::Unfocused
         } else {

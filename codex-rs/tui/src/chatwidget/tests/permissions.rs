@@ -915,11 +915,11 @@ async fn windows_auto_mode_prompt_requests_enabling_sandbox_feature() {
 
     let popup = render_bottom_popup(&chat, /*width*/ 120);
     assert!(
-        popup.contains("requires Administrator permissions"),
+        popup.contains("Windows asks an administrator once"),
         "expected auto mode prompt to mention Administrator permissions, popup: {popup}"
     );
     assert!(
-        popup.contains("Use non-admin sandbox"),
+        popup.contains("Keep the light protection"),
         "expected auto mode prompt to include non-admin fallback option, popup: {popup}"
     );
 }
@@ -960,15 +960,15 @@ async fn startup_prompts_for_windows_sandbox_when_agent_requested() {
 
     let popup = render_bottom_popup(&chat, /*width*/ 120);
     assert!(
-        popup.contains("requires Administrator permissions"),
+        popup.contains("Windows asks an administrator once"),
         "expected startup prompt to mention Administrator permissions: {popup}"
     );
     assert!(
-        popup.contains("Set up default sandbox"),
+        popup.contains("Set up the full protection"),
         "expected startup prompt to offer default sandbox setup: {popup}"
     );
     assert!(
-        popup.contains("Use non-admin sandbox"),
+        popup.contains("Keep the light protection"),
         "expected startup prompt to offer non-admin fallback: {popup}"
     );
     assert!(
@@ -976,6 +976,8 @@ async fn startup_prompts_for_windows_sandbox_when_agent_requested() {
         "expected startup prompt to offer quit action: {popup}"
     );
     assert_chatwidget_snapshot!("projectless_windows_sandbox_setup", popup);
+    // Enter alone keeps the light protection. The administrator's setup is chosen on purpose.
+    chat.handle_key_event(KeyEvent::from(KeyCode::Up));
     chat.handle_key_event(KeyEvent::from(KeyCode::Enter));
     let preset = std::iter::from_fn(|| rx.try_recv().ok())
         .find_map(|event| match event {
@@ -998,11 +1000,11 @@ async fn startup_windows_sandbox_prompt_blocks_disallowed_unelevated_fallback() 
 
     let popup = render_bottom_popup(&chat, /*width*/ 120);
     assert!(
-        popup.contains("Your organization requires the default SayCode agent sandbox"),
+        popup.contains("Your organization asks for the full protection"),
         "expected required sandbox prompt copy: {popup}"
     );
     assert!(
-        !popup.contains("Use non-admin sandbox"),
+        !popup.contains("Keep the light protection"),
         "expected required sandbox prompt to hide non-admin fallback: {popup}"
     );
 }

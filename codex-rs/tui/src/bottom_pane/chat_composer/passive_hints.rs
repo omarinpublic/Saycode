@@ -15,7 +15,8 @@ use ratatui::style::Styled;
 // Declaration order is the reading order within each side.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 enum Kind {
-    Agents,
+    Commands,
+    Files,
     Shortcuts,
     Action,
     Side,
@@ -38,12 +39,17 @@ impl Kind {
     }
 
     fn left(self) -> bool {
-        matches!(self, Agents | Shortcuts | Action | Side | SideNav)
+        matches!(
+            self,
+            Commands | Files | Shortcuts | Action | Side | SideNav
+        )
     }
 
     fn row(self, two_rows: bool) -> usize {
         usize::from(
-            two_rows && !self.is_input_mode() && !matches!(self, Agents | Shortcuts | SideNav),
+            two_rows
+                && !self.is_input_mode()
+                && !matches!(self, Commands | Files | Shortcuts | SideNav),
         )
     }
 }
@@ -123,6 +129,11 @@ impl Hints {
         u16::from(any_fits) + u16::from(compact.width() > width)
     }
 
+    /// The cells of one row with every hint in its longest form.
+    pub(super) fn whole_width(&self) -> usize {
+        self.placement(/*two_rows*/ false)[0].width()
+    }
+
     fn placement(&self, two_rows: bool) -> [Row; 2] {
         let mut rows = [Row::default(); 2];
         for label in &self.labels {
@@ -146,7 +157,8 @@ impl Hints {
             (Ide, Some(1)),
             (Action, Some(1)),
             (Warning, Some(2)),
-            (Agents, None),
+            (Files, None),
+            (Commands, None),
         ] {
             if p[kind.row(two)].width() <= width {
                 continue;
@@ -177,7 +189,7 @@ impl Hints {
         }
         for kind in [
             Action, Side, Shell, Vim, Plan, Goal, Ide, Warning, Context, SideNav, AgentName,
-            Agents, Shortcuts,
+            Commands, Files, Shortcuts,
         ] {
             if !overflow[kind.row(two)] {
                 continue;
@@ -314,17 +326,17 @@ impl ChatComposer {
             );
         }
         if mode == FooterMode::ComposerEmpty && can_navigate && !self.is_in_paste_burst() {
-            if self.agents_navigation_available() {
+            for (kind, key, action) in [(Commands, '/', " commands"), (Files, '@', " files")] {
                 hints.add(
-                    Agents,
+                    kind,
                     [shortcut(
-                        key_hint::plain(KeyCode::Left).into(),
-                        " for agents",
+                        key_hint::plain(KeyCode::Char(key)).into(),
+                        action,
                     )],
                 );
             }
             if let Some(key) = self.footer.toggle_shortcuts_key {
-                hints.add(Shortcuts, [shortcut(key, " for shortcuts")]);
+                hints.add(Shortcuts, [shortcut(key, " keys")]);
             }
         }
         let show_warning = self.show_warning_notice(options);

@@ -5,6 +5,7 @@
 #[cfg(any(target_os = "windows", test))]
 #[cfg_attr(not(target_os = "windows"), allow(dead_code))]
 pub(crate) mod fence;
+pub(crate) mod home;
 pub(crate) mod light;
 pub(crate) mod live;
 pub(crate) mod look;

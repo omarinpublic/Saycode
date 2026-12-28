@@ -350,7 +350,6 @@ use ratatui::style::Style;
 use ratatui::style::Stylize;
 use ratatui::text::Line;
 use ratatui::text::Span;
-use ratatui::widgets::Block;
 use ratatui::widgets::Paragraph;
 use ratatui::widgets::StatefulWidgetRef;
 use ratatui::widgets::Widget;
@@ -414,7 +413,6 @@ use crate::render::Insets;
 use crate::render::RectExt;
 use crate::render::renderable::Renderable;
 use crate::slash_command::SlashCommand;
-use crate::style::user_message_style;
 use codex_protocol::ThreadId;
 use codex_protocol::user_input::ByteRange;
 use codex_protocol::user_input::MAX_USER_INPUT_TEXT_CHARS;
@@ -4925,8 +4923,16 @@ impl ChatComposer {
             selection.register(status.intersection(buf.area), changed);
             selection.register(footer_rect.intersection(buf.area), changed);
         }
-        let style = user_message_style();
-        Block::default().style(style).render(composer_rect, buf);
+        if composer_rect.height >= 3 {
+            for y in [composer_rect.y, composer_rect.bottom() - 1] {
+                let row = Rect {
+                    y,
+                    height: 1,
+                    ..composer_rect
+                };
+                crate::saycode::home::rule(row, buf);
+            }
+        }
         if let Some(previews) = options.image_previews {
             previews.render(
                 thumbnails,
@@ -4948,7 +4954,6 @@ impl ChatComposer {
                     .skip(first)
                     .collect::<Vec<_>>(),
             )
-            .style(style)
             .render(remote_images_rect, buf);
         }
         if !textarea_rect.is_empty() {
@@ -4968,7 +4973,7 @@ impl ChatComposer {
                         .unwrap_or(1.0);
                     tier.prompt(charge)
                 } else {
-                    "›".bold()
+                    "›".fg(crate::style::accent_color()).bold()
                 }
             } else {
                 "›".dim()

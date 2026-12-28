@@ -200,7 +200,9 @@ impl ChatWidget {
 
         let line = status_line_from_segments(
             segments,
-            self.local_settings.tui.status_line_use_colors,
+            // SayCode's own line is quiet. One the person put together keeps their colours.
+            self.local_settings.tui.status_line_use_colors
+                && self.local_settings.tui.status_line.is_some(),
             self.thread_id,
             self.status_line_pull_request_url(),
         );
@@ -1266,15 +1268,8 @@ pub(super) fn permissions_display(config: &Config) -> String {
         &PathUri::from_abs_path(&config.cwd),
         &config.effective_workspace_roots(),
     );
-    if let Some(details) = summary.strip_prefix("read-only")
-        && !details.contains("(network access enabled)")
-    {
-        return "Read Only".to_string();
-    }
-    if let Some(details) = summary.strip_prefix("workspace-write")
-        && !details.contains("(network access enabled)")
-    {
-        return "Workspace".to_string();
+    if let Some(words) = crate::saycode::home::access_words(&summary) {
+        return words.to_string();
     }
     if permission_profile == PermissionProfile::Disabled {
         return "Full Access".to_string();

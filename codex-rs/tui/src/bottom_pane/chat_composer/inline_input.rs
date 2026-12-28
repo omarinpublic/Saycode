@@ -6,6 +6,8 @@
 
 use super::super::textarea::VimPersistentState;
 use super::*;
+use crate::style::user_message_style;
+use ratatui::widgets::Block;
 
 impl ComposerDraft {
     pub(in crate::bottom_pane) fn text_with_pending(&self) -> String {

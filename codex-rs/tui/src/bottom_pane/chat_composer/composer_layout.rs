@@ -14,6 +14,8 @@ struct ComposerRows {
     above_input: u16,
     thumbnails: u16,
     footer: FooterRows,
+    /// The hints stand at the end of the status row and take this many cells.
+    beside_status: Option<u16>,
 }
 
 /// Allocates status and hint rows from the space left by the composer.
@@ -111,6 +113,7 @@ impl ChatComposer {
             above_input,
             thumbnails: thumbnail_height,
             footer,
+            beside_status,
             ..
         } = self.composer_rows(area.width, area.height, options);
         let status = footer.status_area(area);
@@ -152,6 +155,16 @@ impl ChatComposer {
             (composer, popup, popup)
         };
         footer_rect.y = footer_rect.y.saturating_add(status.height);
+        if let Some(cells) = beside_status.filter(|_| status.height == 1) {
+            // Two cells before the hints and one after them (`passive_hints::hint_area`).
+            let cells = cells.saturating_add(3).min(area.width);
+            footer_rect = Rect {
+                x: area.right() - cells,
+                y: status.y,
+                width: cells,
+                height: 1,
+            };
+        }
         // Keep the draft visible when clipped.
         let voice_rows = voice_rows * u16::from(composer_rect.height >= voice_rows + 3);
         let mut textarea_rect = composer_rect.inset(Insets::tlbr(
@@ -325,11 +338,37 @@ impl ChatComposer {
         {
             footer.wanted_hints = 1;
         }
+        let mut footer = footer.allocate(available, wanted_status);
+        let beside_status = (options.separate_status_line && footer.status == 1 && footer.hints == 1)
+            .then(|| self.hints_beside_status(width, options))
+            .flatten();
+        if beside_status.is_some() {
+            footer.hints = 0;
+        }
         ComposerRows {
             input: input_height,
             above_input,
             thumbnails,
-            footer: footer.allocate(available, wanted_status),
+            footer,
+            beside_status,
         }
+    }
+
+    /// The cells the hints need when they fit whole behind a status line of one row.
+    fn hints_beside_status(&self, width: u16, options: ComposerRenderOptions<'_>) -> Option<u16> {
+        if !matches!(self.popups.active, ActivePopup::None) || self.shortcuts_above_composer(options)
+        {
+            return None;
+        }
+        let hints = self.passive_hints(options)?.whole_width();
+        let status = self.with_status_surface_content(options.status_line_focus(), |status| {
+            status
+                .and_then(StatusLine::as_native)
+                .map(|line| line.width())
+        })?;
+        // The row starts two cells in; two free cells keep the sides apart.
+        (hints > 0 && 2 + status + 2 + hints + 1 <= usize::from(width))
+            .then(|| u16::try_from(hints).ok())
+            .flatten()
     }
 }

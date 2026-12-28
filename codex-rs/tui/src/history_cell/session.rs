@@ -381,17 +381,25 @@ impl SessionHeaderHistoryCell {
 impl HistoryCell for SessionHeaderHistoryCell {
     fn display_lines(&self, width: u16) -> Vec<Line<'static>> {
         let width = usize::from(width);
-        let mut title = vec!["  ".into()];
-        title.extend(codex_title(self.version));
-        let mut lines = vec![
-            Line::default(),
-            Line::from(title),
+        let look = crate::saycode::look::Look::now();
+        let project = self.directory.file_name().map_or_else(
+            || self.format_directory(/*max_width*/ None),
+            |name| name.to_string_lossy().into_owned(),
+        );
+        let version = format!("v{}", self.version);
+        // One row: whose program and which project at the start, the version at the end.
+        let mut title = truncate_line_with_ellipsis_if_overflow(
             Line::from(vec![
-                "     ".into(),
-                self.format_directory(Some(width.saturating_sub(/*rhs*/ 5)))
-                    .dim(),
+                "\u{223f}\u{2713} ".fg(accent_color()),
+                "SayCode".bold(),
+                look.span(format!("  {project}"), crate::saycode::look::Tone::Quiet),
             ]),
-        ];
+            width.saturating_sub(version.len() + 3),
+        );
+        let gap = width.saturating_sub(line_width(&title) + version.len() + 1);
+        title.push_span(" ".repeat(gap));
+        title.push_span(look.span(version, crate::saycode::look::Tone::Faint));
+        let mut lines = vec![title];
         if self.yolo_mode {
             lines.push(Line::from(vec![
                 "  permissions: ".dim(),

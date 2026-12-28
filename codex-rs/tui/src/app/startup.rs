@@ -964,6 +964,11 @@ impl App {
                 .borrow_mut()
                 .continue_from(&mut startup_draft.blossom.borrow_mut());
         }
+        crate::saycode::home::load(
+            app_server.request_handle(),
+            config.cwd.as_path(),
+            tui.frame_requester(),
+        );
         chat_widget.statusline_feature_enabled = statusline_feature_enabled;
         chat_widget.remote_connection = remote_connection;
         chat_widget.snapshot_local_images = app_server_target.uses_remote_workspace();
