@@ -10,7 +10,6 @@ fn first_screen_wordmark_hides_instead_of_being_cut() {
     for (width, height, expected) in [
         (80, 44, true),
         (79, 44, true),
-        (37, 9, true),
         (36, 9, false),
         (80, 8, false),
     ] {

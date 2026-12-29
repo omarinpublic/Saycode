@@ -799,7 +799,7 @@ async fn approvals_selection_popup_snapshot_windows_degraded_sandbox() {
 
     let popup = render_bottom_popup(&chat, /*width*/ 80);
     assert!(
-        popup.contains("Works freely (non-admin sandbox)"),
+        popup.contains("Works freely (light protection)"),
         "expected degraded sandbox label in approvals popup: {popup}"
     );
     assert!(
@@ -807,7 +807,7 @@ async fn approvals_selection_popup_snapshot_windows_degraded_sandbox() {
         "expected setup hint in approvals popup: {popup}"
     );
     assert!(
-        popup.contains("non-admin sandbox"),
+        popup.contains("light protection"),
         "expected degraded sandbox note in approvals popup: {popup}"
     );
     assert!(chat.builtin_command_flags().allow_elevate_sandbox);
@@ -1136,7 +1136,7 @@ async fn windows_sandbox_setup_starts_a_fresh_status_clock() {
 
     chat.show_windows_sandbox_setup_status();
     let setup = render_bottom_popup(&chat, /*width*/ 80);
-    assert!(setup.contains("Setting up sandbox"));
+    assert!(setup.contains("Setting up the protection"));
     assert!(setup.contains("(0s"));
     assert_chatwidget_snapshot!(
         "windows_sandbox_setup_fresh_clock",
@@ -1147,7 +1147,7 @@ async fn windows_sandbox_setup_starts_a_fresh_status_clock() {
     chat.bottom_pane.set_task_running(/*running*/ true);
     let working = render_bottom_popup(&chat, /*width*/ 80);
     assert!(working.contains("Working"));
-    assert!(!working.contains("Setting up sandbox"));
+    assert!(!working.contains("Setting up the protection"));
 }
 
 #[tokio::test]

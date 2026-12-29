@@ -12,7 +12,7 @@ Conversation
 --------------------------------------------------------------------------------
 › Say what to build or fix, like “a landing page for my bakery”
 --------------------------------------------------------------------------------
-  / commands · @ files · ? keys                        ⚠ 1 warning · f2 to view
+  Only reads             / commands · @ files · ? keys ⚠ 1 warning · f2 to view
 
 80 columns, 12 rows, running=true, queued=false
 Conversation row 19
@@ -26,7 +26,7 @@ Conversation row 19
 --------------------------------------------------------------------------------
 › draft stays
 --------------------------------------------------------------------------------
-  tab to queue message
+  Only reads                                               tab to queue message
 
 32 columns, 10 rows, running=true, queued=false
   Run /status for a breakdown.
@@ -70,7 +70,7 @@ Conversation row 19
 › draft stays
   second line
 --------------------------------------------------------------------------------
-  tab to queue message
+  Only reads                                               tab to queue message
 
 80 columns, 11 rows, running=true, queued=true
 • Working (0s • esc to interrupt)
@@ -83,7 +83,7 @@ Conversation row 19
 › draft stays
   second line
 --------------------------------------------------------------------------------
-  tab to queue message
+  Only reads                                               tab to queue message
 
 80 columns, 6 rows, running=true, queued=false
 • Working (0s • esc to interrupt)
@@ -91,4 +91,4 @@ Conversation row 19
 --------------------------------------------------------------------------------
 › draft stays
 --------------------------------------------------------------------------------
-  tab to queue message
+  Only reads                                               tab to queue message

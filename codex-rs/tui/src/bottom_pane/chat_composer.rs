@@ -5191,7 +5191,7 @@ mod tests {
 
             assert_eq!(
                 buffer[(0, 1)].bg,
-                crate::terminal_palette::rgb_color((244, 244, 244))
+                ratatui::style::Color::Reset
             );
             insta::assert_snapshot!("light_terminal_palette_composer", format!("{buffer:?}"));
         });
@@ -5224,7 +5224,7 @@ mod tests {
         let mut hint_row: Option<(u16, String)> = None;
         for y in 0..area.height {
             let row = row_to_string(y);
-            if row.contains("? for shortcuts") {
+            if row.contains("? keys") {
                 hint_row = Some((y, row));
                 break;
             }

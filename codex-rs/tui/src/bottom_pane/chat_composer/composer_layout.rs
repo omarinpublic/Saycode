@@ -374,8 +374,9 @@ impl ChatComposer {
                 .and_then(StatusLine::as_native)
                 .map(|line| line.width())
         })?;
-        // The row starts two cells in; two free cells keep the sides apart.
-        (hints > 0 && 2 + status + 2 + hints + 1 <= usize::from(width))
+        // The row starts two cells in; two free cells keep the sides apart. With a draft there is nothing to hint at: the
+        // status row stays the only one, or the box would jump by a row at the first letter.
+        (2 + status + 2 + hints + 1 <= usize::from(width))
             .then(|| u16::try_from(hints).ok())
             .flatten()
     }

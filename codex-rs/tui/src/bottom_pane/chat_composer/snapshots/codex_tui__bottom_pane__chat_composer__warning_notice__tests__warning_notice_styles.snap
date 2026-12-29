@@ -8,7 +8,7 @@ Buffer {
         "────────────────────────────────────────────────────────────────────────────────",
         "› keep this draft                                                               ",
         "────────────────────────────────────────────────────────────────────────────────",
-        "                                                      ⚠ 3 warnings · f2 to view ",
+        "  MODEL · ~/project                                   ⚠ 3 warnings · f2 to view ",
     ],
     styles: [
         x: 0, y: 0, fg: Rgb(58, 58, 64), bg: Reset, underline: Reset, modifier: NONE,

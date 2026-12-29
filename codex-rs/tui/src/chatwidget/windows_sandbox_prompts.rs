@@ -158,16 +158,16 @@ impl ChatWidget {
             !allow_unelevated || self.elevated_windows_sandbox_setup_required();
         let mut lines = Vec::new();
         lines.push(line![
-            "Couldn't set up your sandbox with Administrator permissions".bold()
+            "The full protection could not be set up".bold()
         ]);
         lines.push(line![""]);
         if allow_unelevated {
             lines.push(line![
-                "You can still use SayCode in a non-admin sandbox. It carries greater risk if prompt injected."
+                "You can go on with the light protection. It holds commands back less, so look closer at what a file or page from others asks for."
             ]);
         } else {
             lines.push(line![
-                "Your organization requires the default sandbox before SayCode can continue."
+                "Your organization asks for the full protection before SayCode can go on."
             ]);
         }
         lines.push(line!["Learn more <https://getsaywork.com/saycode>"]);
@@ -183,7 +183,7 @@ impl ChatWidget {
         let legacy_profile_selection = profile_selection;
         let quit_otel = self.session_telemetry.clone();
         let elevated_item = SelectionItem {
-            name: "Try setting up admin sandbox again".to_string(),
+            name: "Try the full protection again".to_string(),
             description: None,
             actions: vec![Box::new({
                 let otel = self.session_telemetry.clone();
@@ -213,7 +213,7 @@ impl ChatWidget {
         };
         if allow_unelevated {
             items.push(SelectionItem {
-                name: "Use SayCode with non-admin sandbox".to_string(),
+                name: "Go on with the light protection".to_string(),
                 description: None,
                 actions: vec![Box::new({
                     let otel = self.session_telemetry.clone();
@@ -307,7 +307,7 @@ impl ChatWidget {
         self.bottom_pane
             .set_interrupt_hint_visible(/*visible*/ false);
         self.set_status(
-            "Setting up sandbox...".to_string(),
+            "Setting up the protection...".to_string(),
             Some("Hang tight, this may take a few minutes".to_string()),
             StatusDetailsCapitalization::CapitalizeFirst,
             STATUS_DETAILS_DEFAULT_MAX_LINES,

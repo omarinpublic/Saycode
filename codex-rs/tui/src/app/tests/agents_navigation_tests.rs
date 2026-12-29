@@ -212,7 +212,7 @@ async fn pending_windows_sandbox_setup_blocks_thread_replacement() -> Result<()>
         other => panic!("expected setup navigation message, got {other:?}"),
     };
     let rendered = lines_to_single_string(&cell.display_lines(/*width*/ 100));
-    insta::assert_snapshot!(rendered, @"• Finish Windows sandbox setup before switching threads.");
+    insta::assert_snapshot!(rendered, @"• Finish setting up the protection before you open another job.");
 
     app.chat_widget.initial_user_message = None;
     app.run_agents_overview_action(

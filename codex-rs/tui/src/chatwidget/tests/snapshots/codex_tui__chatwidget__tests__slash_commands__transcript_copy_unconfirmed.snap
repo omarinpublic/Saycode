@@ -1,8 +1,9 @@
 ---
 source: tui/src/chatwidget/tests/slash_commands.rs
-expression: "render_bottom_popup(&chat, 80)"
+expression: "normalize_snapshot_paths(render_bottom_popup(&chat, 80))"
 ---
+--------------------------------------------------------------------------------
 › Say what to build or fix, like “a landing page for my bakery”
-
-  GPT-5.6-Sol default · /tmp/project
+--------------------------------------------------------------------------------
+  Only reads
   Copy unconfirmed; /export saves chat

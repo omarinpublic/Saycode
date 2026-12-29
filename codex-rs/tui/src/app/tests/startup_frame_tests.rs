@@ -195,7 +195,7 @@ async fn owned_startup_renders_visible_decisions_and_overview_before_pending_eve
         assert!(frame_text(&tui).contains(if overview {
             "Agent command center"
         } else {
-            "sandbox"
+            "full protection"
         }));
         tui.set_owned_screen(/*owned*/ false)?;
     }

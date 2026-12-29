@@ -824,11 +824,11 @@ async fn escape_returns_to_latest_without_changing_the_composer_draft() -> Resul
         .push(Arc::new(PlainHistoryCell::new(vec![
             "visible after resize".into(),
         ])));
-    let large = Size::new(/*width*/ 80, /*height*/ 24);
+    let large = Size::new(/*width*/ 80, /*height*/ 28);
     tui.terminal.resize(large)?;
     app.render_owned_transcript(&mut tui, large)?;
     let resized = screen(&tui);
-    assert!(resized.contains("visible after resize"));
+    assert!(resized.contains("visible after resize"), "{resized}");
     assert!(!resized.contains("New activity"));
     app_server.shutdown().await?;
     tui.set_owned_screen(/*owned*/ false)?;

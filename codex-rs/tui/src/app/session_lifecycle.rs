@@ -805,7 +805,7 @@ impl App {
         }
         if self.windows_sandbox_blocks_thread_switch() {
             self.chat_widget.add_info_message(
-                "Finish Windows sandbox setup before switching threads.".to_string(),
+                "Finish setting up the protection before you open another job.".to_string(),
                 /*hint*/ None,
             );
             return false;
@@ -1969,7 +1969,7 @@ impl App {
         }
         if self.windows_sandbox_blocks_thread_switch() {
             self.chat_widget.add_info_message(
-                "Finish Windows sandbox setup before switching threads.".to_string(),
+                "Finish setting up the protection before you open another job.".to_string(),
                 /*hint*/ None,
             );
             return Ok(AppRunControl::Continue);

@@ -2,7 +2,7 @@
 source: tui/src/chatwidget/tests/permissions.rs
 expression: popup
 ---
-----  Enable full access?                                                   ----
+----  Switch on Full access?                                                ----
 › Sa  When SayCode runs with full access, it can edit any file on your
 ----  computer and run commands with network, without your approval.        ----
   On  Exercise caution when enabling full access. This significantly

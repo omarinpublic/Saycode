@@ -40,7 +40,7 @@ async fn statusline_state_projects_the_displayed_settings() {
                 "model": {"id": "gpt-5.5", "display_name": "Test model", "provider": "openai",
                     "reasoning_level": "none", "service_tier": "acme-priority", "service_tier_display_name": "Turbo"},
                 "approval": {"policy": "never", "reviewer": "user"},
-                "permissions": {"display_name": "Read Only", "type": "managed", "file_system": {"type":"restricted"}, "network": "restricted"}
+                "permissions": {"display_name": "Only reads", "type": "managed", "file_system": {"type":"restricted"}, "network": "restricted"}
             }
         })
     );

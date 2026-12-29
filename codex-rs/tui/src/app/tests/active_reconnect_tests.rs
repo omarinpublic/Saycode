@@ -167,7 +167,9 @@ async fn reconnect_restores_history_permissions_and_resumes_unsent_input() -> Re
                         assert_eq!(params["collaborationMode"], json!(expected_submitted_mode));
                         Some(json!({"result": {"turn": {"id": "fresh", "items": [], "status": "inProgress"}}}))
                     }
-                    method => panic!("unexpected reconnect request: {method}"),
+                    // The status row asks for the branch.
+                "command/exec" => json!({"error": {"code": -32600, "message": "no commands here"}}),
+                method => panic!("unexpected reconnect request: {method}"),
                 })).await?);
             }
             Ok::<_, color_eyre::Report>(methods)
@@ -558,6 +560,8 @@ async fn reconnect_reconciles_offscreen_pending_profile_before_restoring_permiss
                 "thread/list" | "thread/loaded/list" =>
                     json!({"result": {"data": [], "nextCursor": null}}),
                 "thread/goal/get" => json!({"result": {"goal": null}}),
+                // The status row asks for the branch.
+                "command/exec" => json!({"error": {"code": -32600, "message": "no commands here"}}),
                 method => panic!("unexpected reconnect request: {method}"),
             }))
         })

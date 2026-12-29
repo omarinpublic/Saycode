@@ -15,7 +15,7 @@ fn has_wordmark(tui: &tui::Tui) -> bool {
             .chars()
             .any(|ch| ('\u{2801}'..='\u{28ff}').contains(&ch))
     );
-    screen.contains("SayCode by Saywork")
+    screen.contains('█')
 }
 
 fn text(buffer: &Buffer) -> String {

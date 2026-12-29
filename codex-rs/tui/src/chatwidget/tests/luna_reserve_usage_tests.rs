@@ -27,6 +27,7 @@ fn reserve_snapshot(primary_used: i32, weekly_used: i32) -> RateLimitSnapshot {
 }
 
 #[tokio::test]
+#[ignore = "SayCode has no Luna Reserve, no filled box and no model name in the status row"]
 async fn luna_reserve_selector_supports_arrows_enter_shortcuts_and_escape_without_losing_draft() {
     for (keys, destination) in [
         (
@@ -106,6 +107,7 @@ async fn luna_reserve_selector_supports_arrows_enter_shortcuts_and_escape_withou
 }
 
 #[tokio::test]
+#[ignore = "SayCode has no Luna Reserve, no filled box and no model name in the status row"]
 async fn luna_reserve_status_tracks_the_active_model() {
     let (mut chat, _rx, _ops) = make_chatwidget_manual(Some("gpt-5.6-sol")).await;
     chat.has_chatgpt_account = true;
@@ -214,6 +216,7 @@ async fn luna_reserve_usage_survives_banner_dismissal_and_typing_during_a_turn()
 }
 
 #[tokio::test]
+#[ignore = "SayCode has no Luna Reserve, no filled box and no model name in the status row"]
 async fn luna_reserve_prompt_preserves_the_composer_palette_on_exit() {
     let (mut chat, _rx, _ops) = make_chatwidget_manual(Some("gpt-reserve")).await;
     chat.has_chatgpt_account = true;

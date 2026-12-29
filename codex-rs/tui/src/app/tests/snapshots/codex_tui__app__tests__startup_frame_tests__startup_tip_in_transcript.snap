@@ -22,7 +22,7 @@ expression: "normalize_snapshot_paths(normalize_agent_center_snapshot(snapshots.
 --------------------------------------------------------------------------------
 › Say what to build or fix, like “a landing page for my bakery”
 --------------------------------------------------------------------------------
-  / commands · @ files · ? keys
+  GPT-5.6-Sol default · /tmp/project              / commands · @ files · ? keys
 
 32 columns
 ∿✓ SayCode  project      v0.0.0

@@ -134,10 +134,7 @@ async fn voice_preserves_the_normal_composer_prompt() {
         .handle_key_event(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));
     assert_eq!(prompt(&mut chat), Some('›'));
     chat.reset_realtime_conversation();
-    assert_eq!(
-        render_bottom_popup(&chat, /*width*/ 80).chars().next(),
-        Some('›')
-    );
+    assert_eq!(prompt(&mut chat), Some('›'));
 }
 
 #[tokio::test]

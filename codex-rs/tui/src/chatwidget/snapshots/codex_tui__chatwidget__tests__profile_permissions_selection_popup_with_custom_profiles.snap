@@ -2,18 +2,17 @@
 source: tui/src/chatwidget/tests/permissions.rs
 expression: "render_bottom_popup(&chat, 80)"
 ---
-  Update Model Permissions
+  What SayCode may do
 
 
-  1. Ask for approval        Read and edit workspace files and run commands,
-                             with approval required for internet access or edits
-                             outside the workspace
+  1. Works freely            Asks before it leaves this folder, deletes, spends,
+                             sends or puts something live.
   2. Approve for me          Only ask for actions detected as potentially unsafe
-  3. Full Access             Use with caution: SayCode can edit files outside
-                             this workspace and access the internet without
-                             approval
-  4. Read Only               Read workspace files, with approval required for
-                             edits or internet access
+  3. Full access             Does everything on this computer without asking:
+                             commands, pushes, going live, sending. Only for
+                             work you fully trust.
+  4. Only reads              Looks and answers. Asks before it changes a file or
+                             uses the internet.
 › 5. locked-down (current)   Inspect and patch only approved workspace files.
      web-enabled (disabled)  Workspace profile with network access. (disabled:
                              Disabled by requirements)

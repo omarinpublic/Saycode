@@ -20,6 +20,16 @@ use crate::slash_command::SlashCommand;
 // `quit` is an alias of `exit`, and `btw` is an alias of `side`, so we skip
 // those aliases here.
 const ALIAS_COMMANDS: &[SlashCommand] = &[SlashCommand::Quit, SlashCommand::Btw];
+// SayCode (PATCHES.md #15): technical commands stay out of the full list. Typing their first letters still finds them.
+const TYPED_ONLY_COMMANDS: &[SlashCommand] = &[
+    SlashCommand::Experimental,
+    SlashCommand::AutoReview,
+    SlashCommand::Raw,
+    SlashCommand::Tui,
+    SlashCommand::Daemon,
+    SlashCommand::Pets,
+    SlashCommand::Powered,
+];
 const COMMAND_COLUMN_WIDTH: ColumnWidthConfig = ColumnWidthConfig::new(
     ColumnWidthMode::AutoAllRows,
     /*name_column_width*/ None,
@@ -161,7 +171,8 @@ impl CommandPopup {
         let mut out: Vec<(CommandItem, Option<Vec<usize>>)> = Vec::new();
         if filter.is_empty() {
             for command in self.commands.iter() {
-                if matches!(command, CommandItem::Builtin(cmd) if ALIAS_COMMANDS.contains(cmd)) {
+                if matches!(command, CommandItem::Builtin(cmd) if ALIAS_COMMANDS.contains(cmd) || TYPED_ONLY_COMMANDS.contains(cmd))
+                {
                     continue;
                 }
                 if self.is_unavailable(command) {

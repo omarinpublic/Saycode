@@ -17,8 +17,8 @@ expression: sanitized
   Directory:           [[workspace]]
   Permissions:         Custom (workspace
                        with network
-                       access, Ask for
-                       approval)
+                       access, Works
+                       freely)
   Agents.md:           <none>
   Account:             ｶﾞﾊﾟｶﾞﾊﾟｶﾞﾊﾟ
                        @example.com (ｶﾞﾊﾟ

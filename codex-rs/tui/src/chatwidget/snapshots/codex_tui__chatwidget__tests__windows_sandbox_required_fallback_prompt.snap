@@ -2,13 +2,13 @@
 source: tui/src/chatwidget/tests/permissions.rs
 expression: popup
 ---
-  Couldn't set up your sandbox with Administrator permissions
+  The full protection could not be set up
 
-  Your organization requires the default sandbox before SayCode can continue.
+  Your organization asks for the full protection before SayCode can go on.
   Learn more <https://getsaywork.com/saycode>
 
 
-› 1. Try setting up admin sandbox again
+› 1. Try the full protection again
   2. Quit
 
   enter select · esc back

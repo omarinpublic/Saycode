@@ -7,8 +7,8 @@ expression: normalize_snapshot_paths(terminal.backend().vt100().screen().content
 
 • Working (0s • esc to interrupt)
 
-
+----------------------------------------
 › Say what to build or fix, like “a lan
-
-  gpt-5 default · /tmp/project
-  ? for shortcuts
+----------------------------------------
+  Only reads
+  / commands · @ files · ? keys

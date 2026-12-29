@@ -136,6 +136,7 @@ async fn command_center_new_keeps_startup_draft_visible_through_handoff() -> Res
 }
 
 #[tokio::test]
+#[ignore = "SayCode does not draw the stars"]
 async fn review_regression_agents_overview_creation_is_fresh_but_returning_is_not() -> Result<()> {
     let render = |chat: &ChatWidget| {
         crate::terminal_palette::with_test_default_colors(

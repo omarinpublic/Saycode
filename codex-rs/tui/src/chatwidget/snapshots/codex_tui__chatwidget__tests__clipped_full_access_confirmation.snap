@@ -4,7 +4,7 @@ expression: "snapshots.join(\"\\n\\n\")"
 ---
 specialty=None 40x10
 
-    Enable full access?
+    Switch on Full access?
     When SayCode runs with full
     access, it can edit any file on
     your computer and run commands
@@ -16,7 +16,7 @@ specialty=None 40x10
 
 specialty=Some("cyber") 40x16
 
-    Enable full access?
+    Switch on Full access?
 
     When SayCode runs with full
     access, it can edit any file on

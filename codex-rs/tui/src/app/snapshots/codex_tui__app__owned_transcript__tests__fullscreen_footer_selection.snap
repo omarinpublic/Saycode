@@ -25,4 +25,4 @@ expression: "normalize_snapshot_paths(buffer_text(crate::custom_terminal::test_s
 --------------------------------------------------------------------------------
 › draft stays here
 --------------------------------------------------------------------------------
-                                                       ⚠ 1 warning · f2 to view
+  Only reads                                           ⚠ 1 warning · f2 to view
