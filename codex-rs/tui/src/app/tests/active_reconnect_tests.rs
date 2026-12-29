@@ -168,7 +168,7 @@ async fn reconnect_restores_history_permissions_and_resumes_unsent_input() -> Re
                         Some(json!({"result": {"turn": {"id": "fresh", "items": [], "status": "inProgress"}}}))
                     }
                     // The status row asks for the branch.
-                "command/exec" => json!({"error": {"code": -32600, "message": "no commands here"}}),
+                "command/exec" => Some(json!({"error": {"code": -32600, "message": "no commands here"}})),
                 method => panic!("unexpected reconnect request: {method}"),
                 })).await?);
             }

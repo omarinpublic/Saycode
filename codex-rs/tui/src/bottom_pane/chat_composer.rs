@@ -5189,10 +5189,7 @@ mod tests {
             let mut buffer = Buffer::empty(area);
             composer.render(area, &mut buffer);
 
-            assert_eq!(
-                buffer[(0, 1)].bg,
-                ratatui::style::Color::Reset
-            );
+            assert_eq!(buffer[(0, 1)].bg, ratatui::style::Color::Reset);
             insta::assert_snapshot!("light_terminal_palette_composer", format!("{buffer:?}"));
         });
     }

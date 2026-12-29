@@ -123,7 +123,9 @@ impl SlashCommand {
             SlashCommand::Diff => "show what changed in the files",
             SlashCommand::Mention => "point to a file",
             SlashCommand::Skills => "see and use skills: ready ways to do a kind of work",
-            SlashCommand::Import => "bring in setup, this project and recent chats from Claude Code",
+            SlashCommand::Import => {
+                "bring in setup, this project and recent chats from Claude Code"
+            }
             SlashCommand::Hooks => "your own commands that run at set moments",
             SlashCommand::Daemon => "the helper that runs in the background",
             SlashCommand::Rc => "manage remote control for the local background server",
@@ -150,7 +152,9 @@ impl SlashCommand {
             SlashCommand::Goal => "set or see the goal of a long job",
             SlashCommand::Agents => "all agents at work, on one screen",
             SlashCommand::MultiAgents => "look at the helpers of this chat",
-            SlashCommand::Side | SlashCommand::Btw => "ask something beside the job, without stopping it",
+            SlashCommand::Side | SlashCommand::Btw => {
+                "ask something beside the job, without stopping it"
+            }
             SlashCommand::Permissions => "choose what SayCode is allowed to do",
             SlashCommand::Keymap => "change the keyboard shortcuts",
             SlashCommand::Vim => "use Vim keys in the text box",

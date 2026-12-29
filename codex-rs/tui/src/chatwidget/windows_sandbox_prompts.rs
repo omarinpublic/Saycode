@@ -157,9 +157,7 @@ impl ChatWidget {
         let setup_choice_is_required =
             !allow_unelevated || self.elevated_windows_sandbox_setup_required();
         let mut lines = Vec::new();
-        lines.push(line![
-            "The full protection could not be set up".bold()
-        ]);
+        lines.push(line!["The full protection could not be set up".bold()]);
         lines.push(line![""]);
         if allow_unelevated {
             lines.push(line![

@@ -556,7 +556,9 @@ async fn rejected_initial_thread_start_reconnects_and_submits_prompt_once() -> R
                 async move {
                     // The status row asks for the branch.
                     if request.method == "command/exec" {
-                        return Some(json!({"error": {"code": -32600, "message": "no commands here"}}));
+                        return Some(
+                            json!({"error": {"code": -32600, "message": "no commands here"}}),
+                        );
                     }
                     assert_eq!(request.method, "thread/start");
                     let params = request.params.as_ref().expect("thread/start params");
