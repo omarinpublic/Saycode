@@ -16,7 +16,7 @@ expression: sanitized
   Directory:             [[workspace]]
   Permissions:           Custom (workspace
                          with network access,
-                         Ask for approval)
+                         Works freely)
   Agents.md:             <none>
 
   Token usage:           1.2K total  (800

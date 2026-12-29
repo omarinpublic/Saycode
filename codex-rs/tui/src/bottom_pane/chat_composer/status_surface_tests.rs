@@ -66,7 +66,11 @@ fn extension_status_line_clips_links_to_footer_layout() {
                 .collect();
             assert_eq!(
                 linked_text,
-                if width == 12 { "P" } else { "PR #42" },
+                match (width, separate_status_line) {
+                    (12, false) => "P",
+                    (12, true) => "PR#",
+                    _ => "PR #42",
+                },
                 "{buffer:?}"
             );
             assert!(linked.iter().all(|cell| !cell.symbol().contains('…')));
@@ -129,22 +133,25 @@ fn frame(buffer: &Buffer) -> String {
 
 #[test]
 fn status_line_keeps_the_caret_anchored_while_typing() {
-    let mut composer = composer();
-    let options = ComposerRenderOptions {
-        separate_status_line: true,
-        max_height: Some(5),
-        ..Default::default()
-    };
-    let mut rows = Vec::new();
-    for key in [None, Some(KeyCode::Char('x')), Some(KeyCode::Backspace)] {
-        if let Some(key) = key {
-            composer.handle_key_event(KeyEvent::from(key));
+    // Hints on a row of their own, and hints behind the status line.
+    for (width, row) in [(48, 1), (80, 2)] {
+        let mut composer = composer();
+        let options = ComposerRenderOptions {
+            separate_status_line: true,
+            max_height: Some(5),
+            ..Default::default()
+        };
+        let mut rows = Vec::new();
+        for key in [None, Some(KeyCode::Char('x')), Some(KeyCode::Backspace)] {
+            if let Some(key) = key {
+                composer.handle_key_event(KeyEvent::from(key));
+            }
+            let height = composer.desired_height_with_options(width, options);
+            let area = Rect::new(0, 5 - height, width, height);
+            rows.push(composer.cursor_pos_with_options(area, options).unwrap().1);
         }
-        let height = composer.desired_height_with_options(/*width*/ 48, options);
-        let area = Rect::new(0, 5 - height, 48, height);
-        rows.push(composer.cursor_pos_with_options(area, options).unwrap().1);
+        assert_eq!(rows, [row; 3], "{width} cells");
     }
-    assert_eq!(rows, [1, 1, 1]);
 }
 
 #[test]

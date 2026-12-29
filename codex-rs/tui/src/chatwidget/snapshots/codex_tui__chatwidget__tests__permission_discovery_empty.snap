@@ -2,7 +2,7 @@
 source: tui/src/chatwidget/tests/permissions.rs
 expression: "render_bottom_popup(&chat, 100)"
 ---
-  Update Model Permissions
+  What SayCode may do
   No permission profiles returned by the server.
 
 

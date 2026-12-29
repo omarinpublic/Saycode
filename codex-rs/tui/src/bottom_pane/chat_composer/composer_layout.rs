@@ -9,6 +9,11 @@ use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::layout::Size;
 
+/// Fewer cells than this behind the status line, and the hints keep a row of their own.
+const HINTS_BESIDE_STATUS: usize = 30;
+/// Room for a line such as "esc again to edit previous message".
+const OTHER_HINT_CELLS: usize = 45;
+
 struct ComposerRows {
     input: u16,
     above_input: u16,
@@ -361,23 +366,32 @@ impl ChatComposer {
         }
     }
 
-    /// The cells the hints need when they fit whole behind a status line of one row.
+    /// The cells the hints get behind a status line of one row. The status line and the width decide whether they stand
+    /// there, not the hints: else the box would jump by a row at the first letter, at `/` or at a scroll.
     fn hints_beside_status(&self, width: u16, options: ComposerRenderOptions<'_>) -> Option<u16> {
-        if !matches!(self.popups.active, ActivePopup::None)
-            || self.shortcuts_above_composer(options)
-        {
-            return None;
-        }
-        let hints = self.passive_hints(options)?.whole_width();
         let status = self.with_status_surface_content(options.status_line_focus(), |status| {
             status
                 .and_then(StatusLine::as_native)
                 .map(|line| line.width())
         })?;
-        // The row starts two cells in; two free cells keep the sides apart. With a draft there is nothing to hint at: the
-        // status row stays the only one, or the box would jump by a row at the first letter.
-        (2 + status + 2 + hints + 1 <= usize::from(width))
-            .then(|| u16::try_from(hints).ok())
-            .flatten()
+        // The row starts two cells in, two free cells keep the sides apart and one stays free at the end.
+        let room = usize::from(width).checked_sub(2 + status + 2 + 1)?;
+        if room < HINTS_BESIDE_STATUS {
+            return None;
+        }
+        let cells = if let Some(hints) = self.passive_hints(options) {
+            // Those that do not fit are left out from the least important one on (`passive_hints::Hints::fit`).
+            hints.whole_width().min(room)
+        } else {
+            // Any other line is drawn from the start of the free cells and never cut.
+            let needed = options
+                .footer
+                .map_or(OTHER_HINT_CELLS, |footer| footer.text.width());
+            if needed > room {
+                return None;
+            }
+            room
+        };
+        u16::try_from(cells).ok()
     }
 }

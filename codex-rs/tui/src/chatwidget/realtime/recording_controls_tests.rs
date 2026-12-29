@@ -71,7 +71,7 @@ async fn voice_composer_preserves_normal_colors_across_microphone_states() {
                 .collect::<Vec<_>>()
                 .join("\n");
             insta::assert_snapshot!(rows, @"
-            0:
+            0: -----------------------------------------------
             1:  voice ● listening     f9 mute     /voice stop
             2:    mic ▁▁▁▁▁▁  saycode ▁▁▁▁▁▁
             3:

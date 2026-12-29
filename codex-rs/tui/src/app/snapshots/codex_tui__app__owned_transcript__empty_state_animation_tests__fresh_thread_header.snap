@@ -3,20 +3,7 @@ source: tui/src/app/empty_state_animation_tests.rs
 expression: "format!(\"enabled:\\n{}\\n---\\ndisabled:\\n{}\", text(&after), text(&before))"
 ---
 enabled:
-
-  ∿✓ SayCode (v0.0.0)
-     /tmp/project
-
-
-
-
-
-
-
-
-
-
-
+∿✓ SayCode  project                                                                                              v0.0.0
 
 
 
@@ -26,7 +13,8 @@ enabled:
                                ██  ██    ██    ██        ██        ██    ██  ██    ██  ██
                          ████████  ██    ██    ██        ████████  ████████  ██████    ████████
 
-                                       SayCode by Saywork  ·  type / for commands
+
+                                    Say what to build. It builds it, and checks it.
 
 
 
@@ -43,15 +31,25 @@ enabled:
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+------------------------------------------------------------------------------------------------------------------------
 › Say what to build or fix, like “a landing page for my bakery”
-
-  GPT-5.6-Sol default · /tmp/project
-  ? for shortcuts                                                                              ⚠ 1 warning · f2 to view
+------------------------------------------------------------------------------------------------------------------------
+  Only reads                                                     / commands · @ files · ? keys ⚠ 1 warning · f2 to view
 ---
 disabled:
-
-  ∿✓ SayCode (v0.0.0)
-     /tmp/project
+∿✓ SayCode  project                                                                                              v0.0.0
 
 
 
@@ -89,7 +87,9 @@ disabled:
 
 
 
+
+
+------------------------------------------------------------------------------------------------------------------------
 › Say what to build or fix, like “a landing page for my bakery”
-
-  GPT-5.6-Sol default · /tmp/project
-  ? for shortcuts                                                                              ⚠ 1 warning · f2 to view
+------------------------------------------------------------------------------------------------------------------------
+  Only reads                                                     / commands · @ files · ? keys ⚠ 1 warning · f2 to view

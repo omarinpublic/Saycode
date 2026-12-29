@@ -320,7 +320,8 @@ async fn empty_state_animation_survives_plain_transcript_clicks() -> Result<()> 
             MouseEvent {
                 kind,
                 column,
-                row: 1,
+                // The header is the first row; it has no frame.
+                row: 0,
                 modifiers: KeyModifiers::NONE,
             },
             &app.transcript_cells,

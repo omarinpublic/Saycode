@@ -108,6 +108,8 @@ hooks = true
 plugins = false
 # Off: the reviewer behind "Approve for me" is a model of the upstream program. SayCode's own guard decides here.
 guardian_approval = false
+# There is one speed. Off, so an old "fast" setting is not named in a warning.
+fast_mode = false
 
 # The background memory helper asks SayCode's own model (it defaulted to the upstream harness's model name,
 # seen in a live capture 12-15).

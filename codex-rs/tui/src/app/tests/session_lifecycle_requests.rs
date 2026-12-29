@@ -2197,9 +2197,10 @@ async fn read_only_history_hides_the_statusline_until_interactive_resume() -> Re
     assert!(app.chat_widget.statusline_state().is_none());
     let footer = render_bottom_popup(&app.chat_widget, /*width*/ 100);
     insta::assert_snapshot!(footer, @r"
+    ----------------------------------------------------------------------------------------------------
     › Say what to build or fix, like “a landing page for my bakery”
-
-      ? for shortcuts
+    ----------------------------------------------------------------------------------------------------
+      / commands · @ files · ? keys
     ");
 
     for window in [Some(100_000), None] {

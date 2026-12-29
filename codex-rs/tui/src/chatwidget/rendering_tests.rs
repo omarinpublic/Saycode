@@ -401,8 +401,9 @@ async fn initial_session_header_starts_at_the_top_of_the_viewport() {
     let cwd = widget.config.cwd.as_path().display().to_string();
 
     insta::assert_snapshot!(header.replace(&cwd, "/tmp/project"), @r"
-      ∿✓ SayCode (v<VERSION>)
-         /tmp/project
+    ∿✓ SayCode  project                      v<VERSION>
+
+    ------------------------------------------------
     ");
 }
 

@@ -2,7 +2,7 @@
 source: tui/src/chatwidget/tests/worktree_picker_tests.rs
 expression: popup
 ---
-› /worktree  start or continue a conversation in a new worktree
+› /worktree  work in a separate copy of the project
 --------------------------------------------------------------------------------
 › /work
 --------------------------------------------------------------------------------

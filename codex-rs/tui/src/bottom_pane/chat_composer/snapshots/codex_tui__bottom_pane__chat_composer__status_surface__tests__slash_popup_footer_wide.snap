@@ -3,13 +3,12 @@ source: tui/src/bottom_pane/chat_composer/status_surface_tests.rs
 expression: "format!(\"{buf:?}\")"
 ---
 Buffer {
-    area: Rect { x: 0, y: 0, width: 80, height: 10 },
+    area: Rect { x: 0, y: 0, width: 80, height: 9 },
     content: [
         "  /model     choose what does the work: SayCode, or your own plan or key        ",
-        "› /memories  configure memory use and generation                                ",
-        "  /mention   mention a file                                                     ",
-        "  /mcp       list MCP tools; /mcp verbose or /mcp login <name> [--environment   ",
-        "             <id>]                                                              ",
+        "› /memories  choose what SayCode should remember                                ",
+        "  /mention   point to a file                                                    ",
+        "  /mcp       connected tools (MCP); /mcp login <name> to sign in                ",
         "--------------------------------------------------------------------------------",
         "› /m                                                                            ",
         "--------------------------------------------------------------------------------",
@@ -29,17 +28,15 @@ Buffer {
         x: 3, y: 2, fg: Reset, bg: Reset, underline: Reset, modifier: BOLD,
         x: 4, y: 2, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
         x: 13, y: 2, fg: Reset, bg: Reset, underline: Reset, modifier: DIM,
-        x: 27, y: 2, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
+        x: 28, y: 2, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
         x: 3, y: 3, fg: Reset, bg: Reset, underline: Reset, modifier: BOLD,
         x: 4, y: 3, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
         x: 13, y: 3, fg: Reset, bg: Reset, underline: Reset, modifier: DIM,
-        x: 77, y: 3, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
-        x: 13, y: 4, fg: Reset, bg: Reset, underline: Reset, modifier: DIM,
-        x: 18, y: 4, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
-        x: 0, y: 5, fg: Reset, bg: Reset, underline: Reset, modifier: DIM,
-        x: 0, y: 6, fg: Reset, bg: Reset, underline: Reset, modifier: BOLD,
-        x: 1, y: 6, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
-        x: 0, y: 7, fg: Reset, bg: Reset, underline: Reset, modifier: DIM,
-        x: 0, y: 8, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
+        x: 64, y: 3, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
+        x: 0, y: 4, fg: Reset, bg: Reset, underline: Reset, modifier: DIM,
+        x: 0, y: 5, fg: Reset, bg: Reset, underline: Reset, modifier: BOLD,
+        x: 1, y: 5, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
+        x: 0, y: 6, fg: Reset, bg: Reset, underline: Reset, modifier: DIM,
+        x: 0, y: 7, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
     ]
 }

@@ -2,7 +2,7 @@
 source: tui/src/bottom_pane/chat_composer/reconnect_tests.rs
 expression: terminal.backend()
 ---
-"› /subagents  switch between this session's subagents                           "
+"› /subagents  look at the helpers of this chat                                  "
 "--------------------------------------------------------------------------------"
 "› /sub                                                                          "
 "                                                                                "

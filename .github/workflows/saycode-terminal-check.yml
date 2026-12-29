@@ -206,7 +206,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p snapshots
-          find codex-rs -name '*.snap.new' -not -path '*/target/*' -exec cp --parents {} snapshots/ \;
+          find codex-rs \( -name '*.snap.new' -o -name '.*.pending-snap' \) -not -path '*/target/*' -exec cp --parents {} snapshots/ \;
 
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}

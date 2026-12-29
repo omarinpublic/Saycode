@@ -4,9 +4,9 @@ expression: terminal.backend()
 ---
 "› /model          choose what does the work: SayCode, or    "
 "                  your own plan or key                      "
-"  /presets        run or save reusable prompts and slash    "
-"                  commands                                  "
-"  /ide            include current selection, open files, and"
+"  /presets        use or save a prompt you write often      "
+"  /ide            use the file and the text open in your    "
+"                  editor                                    "
 "------------------------------------------------------------"
 "› /                                                         "
 "------------------------------------------------------------"

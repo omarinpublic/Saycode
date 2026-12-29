@@ -758,10 +758,11 @@ async fn replacement_uses_server_defaults_and_preserves_explicit_launch_settings
             let rendered = render_bottom_popup(&app.chat_widget, /*width*/ 140)
                 .replace(&server_config.cwd.display().to_string(), "<PROJECT>");
             insta::assert_snapshot!(rendered, @"
+            --------------------------------------------------------------------------------------------------------------------------------------------
             › Say what to build or fix, like “a landing page for my bakery”
-
-              server-model high · <PROJECT>
-              ← for agents · ? for shortcuts
+            --------------------------------------------------------------------------------------------------------------------------------------------
+              Only reads
+              / commands · @ files · ? keys
             ");
         }
         if explicit.starts_with("profile_summary") {

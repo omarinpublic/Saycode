@@ -5,22 +5,22 @@ expression: "format!(\"{buf:?}\")"
 Buffer {
     area: Rect { x: 0, y: 0, width: 72, height: 3 },
     content: [
-        "› /status      show current session configuration and token usage       ",
-        "  /statusline  configure which items appear in the status line          ",
-        "  /stop        stop all background terminals                            ",
+        "› /status      what is running, with which settings, and what it used   ",
+        "  /statusline  choose what the bottom line shows                        ",
+        "  /stop        stop the programs running in the background              ",
     ],
     styles: [
         x: 0, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: BOLD | REVERSED,
         x: 15, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: REVERSED,
-        x: 65, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: BOLD | REVERSED,
+        x: 69, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: BOLD | REVERSED,
         x: 0, y: 1, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
         x: 3, y: 1, fg: Reset, bg: Reset, underline: Reset, modifier: BOLD,
         x: 5, y: 1, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
         x: 15, y: 1, fg: Reset, bg: Reset, underline: Reset, modifier: DIM,
-        x: 62, y: 1, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
+        x: 48, y: 1, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
         x: 3, y: 2, fg: Reset, bg: Reset, underline: Reset, modifier: BOLD,
         x: 5, y: 2, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
         x: 15, y: 2, fg: Reset, bg: Reset, underline: Reset, modifier: DIM,
-        x: 44, y: 2, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
+        x: 58, y: 2, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
     ]
 }
