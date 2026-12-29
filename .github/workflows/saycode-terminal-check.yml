@@ -3,7 +3,7 @@ name: SayCode terminal check
 # Only for the branch the terminal work happens on. It compiles, tests and prints the screens; it ships nothing.
 on:
   push:
-    branches: [terminal-next]
+    branches: [terminal-next, terminal-insta]
     paths:
       - "codex-rs/**"
       - ".github/workflows/saycode-terminal-check.yml"
@@ -60,7 +60,8 @@ jobs:
       CARGO_PROFILE_TEST_DEBUG: "0"
       # What upstream gives the terminal's tests (codex-rs/tui/BUILD.bazel).
       RUST_MIN_STACK: "25165824"
-      INSTA_UPDATE: new
+      INSTA_UPDATE: always
+      INSTA_FORCE_UPDATE_INLINE: "1"
       CRATES: -p codex-hooks -p codex-windows-sandbox -p codex-core -p codex-tui -p codex-cli
       # Mostly words changed in these.
       WORDS: -p codex-protocol -p codex-api -p codex-config -p codex-exec -p codex-features -p codex-mcp -p codex-core-plugins -p codex-sandboxing -p codex-login -p codex-app-server -p codex-model-provider-info -p codex-model-provider -p codex-cloud-config
@@ -201,6 +202,13 @@ jobs:
         working-directory: codex-rs
         run: cargo nextest run --target ${{ matrix.target }} --no-fail-fast -p codex-core --lib -E 'test(/^tools::/) | test(/^config::/)'
 
+      - name: Keep the test updates as a patch
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          git -C "$GITHUB_WORKSPACE" diff > "$GITHUB_WORKSPACE/tests.patch"
+          git -C "$GITHUB_WORKSPACE" status --short > "$GITHUB_WORKSPACE/tests-status.txt"
+
       - name: Collect new snapshots
         if: ${{ !cancelled() }}
         shell: bash
@@ -215,5 +223,7 @@ jobs:
           path: |
             frames/
             snapshots/
+            tests.patch
+            tests-status.txt
             compile.txt
           if-no-files-found: ignore
